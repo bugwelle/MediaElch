@@ -153,25 +153,14 @@ bool Database::guessImport(QString fileName, QString& type, QString& path)
 
 void Database::setLabel(const FileList& fileNames, ColorLabel colorLabel)
 {
-    // no locker, as this function is called by add()
-
-    int color = static_cast<int>(colorLabel);
     QSqlQuery query(db());
-    for (const FilePath& fileName : fileNames) {
-        query.prepare("SELECT idLabel FROM labels WHERE fileName=:fileName");
-        query.bindValue(":fileName", fileName.toString().toUtf8());
-        query.exec();
-        if (query.next()) {
-            int idLabel = query.value(query.record().indexOf("idLabel")).toInt();
-            query.prepare("UPDATE labels SET color=:color WHERE idLabel=:idLabel");
-            query.bindValue(":idLabel", idLabel);
-            query.bindValue(":color", color);
-            query.exec();
-        } else {
-            query.prepare("INSERT INTO labels(color, fileName) VALUES(:color, :fileName)");
-            query.bindValue(":color", color);
-            query.bindValue(":fileName", fileName.toString().toUtf8());
-            query.exec();
+    for (const auto& fileName : fileNames) {
+        // The unique filename key makes concurrent first writes atomic as well.
+        query.prepare("INSERT OR REPLACE INTO labels(color,fileName) VALUES(:color,:file)");
+        query.bindValue(":color", static_cast<int>(colorLabel));
+        query.bindValue(":file", fileName.toString().toUtf8());
+        if (!query.exec()) {
+            qCWarning(generic) << "[Database] Could not store label:" << query.lastError().text();
         }
     }
 }
@@ -196,7 +185,7 @@ ColorLabel Database::getLabel(const mediaelch::FileList& fileNames)
 QString Database::getSchema()
 {
     QSqlQuery query(*m_db);
-    query.exec("select sql from sqlite_schema;");
+    query.exec("SELECT sql FROM sqlite_master WHERE sql IS NOT NULL ORDER BY rowid");
     QStringList tables;
     while (query.next()) {
         tables << query.value(0).toString();
@@ -206,7 +195,7 @@ QString Database::getSchema()
 
 int Database::schemaVersion()
 {
-    return 18;
+    return 19;
 }
 
 bool Database::getSqliteTables(QStringList& tables)
@@ -306,6 +295,9 @@ bool Database::setupDatabase()
     if (!migrateToVersion(version, 18, {":/sql/018_index_fix.sql"})) {
         return false;
     }
+    if (!migrateToVersion(version, 19, {":/sql/019_relationships.sql"})) {
+        return false;
+    }
     if (!transaction.commit()) {
         m_initializationError = "Could not commit schema migration";
         return false;
@@ -316,12 +308,16 @@ bool Database::setupDatabase()
 bool Database::applyPragmas()
 {
     QSqlQuery query(*m_db);
-    for (const auto& sql : {"PRAGMA synchronous=FULL", "PRAGMA journal_mode=WAL", "PRAGMA cache_size=20000"}) {
+    for (const auto& sql : {"PRAGMA synchronous=FULL", "PRAGMA journal_mode=WAL", "PRAGMA cache_size=20000", "PRAGMA foreign_keys=ON"}) {
         if (!query.exec(sql)) {
             m_initializationError = query.lastError().text();
             return false;
         }
         query.finish();
+    }
+    if (!query.exec("PRAGMA foreign_keys") || !query.next() || query.value(0).toInt() != 1) {
+        m_initializationError = "Foreign key enforcement is unavailable";
+        return false;
     }
     return true;
 }

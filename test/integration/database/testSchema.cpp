@@ -1,6 +1,7 @@
 #include "test/integration/database/DatabaseTestHelpers.h"
 
 #include "database/Database.h"
+#include "database/MoviePersistence.h"
 #include "test/helpers/resource_dir.h"
 
 #include <QCoreApplication>
@@ -8,6 +9,8 @@
 #include <QProcess>
 #include <QProcessEnvironment>
 #include <QTemporaryDir>
+#include <QUuid>
+#include <functional>
 
 namespace {
 
@@ -40,6 +43,27 @@ void applyMigration(QSqlDatabase db, const QString& filename)
             test::executeSql(db, statement);
         }
     }
+}
+
+void legacyDatabase(const QString& path, int version, const std::function<void(QSqlDatabase)>& populate)
+{
+    const auto name = QUuid::createUuid().toString();
+    {
+        auto db = QSqlDatabase::addDatabase("QSQLITE", name);
+        db.setDatabaseName(path);
+        REQUIRE(db.open());
+        applyMigration(db, "014_initial.sql");
+        applyMigration(db, "000_settings.sql");
+        const QStringList migrations{
+            "015_artists_albums.sql", "016_movieSubtitles.sql", "017_showEpisodes.sql", "018_index_fix.sql"};
+        for (int next = 15; next <= version; ++next) {
+            applyMigration(db, migrations.at(next - 15));
+        }
+        test::executeSql(db, QStringLiteral("INSERT INTO settings VALUES(1,'%1')").arg(version));
+        populate(db);
+        db.close();
+    }
+    QSqlDatabase::removeDatabase(name);
 }
 
 } // namespace
@@ -254,4 +278,131 @@ TEST_CASE("Failed migrations roll back both schema and version changes", "[datab
         REQUIRE(query.next());
     }
     QSqlDatabase::removeDatabase(path);
+}
+
+TEST_CASE("Migrations preserve legacy BLOB paths and Qt date strings", "[database][schema]")
+{
+    QTemporaryDir dir;
+    REQUIRE(dir.isValid());
+    const auto path = dir.filePath("cache.sqlite");
+    const auto timestamp = QDateTime::fromString("2026-10-02T12:30:00.123", Qt::ISODate);
+    legacyDatabase(path, 18, [&](QSqlDatabase db) {
+        QSqlQuery query(db);
+        query.prepare(
+            "INSERT INTO movies(content,lastModified,inSeparateFolder,hasPoster,hasBackdrop,hasLogo,hasClearArt,"
+            "hasCdArt,hasBanner,hasThumb,hasExtraFanarts,discType,path) "
+            "VALUES(:content,:time,1,0,0,0,0,0,0,0,0,0,:path)");
+        query.bindValue(":time", timestamp);
+        query.bindValue(":path", QStringLiteral("/ä's").toUtf8());
+        query.bindValue(":content", QStringLiteral("<movie>日本語</movie>").toUtf8());
+        REQUIRE(query.exec());
+        query.prepare("INSERT INTO movieFiles(idMovie,file) VALUES(1,:file)");
+        query.bindValue(":file", mediaelch::FilePath(QStringLiteral("/ä's/movie.mkv")).toString().toUtf8());
+        REQUIRE(query.exec());
+    });
+    Database migrated{path};
+    REQUIRE(migrated.db().isOpen());
+    QSqlQuery query(migrated.db());
+    REQUIRE(query.exec("SELECT typeof(path),typeof(content),typeof(lastModified),lastModified FROM movies"));
+    REQUIRE(query.next());
+    CHECK(query.value(0).toString() == QStringLiteral("blob"));
+    CHECK(query.value(1).toString() == QStringLiteral("blob"));
+    CHECK(query.value(2).toString() == QStringLiteral("text"));
+    CHECK(query.value(3).toDateTime() == timestamp);
+    query.finish();
+    QObject owner;
+    mediaelch::MoviePersistence persistence{migrated};
+    auto movies = persistence.moviesInDirectory(mediaelch::DirectoryPath(QStringLiteral("/ä's")), &owner);
+    REQUIRE(movies.size() == 1);
+    CHECK(movies.first()->fileLastModified() == timestamp);
+    CHECK(movies.first()->nfoContent() == QStringLiteral("<movie>日本語</movie>"));
+    CHECK(
+        movies.first()->files().first().toString() == mediaelch::FilePath(QStringLiteral("/ä's/movie.mkv")).toString());
+}
+
+TEST_CASE("Relationship migration merges duplicate identities and removes orphaned cache rows", "[database][schema]")
+{
+    QTemporaryDir dir;
+    REQUIRE(dir.isValid());
+    const auto path = dir.filePath("cache.sqlite");
+    legacyDatabase(path, 18, [](QSqlDatabase db) {
+        test::executeSql(db, "INSERT INTO labels VALUES(1,1,CAST('/same' AS BLOB)),(2,2,CAST('/same' AS BLOB))");
+        test::executeSql(db,
+            "INSERT INTO showsSettings VALUES(10,'1','old',0,0,CAST('/same' AS BLOB)),"
+            "(20,'2','new',1,1,CAST('/same' AS BLOB))");
+        test::executeSql(db,
+            "INSERT INTO showsEpisodes VALUES(100,'old',10,1,1,'1',1),"
+            "(200,'new',20,1,1,'2',1),(300,'keep',10,1,2,'3',1),(400,'orphan',999,1,1,'4',1)");
+        test::executeSql(db, "INSERT INTO movies VALUES(1,'',123,0,0,0,0,0,0,0,0,0,0,'/')");
+        test::executeSql(db, "INSERT INTO movieFiles VALUES(1,1,CAST('/same' AS BLOB)),(2,1,CAST('/same' AS BLOB)),(3,999,'orphan')");
+        test::executeSql(db, "INSERT INTO movieSubtitles VALUES(1,1,'keep','en',0),(2,999,'orphan','en',0)");
+        test::executeSql(db, "INSERT INTO shows VALUES(1,'/show','','/')");
+        test::executeSql(db, "INSERT INTO episodes VALUES(1,'',1,1,1,'/'),(2,'',999,1,2,'/')");
+        test::executeSql(db, "INSERT INTO episodeFiles VALUES(1,1,'keep'),(2,2,'orphan')");
+        test::executeSql(db, "INSERT INTO concerts VALUES(1,'',0,'/')");
+        test::executeSql(db, "INSERT INTO concertFiles VALUES(1,1,'keep'),(2,999,'orphan')");
+        test::executeSql(db, "INSERT INTO artists VALUES(1,'','/artist','/')");
+        test::executeSql(db, "INSERT INTO albums VALUES(1,1,'','/album','/'),(2,999,'','/orphan','/')");
+    });
+    Database migrated{path};
+    REQUIRE(migrated.db().isOpen());
+    QSqlQuery query(migrated.db());
+    REQUIRE(query.exec("PRAGMA foreign_key_check"));
+    CHECK_FALSE(query.next());
+    for (const auto* table : {"labels",
+             "showsSettings",
+             "movieFiles",
+             "movieSubtitles",
+             "episodes",
+             "episodeFiles",
+             "concertFiles",
+             "albums"}) {
+        CAPTURE(table);
+        CHECK(test::rowCount(migrated.db(), table) == 1);
+    }
+    REQUIRE(query.exec("SELECT color FROM labels"));
+    REQUIRE(query.next());
+    CHECK(query.value(0).toInt() == 2);
+    query.finish();
+    REQUIRE(query.exec("SELECT idShow,showMissingEpisodes,hideSpecialsInMissingEpisodes FROM showsSettings"));
+    REQUIRE(query.next());
+    CHECK(query.value(0).toInt() == 20);
+    CHECK(query.value(1).toBool());
+    CHECK(query.value(2).toBool());
+    query.finish();
+    REQUIRE(query.exec("SELECT content,idShowSettings FROM showsEpisodes ORDER BY idEpisode"));
+    REQUIRE(query.next());
+    CHECK(query.value(0).toString() == QStringLiteral("new"));
+    CHECK(query.value(1).toInt() == 20);
+    REQUIRE(query.next());
+    CHECK(query.value(0).toString() == QStringLiteral("keep"));
+    CHECK(query.value(1).toInt() == 20);
+    CHECK_FALSE(query.next());
+}
+
+TEST_CASE("A failed relationship migration preserves data and the original version", "[database][schema]")
+{
+    QTemporaryDir dir;
+    REQUIRE(dir.isValid());
+    const auto path = dir.filePath("cache.sqlite");
+    legacyDatabase(path, 18, [](QSqlDatabase db) {
+        test::executeSql(db, "INSERT INTO labels VALUES(1,1,CAST('/same' AS BLOB)),(2,2,CAST('/same' AS BLOB))");
+        test::executeSql(db, "CREATE TRIGGER fail_cleanup BEFORE DELETE ON labels "
+                            "BEGIN SELECT RAISE(ABORT,'test failure'); END");
+    });
+    Database rejected{path};
+    CHECK_FALSE(rejected.db().isOpen());
+    auto raw = rejected.db();
+    REQUIRE(raw.open());
+    CHECK(test::rowCount(raw, "labels") == 2);
+    QSqlQuery query(raw);
+    REQUIRE(query.exec("SELECT typeof(fileName) FROM labels ORDER BY idLabel"));
+    REQUIRE(query.next());
+    CHECK(query.value(0).toString() == QStringLiteral("blob"));
+    REQUIRE(query.next());
+    CHECK(query.value(0).toString() == QStringLiteral("blob"));
+    query.finish();
+    REQUIRE(query.exec("SELECT value FROM settings WHERE idSettings=1"));
+    REQUIRE(query.next());
+    CHECK(query.value(0).toInt() == 18);
 }
