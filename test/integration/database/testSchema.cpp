@@ -334,7 +334,8 @@ TEST_CASE("Relationship migration merges duplicate identities and removes orphan
             "INSERT INTO showsEpisodes VALUES(100,'old',10,1,1,'1',1),"
             "(200,'new',20,1,1,'2',1),(300,'keep',10,1,2,'3',1),(400,'orphan',999,1,1,'4',1)");
         test::executeSql(db, "INSERT INTO movies VALUES(1,'',123,0,0,0,0,0,0,0,0,0,0,'/')");
-        test::executeSql(db, "INSERT INTO movieFiles VALUES(1,1,CAST('/same' AS BLOB)),(2,1,CAST('/same' AS BLOB)),(3,999,'orphan')");
+        test::executeSql(db,
+            "INSERT INTO movieFiles VALUES(1,1,CAST('/same' AS BLOB)),(2,1,CAST('/same' AS BLOB)),(3,999,'orphan')");
         test::executeSql(db, "INSERT INTO movieSubtitles VALUES(1,1,'keep','en',0),(2,999,'orphan','en',0)");
         test::executeSql(db, "INSERT INTO shows VALUES(1,'/show','','/')");
         test::executeSql(db, "INSERT INTO episodes VALUES(1,'',1,1,1,'/'),(2,'',999,1,2,'/')");
@@ -380,6 +381,38 @@ TEST_CASE("Relationship migration merges duplicate identities and removes orphan
     CHECK_FALSE(query.next());
 }
 
+TEST_CASE("Common lookups use indexes rather than scanning the library", "[database][schema]")
+{
+    Database database{QStringLiteral(":memory:")};
+    for (const auto* sql : {"SELECT * FROM movies WHERE path='/movies'",
+             "SELECT * FROM concerts WHERE path='/concerts'",
+             "SELECT * FROM shows WHERE path='/shows'",
+             "SELECT * FROM shows WHERE dir='/shows/one'",
+             "SELECT * FROM showsSettings WHERE dir='/shows/one'",
+             "SELECT * FROM artists WHERE path='/music'",
+             "SELECT * FROM albums WHERE idArtist=1",
+             "SELECT * FROM albums WHERE path='/music'",
+             "SELECT * FROM episodes WHERE idShow=1",
+             "SELECT * FROM episodes WHERE path='/shows'",
+             "SELECT * FROM showsEpisodes WHERE idShowSettings=1 AND seasonNumber=1 AND episodeNumber=1",
+             "SELECT * FROM showsEpisodes WHERE idShowSettings=1 AND updated=0",
+             "SELECT S.idMovie,S.files FROM movieSubtitles S JOIN movies M ON M.idMovie=S.idMovie WHERE "
+             "M.path='/movies'"}) {
+        CAPTURE(sql);
+        QSqlQuery query(database.db());
+        REQUIRE(query.exec(QStringLiteral("EXPLAIN QUERY PLAN ") + sql));
+        QStringList plan;
+        while (query.next()) {
+            plan << query.value(3).toString();
+        }
+        REQUIRE_FALSE(plan.isEmpty());
+        INFO(plan.join("; ").toStdString());
+        for (const auto& step : plan) {
+            CHECK_FALSE(step.startsWith("SCAN "));
+        }
+    }
+}
+
 TEST_CASE("A failed relationship migration preserves data and the original version", "[database][schema]")
 {
     QTemporaryDir dir;
@@ -387,8 +420,9 @@ TEST_CASE("A failed relationship migration preserves data and the original versi
     const auto path = dir.filePath("cache.sqlite");
     legacyDatabase(path, 18, [](QSqlDatabase db) {
         test::executeSql(db, "INSERT INTO labels VALUES(1,1,CAST('/same' AS BLOB)),(2,2,CAST('/same' AS BLOB))");
-        test::executeSql(db, "CREATE TRIGGER fail_cleanup BEFORE DELETE ON labels "
-                            "BEGIN SELECT RAISE(ABORT,'test failure'); END");
+        test::executeSql(db,
+            "CREATE TRIGGER fail_cleanup BEFORE DELETE ON labels "
+            "BEGIN SELECT RAISE(ABORT,'test failure'); END");
     });
     Database rejected{path};
     CHECK_FALSE(rejected.db().isOpen());

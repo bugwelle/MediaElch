@@ -195,7 +195,7 @@ QString Database::getSchema()
 
 int Database::schemaVersion()
 {
-    return 19;
+    return 20;
 }
 
 bool Database::getSqliteTables(QStringList& tables)
@@ -296,6 +296,9 @@ bool Database::setupDatabase()
         return false;
     }
     if (!migrateToVersion(version, 19, {":/sql/019_relationships.sql"})) {
+        return false;
+    }
+    if (!migrateToVersion(version, 20, {":/sql/020_lookup_indexes.sql"})) {
         return false;
     }
     if (!transaction.commit()) {
