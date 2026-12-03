@@ -39,6 +39,7 @@ target_sources(
     scrapers/testImdbTvEpisodeParser.cpp
     scrapers/custom_movie_scraper/StubMovieScraper.cpp
     scrapers/custom_movie_scraper/testCustomMovieScraper.cpp
+    scrapers/testTmdbMovieSearchJob.cpp
     scrapers/testMovieMerger.cpp
     scrapers/testScraperUtils.cpp
     settings/testAdvancedSettings.cpp
