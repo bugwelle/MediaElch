@@ -133,11 +133,13 @@ TEST_CASE("Episode renaming preserves files and persistent paths", "[ui][renamer
     const auto section = GENERATE("preview matches execution",
         "destination collision",
         "partial multipart failure",
+        "multipart subtitles with shared prefixes",
         "season move collision",
         "sidecars follow season moves",
         "multi-episode files",
         "sidecar collision",
         "season moves without renaming",
+        "season moves preserve subtitles of other episodes",
         "season directory creation failure",
         "unchanged filename");
     CAPTURE(section);
@@ -240,6 +242,22 @@ TEST_CASE("Episode renamer in an isolated profile", "[.episode-renamer-worker]")
         CHECK(readFile(fixture.path("S01E02 - Pilot - Part 2.mkv")) == "existing video");
     }
 
+    SECTION("multipart subtitles with shared prefixes")
+    {
+        const QString secondBase = GENERATE(QString("original2"), QString("original.part2"));
+        writeFile(fixture.path(secondBase + ".mkv"), "second video");
+        writeFile(fixture.path("original.eng.srt"), "first subtitles");
+        writeFile(fixture.path(secondBase + ".eng.srt"), "second subtitles");
+        fixture.episode.setFiles({mediaelch::FilePath(fixture.path("original.mkv")),
+            mediaelch::FilePath(fixture.path(secondBase + ".mkv"))});
+        fixture.config.renameDirectories = true;
+
+        REQUIRE(fixture.rename() == Renamer::RenameError::None);
+
+        CHECK(readFile(fixture.path("Season 01/S01E02 - Pilot - Part 1.eng.srt")) == "first subtitles");
+        CHECK(readFile(fixture.path("Season 01/S01E02 - Pilot - Part 2.eng.srt")) == "second subtitles");
+    }
+
     SECTION("season move collision")
     {
         REQUIRE(QDir(fixture.library.path()).mkdir("Season 01"));
@@ -335,6 +353,23 @@ TEST_CASE("Episode renamer in an isolated profile", "[.episode-renamer-worker]")
         CHECK(readFile(fixture.path("Season 01/original.eng.srt")) == "subtitle");
         CHECK(readFile(fixture.path("Season 01/original.nfo")) == "episode metadata");
         CHECK(readFile(fixture.path("Season 01/original-thumb.jpg")) == "thumbnail");
+    }
+
+    SECTION("season moves preserve subtitles of other episodes")
+    {
+        fixture.config.renameFiles = GENERATE(false, true);
+        fixture.config.renameDirectories = true;
+        writeFile(fixture.path("original.eng.srt"), "episode subtitles");
+        writeFile(fixture.path("original2.eng.srt"), "other episode subtitles");
+
+        REQUIRE(fixture.rename() == Renamer::RenameError::None);
+
+        const QString base = fixture.config.renameFiles ? "S01E02 - Pilot" : "original";
+        checkPaths(fixture.episode, {fixture.path("Season 01/" + base + ".mkv")});
+        CHECK(readFile(fixture.path("Season 01/" + base + ".eng.srt")) == "episode subtitles");
+        CHECK(readFile(fixture.path("original2.eng.srt")) == "other episode subtitles");
+        CHECK_FALSE(QFile::exists(fixture.path("Season 01/original2.eng.srt")));
+        CHECK_FALSE(QFile::exists(fixture.path("Season 01/S01E02 - Pilot2.eng.srt")));
     }
 
     SECTION("season directory creation failure")

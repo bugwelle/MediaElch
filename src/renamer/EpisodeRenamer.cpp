@@ -219,6 +219,7 @@ EpisodeRenamer::RenameError EpisodeRenamer::renameEpisode(TvShowEpisode& episode
     QStringList newEpisodeFiles;
 
     QMap<QString, QString> extraFilePaths;
+    QMap<QString, QString> extraFileOwners;
     for (const mediaelch::FilePath& file : episode.files()) {
         const QFileInfo info(file.toString());
         QStringList filters;
@@ -226,8 +227,27 @@ EpisodeRenamer::RenameError EpisodeRenamer::renameEpisode(TvShowEpisode& episode
             filters << info.completeBaseName() + extra;
         }
         for (const QString& name : info.dir().entryList(filters, QDir::Files | QDir::NoDotAndDotDot)) {
+            const QString subtitleBase = QFileInfo(name).completeBaseName();
+            if (subtitleBase != info.completeBaseName() && !subtitleBase.startsWith(info.completeBaseName() + '.')) {
+                continue;
+            }
             const QString path = info.dir().absoluteFilePath(name);
-            extraFilePaths.insert(path, path);
+            // Prefer the longest matching video basename (e.g. "episode.part2" over "episode").
+            bool belongsToOtherVideo = false;
+            for (const TvShowEpisode* otherEpisode : episode.tvShow()->episodes()) {
+                for (const auto& otherFile : otherEpisode->files()) {
+                    const QFileInfo otherInfo(otherFile.toString());
+                    const QString otherBase = otherInfo.completeBaseName();
+                    if (otherInfo.dir() == info.dir() && otherBase.size() > info.completeBaseName().size()
+                        && (subtitleBase == otherBase || subtitleBase.startsWith(otherBase + '.'))) {
+                        belongsToOtherVideo = true;
+                    }
+                }
+            }
+            if (!belongsToOtherVideo) {
+                extraFilePaths.insert(path, path);
+                extraFileOwners.insert(path, file.toString());
+            }
         }
     }
 
@@ -277,6 +297,9 @@ EpisodeRenamer::RenameError EpisodeRenamer::renameEpisode(TvShowEpisode& episode
                     filters << baseName + extra;
                 }
                 for (const QString& subFileName : currentDir.entryList(filters, QDir::Files | QDir::NoDotAndDotDot)) {
+                    if (extraFileOwners.value(currentDir.absoluteFilePath(subFileName)) != file.toString()) {
+                        continue;
+                    }
                     QString subSuffix = subFileName.mid(baseName.length());
                     QString newBaseName = newFileName.left(newFileName.lastIndexOf("."));
                     QString newSubName = newBaseName + subSuffix;
