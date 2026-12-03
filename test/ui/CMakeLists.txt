@@ -6,6 +6,7 @@ add_executable(
   testLibraryWorkflows.cpp
   testMovieRenamer.cpp
   testRatingsWidget.cpp
+  testShowArtwork.cpp
   testUiTestHelpers.cpp
 )
 
