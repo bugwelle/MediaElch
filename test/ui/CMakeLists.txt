@@ -1,6 +1,7 @@
 add_executable(
   mediaelch_test_ui
   main.cpp
+  testEpisodeRenamer.cpp
   testLibraryWorkflows.cpp
   testKodiSync.cpp
   testRatingsWidget.cpp
