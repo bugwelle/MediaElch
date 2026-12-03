@@ -1,7 +1,12 @@
 add_executable(
   mediaelch_test_ui
-  main.cpp testEpisodeRenamer.cpp testLibraryWorkflows.cpp testMovieRenamer.cpp
-  testRatingsWidget.cpp testUiTestHelpers.cpp
+  main.cpp
+  testEpisodeRenamer.cpp
+  testKodiSync.cpp
+  testLibraryWorkflows.cpp
+  testMovieRenamer.cpp
+  testRatingsWidget.cpp
+  testUiTestHelpers.cpp
 )
 
 target_link_libraries(
