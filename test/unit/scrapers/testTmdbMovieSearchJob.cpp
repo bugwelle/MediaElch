@@ -53,6 +53,7 @@ TEST_CASE("TMDb movie search respects result limits", "[TmdbMovieSearchJob]")
     config.maxResults = limit;
     TmdbMovieSearchJob job(api, config);
     QSignalSpy finished(&job, &MovieSearchJob::searchFinished);
+
     job.doStart();
 
     const int expected = qBound(0, limit, 100);
@@ -60,6 +61,7 @@ TEST_CASE("TMDb movie search respects result limits", "[TmdbMovieSearchJob]")
     REQUIRE(api.requests.size() == (expected + 19) / 20);
     CHECK(finished.count() == 1);
     CHECK_FALSE(job.hasError());
+
     for (int i = 0; i < api.requests.size(); ++i) {
         const QUrlQuery query(api.requests[i]);
         CHECK(query.allQueryItemValues("page").size() == 1);
@@ -69,6 +71,7 @@ TEST_CASE("TMDb movie search respects result limits", "[TmdbMovieSearchJob]")
         CHECK(query.queryItemValue("language") == "de-DE");
         CHECK(query.queryItemValue("include_adult") == "true");
     }
+
     for (int i = 0; i < expected; ++i) {
         CHECK(job.results()[i].identifier.str() == QString::number(i + 1));
     }
@@ -82,7 +85,9 @@ TEST_CASE("TMDb movie search finishes after its last page", "[TmdbMovieSearchJob
     config.query = "Movie";
     TmdbMovieSearchJob job(api, config);
     QSignalSpy finished(&job, &MovieSearchJob::searchFinished);
+
     job.doStart();
+
     CHECK(api.requests.size() == qMax(1, api.totalPages));
     CHECK(finished.count() == 1);
 }
@@ -95,7 +100,9 @@ TEST_CASE("TMDb movie search keeps earlier results on a later error", "[TmdbMovi
     config.query = "Movie";
     TmdbMovieSearchJob job(api, config);
     QSignalSpy finished(&job, &MovieSearchJob::searchFinished);
+
     job.doStart();
+
     CHECK(api.requests.size() == 2);
     CHECK(job.results().size() == 20);
     CHECK(job.hasError());
@@ -110,7 +117,9 @@ TEST_CASE("TMDb movie ID lookups make a single request", "[TmdbMovieSearchJob]")
     config.query = GENERATE(QString("id123"), QString("tt1234567"));
     TmdbMovieSearchJob job(api, config);
     QSignalSpy finished(&job, &MovieSearchJob::searchFinished);
+
     job.doStart();
+
     REQUIRE(api.requests.size() == 1);
     REQUIRE(job.results().size() == 1);
     CHECK(job.results()[0].identifier.str() == "123");
