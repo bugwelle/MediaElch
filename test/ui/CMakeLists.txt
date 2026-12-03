@@ -4,6 +4,7 @@ add_executable(
   testEpisodeRenamer.cpp
   testLibraryWorkflows.cpp
   testKodiSync.cpp
+  testMovieRenamer.cpp
   testRatingsWidget.cpp
   testShowArtwork.cpp
   testUiTestHelpers.cpp
