@@ -27,6 +27,8 @@ target_sources(
     globals/testVersionInfo.cpp
     globals/testTime.cpp
     globals/testHelper.cpp
+    import/testFileOperations.cpp
+    import/testExtractor.cpp
     media/testFilenameUtils.cpp
     media/testPath.cpp
     media/testFileFilter.cpp
@@ -75,4 +77,16 @@ mediaelch_post_target_defaults(mediaelch_unit_test)
 # Convenience unit test target with color output; does not use CTest
 add_custom_target(
   unit_test COMMAND $<TARGET_FILE:mediaelch_unit_test> --use-colour yes
+)
+
+add_executable(mediaelch_test_extraction_tool import/ExtractionTool.cpp)
+target_link_libraries(
+  mediaelch_test_extraction_tool PRIVATE Qt${QT_VERSION_MAJOR}::Core
+)
+mediaelch_post_target_defaults(mediaelch_test_extraction_tool)
+add_dependencies(mediaelch_unit_test mediaelch_test_extraction_tool)
+target_compile_definitions(
+  mediaelch_unit_test
+  PRIVATE
+    MEDIAELCH_TEST_EXTRACTION_TOOL="$<TARGET_FILE:mediaelch_test_extraction_tool>"
 )
