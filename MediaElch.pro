@@ -205,6 +205,7 @@ SOURCES += \
     src/media_center/kodi/EpisodeXmlWriter.cpp \
     src/media_center/kodi/KodiXmlWriter.cpp \
     src/media_center/kodi/MovieXmlReader.cpp \
+    src/media_center/kodi/AlbumBookletSaver.cpp \
     src/media_center/kodi/MovieXmlWriter.cpp \
     src/media_center/kodi/TvShowXmlReader.cpp \
     src/media_center/kodi/TvShowXmlWriter.cpp \
@@ -628,6 +629,7 @@ HEADERS += Version.h \
     src/media_center/kodi/EpisodeXmlWriter.h \
     src/media_center/kodi/KodiXmlWriter.h \
     src/media_center/kodi/MovieXmlReader.h \
+    src/media_center/kodi/AlbumBookletSaver.h \
     src/media_center/kodi/MovieXmlWriter.h \
     src/media_center/kodi/TvShowXmlReader.h \
     src/media_center/kodi/TvShowXmlWriter.h \

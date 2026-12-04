@@ -6,6 +6,7 @@
 #include "globals/Globals.h"
 #include "globals/Helper.h"
 #include "log/Log.h"
+#include "media_center/kodi/AlbumBookletSaver.h"
 #include "media_center/kodi/AlbumXmlReader.h"
 #include "media_center/kodi/AlbumXmlWriter.h"
 #include "media_center/kodi/ArtistXmlReader.h"
@@ -1779,45 +1780,7 @@ bool KodiXml::saveAlbum(Album* album)
         }
     }
 
-    if (album->bookletModel()->hasChanged()) {
-        QDir dir(album->path().subDir("booklet").toString());
-        if (!dir.exists()) {
-            QDir(album->path().toString()).mkdir("booklet");
-        }
-
-        // TODO: This coding is broken!
-        //   It originally went through all images, and deleted those that marked "delete".
-        //   Then it went through _all remaining images_ and saved them with a new name.
-        //   If an image in the middle was removed, the file after it would take its place.
-        //   But the "last" image, which was not marked to be deleted, but was renamed,
-        //   still remained, creating duplicates in MediaElch.
-        //   We can't simply rename (yet), because that would require e.g. sorting of filenames, etc.
-
-        // \todo: get filename from settings
-        for (Image* image : album->bookletModel()->images()) {
-            if (!image->deletion()) {
-                image->load(); // load to get binary
-            }
-            if (image->filePath().isValid()) { // TODO: `image->deletion() &&`
-                QFile::remove(image->filePath().toString());
-            }
-        }
-        int bookletNum = 1;
-        for (Image* image : album->bookletModel()->images()) {
-            if (!image->deletion()) {
-                QString imageFileName = "booklet" + QString("%1").arg(bookletNum, 2, 10, QChar('0')) + ".jpg";
-                QString imageFilePath = album->path().subDir("booklet").filePath(imageFileName);
-                QFile file(imageFilePath);
-                if (file.open(QIODevice::WriteOnly)) {
-                    file.write(image->rawData());
-                    file.close();
-                }
-                bookletNum++;
-            }
-        }
-    }
-
-    return true;
+    return mediaelch::kodi::saveAlbumBooklet(*album);
 }
 
 QByteArray KodiXml::getArtistXml(Artist* artist)
