@@ -145,7 +145,9 @@ TEST_CASE("Movie subtitles remain associated with their video part", "[ui][renam
         "preview leaves subtitles unchanged",
         "paired subtitle partial failure",
         "single-file custom subtitle names",
-        "partly matching subtitle pair");
+        "partly matching subtitle pair",
+        "invalid templates leave files untouched",
+        "unused invalid templates do not block renaming");
     CAPTURE(section);
 
     QTemporaryDir profile;
@@ -179,6 +181,27 @@ TEST_CASE("Movie subtitles in an isolated profile", "[.movie-subtitle-worker]")
 {
     configureProfile();
     MovieFixture fixture;
+
+    SECTION("unused invalid templates do not block renaming")
+    {
+        fixture.config.filePattern = "<unknown>";
+        fixture.config.directoryPattern = "{invalid}";
+
+        REQUIRE(fixture.rename() == Renamer::RenameError::None);
+
+        fixture.checkVideoPaths({"Film CD1.mkv", "Film CD2.mkv"});
+    }
+
+    SECTION("invalid templates leave files untouched")
+    {
+        fixture.config.filePatternMulti = "<titel> CD<partNo>.<extension>";
+
+        CHECK(fixture.rename() == Renamer::RenameError::Error);
+
+        fixture.checkVideoPaths({"part1.mkv", "part10.mkv"});
+        CHECK(readFile(fixture.path("part1.mkv")) == "first video");
+        CHECK(readFile(fixture.path("part10.mkv")) == "second video");
+    }
 
     SECTION("tracked subtitles")
     {

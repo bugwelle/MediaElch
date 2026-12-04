@@ -1,4 +1,6 @@
 #include "Renamer.h"
+#include "renamer/RenamerPlaceholders.h"
+#include "ui/renamer/RenamerDialog.h"
 
 #include "log/Log.h"
 #include "settings/Settings.h"
@@ -81,4 +83,16 @@ bool Renamer::rename(QDir& dir, QString newName)
     }
     QDir tmpDir;
     return tmpDir.rename(dir.path(), newName);
+}
+
+bool Renamer::validatePattern(mediaelch::RenamerPlaceholders& placeholders, const QString& pattern) const
+{
+    const auto result = placeholders.validate(pattern);
+    for (const auto& error : result.errors) {
+        qCWarning(generic) << "Invalid renaming pattern:" << pattern << error.message;
+        if (m_dialog != nullptr) {
+            m_dialog->appendResultText(error.message.toHtmlEscaped());
+        }
+    }
+    return result.isValid();
 }

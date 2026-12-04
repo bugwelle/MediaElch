@@ -93,3 +93,59 @@ TEST_CASE("uniqueDirectoryName avoids existing directories", "[renamer][utils]")
         CHECK(mediaelch::uniqueDirectoryName(dir, "Movie") == "Movie 3");
     }
 }
+
+TEST_CASE("Renamer templates validate syntax and supported placeholder roles", "[renamer][validation]")
+{
+    mediaelch::MovieRenamerPlaceholders placeholders;
+
+    SECTION("accepts literal text and supported values and conditions")
+    {
+        const QString pattern = GENERATE("",
+            "A movie (2024) [1080p]",
+            "<title>.<extension>",
+            "{imdbId}<imdbId>{/imdbId}",
+            "{bluray}{imdbId}<title>{/imdbId}{/bluray}");
+        CAPTURE(pattern);
+
+        CHECK(placeholders.validate(pattern).isValid());
+    }
+
+    SECTION("rejects malformed or unknown placeholders and unsupported roles")
+    {
+        const QString pattern = GENERATE("<titel>",
+            "{unknown}text{/unknown}",
+            "<bluray>",
+            "{title}text{/title}",
+            "{imdbId}text",
+            "{/imdbId}",
+            "{imdbId}text{/tmdbId}",
+            "<title",
+            "<>");
+        CAPTURE(pattern);
+
+        const auto result = placeholders.validate(pattern);
+
+        REQUIRE(result.hasError());
+        for (const auto& error : result.errors) {
+            CHECK_FALSE(error.id.isEmpty());
+            CHECK_FALSE(error.message.isEmpty());
+            CHECK_FALSE(error.message.contains("%1"));
+        }
+    }
+
+    SECTION("validates every advertised placeholder for each media type")
+    {
+        mediaelch::ConcertRenamerPlaceholders concert;
+        mediaelch::EpisodeRenamerPlaceholders episode;
+        mediaelch::TvShowRenamerPlaceholders show;
+        for (auto* provider : {static_cast<mediaelch::RenamerPlaceholders*>(&placeholders),
+                 static_cast<mediaelch::RenamerPlaceholders*>(&concert),
+                 static_cast<mediaelch::RenamerPlaceholders*>(&episode),
+                 static_cast<mediaelch::RenamerPlaceholders*>(&show)}) {
+            for (const auto& placeholder : provider->placeholders()) {
+                CAPTURE(placeholder.name);
+                CHECK(provider->validate(placeholder.placeholderText()).isValid());
+            }
+        }
+    }
+}

@@ -179,6 +179,13 @@ EpisodeRenamer::RenameError EpisodeRenamer::renameEpisode(TvShowEpisode& episode
     }
 
     mediaelch::EpisodeRenamerPlaceholders renamerPlaceholder;
+    if ((m_config.renameFiles
+            && !validatePattern(
+                renamerPlaceholder, episode.files().count() == 1 ? m_config.filePattern : m_config.filePatternMulti))
+        || (m_config.renameDirectories && !validatePattern(renamerPlaceholder, m_config.directoryPattern))) {
+        return RenameError::Error;
+    }
+
     mediaelch::EpisodeRenamerData renamerData{episode};
 
     mediaelch::TvShowPersistence persistence{*Manager::instance()->database()};
@@ -472,6 +479,9 @@ EpisodeRenamer::RenameError EpisodeRenamer::renameEpisode(TvShowEpisode& episode
 Renamer::RenameError EpisodeRenamer::renameTvShow(TvShow& tvShow)
 {
     mediaelch::TvShowRenamerPlaceholders renamerPlaceholder;
+    if (!validatePattern(renamerPlaceholder, m_config.directoryPattern)) {
+        return RenameError::Error;
+    }
     mediaelch::TvShowRenamerData renamerData{tvShow};
 
     mediaelch::TvShowPersistence persistence{*Manager::instance()->database()};

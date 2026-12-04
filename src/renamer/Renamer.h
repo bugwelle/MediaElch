@@ -7,6 +7,10 @@
 #include <QStringList>
 #include <QVector>
 
+namespace mediaelch {
+class RenamerPlaceholders;
+}
+
 class Movie;
 class RenamerDialog;
 
@@ -62,6 +66,7 @@ public:
 
 protected:
     void replaceDelimiter(QString& text) const;
+    bool validatePattern(mediaelch::RenamerPlaceholders& placeholders, const QString& pattern) const;
 
 protected:
     RenamerConfig m_config;

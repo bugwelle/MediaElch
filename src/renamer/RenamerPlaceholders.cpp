@@ -1,6 +1,9 @@
 #include "RenamerPlaceholders.h"
 
 #include "log/Log.h"
+#include "renamer/PlaceholderParser.h"
+
+#include <QSet>
 
 namespace mediaelch {
 QString Placeholder::placeholderText() const
@@ -23,9 +26,35 @@ RenamerPlaceholders::~RenamerPlaceholders() = default;
 
 RenamerPlaceholders::ValidationResult RenamerPlaceholders::validate(const QString& text)
 {
-    // TODO: Properly validate placeholders in text, i.e. check that there are no unknown ones.
-    Q_UNUSED(text);
-    return ValidationResult::valid();
+    const auto parsed = PlaceholderParser::parse(text);
+    ValidationResult result;
+    for (const auto& error : parsed.errors) {
+        result.errors.push_back({error.code, error.message});
+    }
+
+    QSet<QString> values;
+    QSet<QString> conditions;
+    for (const auto& placeholder : placeholders()) {
+        if (placeholder.isValue) {
+            values.insert(placeholder.name);
+        }
+        if (placeholder.isCondition) {
+            conditions.insert(placeholder.name);
+        }
+    }
+    for (const QString& name : parsed.valuePlaceholders) {
+        if (!values.contains(name)) {
+            result.errors.push_back({QStringLiteral("unknown value '%1'").arg(name),
+                QObject::tr("Unknown value placeholder '%1'").arg(name)});
+        }
+    }
+    for (const QString& name : parsed.conditionPlaceholders) {
+        if (!conditions.contains(name)) {
+            result.errors.push_back({QStringLiteral("unknown condition '%1'").arg(name),
+                QObject::tr("Unknown condition placeholder '%1'").arg(name)});
+        }
+    }
+    return result;
 }
 
 QString RenamerPlaceholders::replace(QString text, RenamerData& data)

@@ -117,6 +117,13 @@ MovieRenamer::RenameError MovieRenamer::renameMovie(Movie& movie)
     }
 
     mediaelch::MovieRenamerPlaceholders renamerPlaceholder;
+    if ((m_config.renameFiles
+            && !validatePattern(
+                renamerPlaceholder, movie.files().count() == 1 ? m_config.filePattern : m_config.filePatternMulti))
+        || (m_config.renameDirectories && !validatePattern(renamerPlaceholder, m_config.directoryPattern))) {
+        return RenameError::Error;
+    }
+
     mediaelch::MovieRenamerData renamerData{movie};
 
     QFileInfo movieInfo(movie.files().first().toString());
