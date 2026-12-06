@@ -5,6 +5,7 @@
 #include "cli/list.h"
 #include "cli/reload.h"
 #include "cli/show.h"
+#include "globals/Manager.h"
 #include "settings/Settings.h"
 #include "utils/Meta.h"
 
@@ -109,7 +110,7 @@ static void printUnsupported(QString command)
     std::cout << "Command '" << command.toStdString() << "' not supported, yet." << '\n';
 }
 
-static int parseArguments(QApplication& app, const DirectorySettings& directories)
+static int parseArguments(QApplication& app, Settings& settings)
 {
     QCommandLineParser parser;
     // custom help option that lists all commands
@@ -131,7 +132,15 @@ static int parseArguments(QApplication& app, const DirectorySettings& directorie
     const QStringList args = parser.positionalArguments();
     const QString command = args.isEmpty() ? QString() : args.first();
 
-    switch (commandFromString(command)) {
+    const Command selectedCommand = commandFromString(command);
+    if (!parser.isSet("help")
+        && (selectedCommand == Command::List || selectedCommand == Command::Reload || selectedCommand == Command::Show
+            || selectedCommand == Command::Info)) {
+        Manager::initialize(settings, &app);
+    }
+    const DirectorySettings& directories = settings.directorySettings();
+
+    switch (selectedCommand) {
     case Command::Help: printHelp(); return 0;
     case Command::Version: printVersion(); return 0;
     case Command::List: return mediaelch::cli::list(app, parser, directories);
@@ -186,5 +195,5 @@ int main(int argc, char** argv)
     Settings& settings = *Settings::instance(QCoreApplication::instance());
     settings.loadSettings();
 
-    return parseArguments(app, settings.directorySettings());
+    return parseArguments(app, settings);
 }

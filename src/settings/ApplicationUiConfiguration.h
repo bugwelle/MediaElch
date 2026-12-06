@@ -14,6 +14,8 @@ public:
     explicit ApplicationUiConfiguration(Settings& settings);
 
     ELCH_NODISCARD bool donated() const;
+    ELCH_NODISCARD QString theme() const;
+    ELCH_NODISCARD QString customStylesheet() const;
     void setDonated(bool donated);
     ELCH_NODISCARD bool checkForUpdates() const;
     void disableUpdateChecks();
@@ -25,6 +27,7 @@ public:
 
 signals:
     void donatedChanged(bool donated);
+    void themeChanged();
 
 private:
     Settings& m_settings;

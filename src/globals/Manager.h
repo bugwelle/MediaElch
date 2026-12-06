@@ -51,9 +51,10 @@ class Manager : public QObject
     Q_OBJECT
 
 public:
-    explicit Manager(QObject* parent = nullptr);
+    explicit Manager(Settings& settings, QObject* parent = nullptr);
     ~Manager() override = default;
 
+    static void initialize(Settings& settings, QObject* parent = nullptr);
     static Manager* instance();
     ELCH_NODISCARD mediaelch::ScraperManager& scrapers();
     ELCH_NODISCARD QVector<mediaelch::scraper::TrailerProvider*> trailerProviders();

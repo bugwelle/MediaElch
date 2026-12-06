@@ -40,6 +40,7 @@ void configureProfile(const QString& profile)
     REQUIRE(settings->settings()->fileName().startsWith(profile + '/'));
     REQUIRE(settings->databaseDir().toString().startsWith(profile + '/'));
     settings->loadSettings();
+    Manager::initialize(*settings, QCoreApplication::instance());
     settings->setAutoLoadStreamDetails(false);
     settings->setDownloadActorImages(false);
     QNetworkProxy::setApplicationProxy(QNetworkProxy(QNetworkProxy::HttpProxy, "127.0.0.1", 1));

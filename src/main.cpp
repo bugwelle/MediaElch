@@ -19,12 +19,11 @@
 #include <QTimer>
 #include <QTranslator>
 
-static void initLogFile()
+static void initLogFile(bool debugLog, const QString& logFile)
 {
-    if (!Settings::instance()->advanced()->debugLog()) {
+    if (!debugLog) {
         return;
     }
-    const QString logFile = Settings::instance()->advanced()->logFile();
     bool success = mediaelch::openLogFile(logFile);
     if (success) {
         return;
@@ -85,20 +84,23 @@ static void loadStylesheet(QApplication& app, const QString& stylesheetFile, boo
 class ThemeWatcher
 {
 public:
-    explicit ThemeWatcher(QApplication& app) : m_app{app} {}
+    explicit ThemeWatcher(QApplication& app, mediaelch::ApplicationUiConfiguration& settings) :
+        m_app{app}, m_configuration{settings}
+    {
+    }
 
     /// \brief Initialize the main window's theme and subscribe to theme updates.
     void initTheme()
     {
-        QString customStylesheet = Settings::instance()->advanced()->customStylesheet();
-        m_stylesheetFile = themeStylesheetName(Settings::instance()->theme(), customStylesheet);
+        QString customStylesheet = m_configuration.customStylesheet();
+        m_stylesheetFile = themeStylesheetName(m_configuration.theme(), customStylesheet);
         loadStylesheet(m_app, m_stylesheetFile, !customStylesheet.isEmpty());
         if (!customStylesheet.isEmpty()) {
             return;
         }
 
-        QApplication::connect(Settings::instance(), &Settings::sigSettingsSaved, &m_app, [this]() {
-            QString newFile = themeStylesheetName(Settings::instance()->theme(), "");
+        QApplication::connect(&m_configuration, &mediaelch::ApplicationUiConfiguration::themeChanged, &m_app, [this]() {
+            QString newFile = themeStylesheetName(m_configuration.theme(), "");
             if (m_stylesheetFile != newFile) {
                 m_stylesheetFile = std::move(newFile);
                 loadStylesheet(m_app, m_stylesheetFile, false);
@@ -108,6 +110,7 @@ public:
 
 private:
     QApplication& m_app;
+    mediaelch::ApplicationUiConfiguration& m_configuration;
     QString m_stylesheetFile;
 };
 static void installTranslations(const QLocale& locale)
@@ -171,34 +174,30 @@ int main(int argc, char* argv[])
     mediaelch::initLoggingPattern();
 
     // Set parent of the singleton to core application
-    Q_UNUSED(Settings::instance(QCoreApplication::instance()));
+    Settings& settings = *Settings::instance(&app);
 
-    // Install a message handler here to get "nice" output but instantiate the
-    // logger after the translator is installed to avoid calls to tr() prior
-    // to updating the application's language. "Settings::instance()" instantiates
-    // "Manager" which instantiates all scrapers which themselves add their settings
-    // with translated values to the settings dialog.
+    // Install translations before constructing scrapers and their translated settings.
     qInstallMessageHandler(mediaelch::messageHandler);
 
     // Qt's and MediaElch's translations.
-    installTranslations(Settings::instance()->advanced()->locale());
+    installTranslations(settings.advanced()->locale());
 
     // Load the system's settings, e.g. window position, etc.
-    Settings::instance()->loadSettings();
+    settings.loadSettings();
 
-    initLogFile();
+    initLogFile(settings.advanced()->debugLog(), settings.advanced()->logFile());
 
-    ThemeWatcher w(app);
+    MainWindowConfiguration windowConfig(settings);
+    ThemeWatcher w(app, windowConfig.applicationUi);
     w.initTheme();
 
     // Set the current font again. Workaround for #1502.
     QFont font = QApplication::font();
     QApplication::setFont(font);
 
-    Manager::instance(); // initialize
-    MainWindowConfiguration windowConfig(*Settings::instance());
+    Manager::initialize(settings, &app);
     windowConfig.init();
-    MainWindow window(*Settings::instance(), windowConfig);
+    MainWindow window(settings, windowConfig);
     window.show();
     int ret = QApplication::exec();
 

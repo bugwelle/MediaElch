@@ -1,6 +1,8 @@
 #include "third_party/catch2/catch.hpp"
 
 #include "media/NameFormatter.h"
+#include "settings/AdvancedSettingsXmlReader.h"
+#include "settings/ApplicationUiConfiguration.h"
 #include "settings/ImageDialogConfiguration.h"
 #include "settings/ImportUiConfiguration.h"
 #include "settings/Settings.h"
@@ -135,4 +137,30 @@ TEST_CASE("Image galleries configure existing and newly added images", "[ui][con
 
     CHECK_FALSE(prompted);
     CHECK(removed.count() == 2);
+}
+
+TEST_CASE("Application theme preferences follow their injected profile", "[ui][configuration]")
+{
+    UiSettings first;
+    UiSettings second;
+    first.setTheme("dark");
+    second.setTheme("light");
+    *first.advanced() = AdvancedSettingsXmlReader::loadFromXml(
+        "<advancedsettings><gui><stylesheet>custom.css</stylesheet></gui></advancedsettings>")
+                            .first;
+    mediaelch::ApplicationUiConfiguration config(first);
+    QSignalSpy changes(&config, &mediaelch::ApplicationUiConfiguration::themeChanged);
+
+    CHECK(config.theme() == "dark");
+    CHECK(config.customStylesheet() == "custom.css");
+
+    first.setTheme("light");
+    emit second.sigSettingsSaved();
+
+    CHECK(config.theme() == "light");
+    CHECK(changes.count() == 0);
+
+    emit first.sigSettingsSaved();
+
+    CHECK(changes.count() == 1);
 }

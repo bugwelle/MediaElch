@@ -74,6 +74,7 @@ TEST_CASE("Concert renaming in an isolated profile", "[.concert-renamer-worker]"
     REQUIRE(settings->settings()->fileName().startsWith(profile + '/'));
     REQUIRE(settings->databaseDir().toString().startsWith(profile + '/'));
     settings->loadSettings();
+    Manager::initialize(*settings, QCoreApplication::instance());
     settings->setAutoLoadStreamDetails(false);
     settings->setDataFiles({DataFile(DataFileType::ConcertNfo, "<baseFileName>.nfo", 0)});
     QNetworkProxy::setApplicationProxy(QNetworkProxy(QNetworkProxy::HttpProxy, "127.0.0.1", 1));

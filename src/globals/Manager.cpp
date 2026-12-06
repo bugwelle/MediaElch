@@ -19,9 +19,13 @@
 // TODO: Move manager to UI folder
 #include "ui/export/csv_export/CsvExportModule.h"
 
-Manager::Manager(QObject* parent) :
+namespace {
+Manager* applicationManager = nullptr;
+} // namespace
+
+Manager::Manager(Settings& settings, QObject* parent) :
     QObject(parent),
-    m_settings(Settings::instance()),
+    m_settings(&settings),
     m_scraperManager(new mediaelch::ScraperManager(*m_settings, this)),
     m_movieControllerConfiguration(new mediaelch::MovieControllerConfiguration(*m_settings)),
     m_concertControllerConfiguration(new mediaelch::MediaControllerConfiguration(*m_settings)),
@@ -33,7 +37,7 @@ Manager::Manager(QObject* parent) :
     m_database(new Database(m_settings->databaseDir(), this)),
     m_imageCache(new ImageCache(m_settings->imageCacheDir(), this)),
     m_iconFont(new MyIconFont(this)),
-    m_csvExportModule(new mediaelch::exporter::CsvExportModule(*Settings::instance()))
+    m_csvExportModule(new mediaelch::exporter::CsvExportModule(settings))
 {
     using namespace mediaelch::scraper;
 
@@ -73,10 +77,19 @@ Manager::Manager(QObject* parent) :
     m_csvExportModule->onInit();
 }
 
+void Manager::initialize(Settings& settings, QObject* parent)
+{
+    if (applicationManager != nullptr) {
+        MediaElch_Expects(applicationManager->m_settings == &settings);
+        return;
+    }
+    applicationManager = new Manager(settings, parent);
+}
+
 Manager* Manager::instance()
 {
-    static auto* s_instance = new Manager(QApplication::instance());
-    return s_instance;
+    MediaElch_Expects(applicationManager != nullptr);
+    return applicationManager;
 }
 
 mediaelch::ScraperManager& Manager::scrapers()

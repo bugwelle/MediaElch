@@ -373,6 +373,7 @@ Settings* configureLibraryProfile(const QDir& profile, const QDir& library, Work
     REQUIRE(settings->databaseDir().toString().startsWith(profile.absolutePath() + '/'));
     REQUIRE(settings->imageCacheDir().toString().startsWith(profile.absolutePath() + '/'));
     settings->loadSettings();
+    Manager::initialize(*settings, QCoreApplication::instance());
     // Startup initializes remote scraper providers. Route those requests to loopback.
     QNetworkProxy::setApplicationProxy(QNetworkProxy(QNetworkProxy::HttpProxy, "127.0.0.1", 1));
     settings->setDownloadActorImages(false);

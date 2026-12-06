@@ -6,6 +6,17 @@ namespace mediaelch {
 ApplicationUiConfiguration::ApplicationUiConfiguration(Settings& settings) : m_settings{settings}
 {
     connect(&settings, &Settings::sigDonated, this, &ApplicationUiConfiguration::donatedChanged);
+    connect(&settings, &Settings::sigSettingsSaved, this, &ApplicationUiConfiguration::themeChanged);
+}
+
+QString ApplicationUiConfiguration::theme() const
+{
+    return m_settings.theme();
+}
+
+QString ApplicationUiConfiguration::customStylesheet() const
+{
+    return m_settings.advanced()->customStylesheet();
 }
 
 bool ApplicationUiConfiguration::donated() const
