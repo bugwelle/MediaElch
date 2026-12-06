@@ -4,6 +4,7 @@
 #include "globals/Globals.h"
 #include "renamer/Renamer.h"
 #include "settings/ImageDialogConfiguration.h"
+#include "settings/MediaEditorConfiguration.h"
 
 #include <QLabel>
 #include <QMainWindow>
@@ -29,6 +30,7 @@ public:
     explicit MainWindowConfiguration(Settings& settings);
 
     ImageDialogConfiguration imageDialog;
+    mediaelch::MediaEditorConfiguration mediaEditor;
 
     void init();
 

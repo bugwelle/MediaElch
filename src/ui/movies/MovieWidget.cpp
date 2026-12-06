@@ -1,4 +1,5 @@
 #include "MovieWidget.h"
+#include "settings/MediaEditorConfiguration.h"
 #include "ui_MovieWidget.h"
 
 #include "globals/Globals.h"
@@ -363,7 +364,7 @@ void MovieWidget::setMovie(Movie* movie)
     qCDebug(generic) << "[MovieWidget] Changing movie to:" << movie->title();
     movie->controller()->loadData(
         Manager::instance()->movieControllerConfiguration(), Manager::instance()->mediaCenterInterface());
-    if (!movie->streamDetailsLoaded() && Settings::instance()->autoLoadStreamDetails()) {
+    if (!movie->streamDetailsLoaded() && m_editorConfiguration->autoLoadStreamDetails()) {
         // TODO: Load asynchronously
         const bool success =
             movie->controller()->loadStreamDetailsFromFile(Manager::instance()->movieControllerConfiguration());
@@ -1518,7 +1519,7 @@ void MovieWidget::onExtraFanartsDropped(QVector<QUrl> imageUrls)
 
 void MovieWidget::onInsertYoutubeLink()
 {
-    if (Settings::instance()->useYoutubePluginUrls()) {
+    if (m_editorConfiguration->useYoutubePluginUrls()) {
         ui->trailer->setText("plugin://plugin.video.youtube/?action=play_video&videoid=");
     } else {
         ui->trailer->setText("https://www.youtube.com/watch?v=");
@@ -1593,8 +1594,7 @@ void MovieWidget::onCaptureImage(ImageType type)
     }
 
     QImage img;
-    const AdvancedSettings& advanced = *Settings::instance()->advanced();
-    const mediaelch::MediaInfoConfig mediaInfoConfig{advanced.audioCodecMappings(), advanced.videoCodecMappings()};
+    const mediaelch::MediaInfoConfig mediaInfoConfig = m_editorConfiguration->mediaInfo();
     if (!ImageCapture::captureImage(
             m_movie->files().first(), m_movie->streamDetails(), dimensions, img, mediaInfoConfig, true)) {
         return;

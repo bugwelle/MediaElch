@@ -1,4 +1,5 @@
 #include "TvShowWidgetEpisode.h"
+#include "settings/MediaEditorConfiguration.h"
 #include "ui_TvShowWidgetEpisode.h"
 
 #include "globals/Globals.h"
@@ -357,7 +358,7 @@ void TvShowWidgetEpisode::setEpisode(TvShowEpisode* episode)
 {
     qCDebug(generic) << "Entered, episode=" << episode->title();
     m_episode = episode;
-    if (!episode->streamDetailsLoaded() && Settings::instance()->autoLoadStreamDetails() && !episode->isDummy()) {
+    if (!episode->streamDetailsLoaded() && m_editorConfiguration->autoLoadStreamDetails() && !episode->isDummy()) {
         // Loading stream details als marks the episode as changed...
         // TODO: Refactor the "hasChanged" stuff...
         const bool prevState = episode->hasChanged();
@@ -758,7 +759,7 @@ void TvShowWidgetEpisode::onLoadDone(QSet<EpisodeScraperInfo> details)
         ui->thumbnail->setLoading(true);
     }
 
-    if (details.contains(EpisodeScraperInfo::Actors) && Settings::instance()->downloadActorImages()) {
+    if (details.contains(EpisodeScraperInfo::Actors) && m_editorConfiguration->downloadActorImages()) {
         for (Actor* actor : m_episode->actors()) {
             if (actor->thumb.isEmpty()) {
                 continue;
@@ -1280,10 +1281,9 @@ void TvShowWidgetEpisode::onCaptureImage(ImageType type)
     if ((m_episode == nullptr) || m_episode->files().isEmpty()) {
         return;
     }
-    auto dimensions = Settings::instance()->advanced()->episodeThumbnailDimensions();
+    auto dimensions = m_editorConfiguration->episodeThumbnailDimensions();
     QImage img;
-    const AdvancedSettings& advanced = *Settings::instance()->advanced();
-    const mediaelch::MediaInfoConfig mediaInfoConfig{advanced.audioCodecMappings(), advanced.videoCodecMappings()};
+    const mediaelch::MediaInfoConfig mediaInfoConfig = m_editorConfiguration->mediaInfo();
     if (!ImageCapture::captureImage(
             m_episode->files().first(), m_episode->streamDetails(), dimensions, img, mediaInfoConfig, false)) {
         return;

@@ -1,5 +1,9 @@
 #pragma once
 
+namespace mediaelch {
+class MediaEditorConfiguration;
+}
+
 class ImageDialogConfiguration;
 
 #include "data/movie/Movie.h"
@@ -25,6 +29,7 @@ class MovieWidget : public QWidget
     Q_OBJECT
 
 public:
+    void setEditorConfiguration(mediaelch::MediaEditorConfiguration& config) { m_editorConfiguration = &config; }
     void setImageConfiguration(ImageDialogConfiguration& config) { m_imageConfiguration = &config; }
     explicit MovieWidget(QWidget* parent = nullptr);
     ~MovieWidget() override;
@@ -125,6 +130,7 @@ private slots:
     void onAddExtraFanart();
 
 private:
+    mediaelch::MediaEditorConfiguration* m_editorConfiguration{nullptr};
     ImageDialogConfiguration* m_imageConfiguration{nullptr};
     void updateImage(ImageType imageType, ClosableImage* image);
 

@@ -65,7 +65,8 @@ QPoint fixWindowPosition(QPoint p)
 MainWindow* MainWindow::m_instance = nullptr;
 
 
-MainWindowConfiguration::MainWindowConfiguration(Settings& settings) : imageDialog{settings}, m_settings{settings}
+MainWindowConfiguration::MainWindowConfiguration(Settings& settings) :
+    imageDialog{settings}, mediaEditor{settings}, m_settings{settings}
 {
 }
 
@@ -146,6 +147,19 @@ MainWindow::MainWindow(MainWindowConfiguration& settings, QWidget* parent) :
 #endif
 
     ui->setupUi(this);
+    for (MovieWidget* widget : findChildren<MovieWidget*>()) {
+        widget->setEditorConfiguration(m_settings.mediaEditor);
+    }
+    for (ConcertWidget* widget : findChildren<ConcertWidget*>()) {
+        widget->setEditorConfiguration(m_settings.mediaEditor);
+    }
+    for (TvShowWidgetEpisode* widget : findChildren<TvShowWidgetEpisode*>()) {
+        widget->setEditorConfiguration(m_settings.mediaEditor);
+    }
+    for (TvShowWidgetTvShow* widget : findChildren<TvShowWidgetTvShow*>()) {
+        widget->setEditorConfiguration(m_settings.mediaEditor);
+    }
+
     for (ConcertWidget* widget : findChildren<ConcertWidget*>()) {
         widget->setImageConfiguration(m_settings.imageDialog);
     }

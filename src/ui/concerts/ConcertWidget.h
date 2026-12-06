@@ -1,5 +1,9 @@
 #pragma once
 
+namespace mediaelch {
+class MediaEditorConfiguration;
+}
+
 class ImageDialogConfiguration;
 
 #include "data/concert/Concert.h"
@@ -26,6 +30,7 @@ class ConcertWidget : public QWidget
     Q_OBJECT
 
 public:
+    void setEditorConfiguration(mediaelch::MediaEditorConfiguration& config) { m_editorConfiguration = &config; }
     void setImageConfiguration(ImageDialogConfiguration& config) { m_imageConfiguration = &config; }
     explicit ConcertWidget(QWidget* parent = nullptr);
     ~ConcertWidget() override;
@@ -81,6 +86,7 @@ private slots:
     void updateImage(ImageType imageType, ClosableImage* image);
 
 private:
+    mediaelch::MediaEditorConfiguration* m_editorConfiguration{nullptr};
     ImageDialogConfiguration* m_imageConfiguration{nullptr};
     Ui::ConcertWidget* ui;
     QPointer<Concert> m_concert = nullptr;

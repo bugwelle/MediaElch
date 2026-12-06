@@ -1,4 +1,5 @@
 #include "ConcertWidget.h"
+#include "settings/MediaEditorConfiguration.h"
 #include "ui_ConcertWidget.h"
 
 #include "globals/Globals.h"
@@ -229,7 +230,7 @@ void ConcertWidget::setConcert(Concert* concert)
     concert->controller()->loadData(
         Manager::instance()->concertControllerConfiguration(), Manager::instance()->mediaCenterInterfaceConcert());
     m_concert = concert;
-    if (!concert->streamDetailsLoaded() && Settings::instance()->autoLoadStreamDetails()) {
+    if (!concert->streamDetailsLoaded() && m_editorConfiguration->autoLoadStreamDetails()) {
         const bool success =
             concert->controller()->loadStreamDetailsFromFile(Manager::instance()->concertControllerConfiguration());
         if (success) {

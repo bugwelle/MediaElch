@@ -1,4 +1,5 @@
 #include "TvShowWidgetTvShow.h"
+#include "settings/MediaEditorConfiguration.h"
 #include "ui_TvShowWidgetTvShow.h"
 
 #include "globals/LocaleStringCompare.h"
@@ -688,7 +689,7 @@ void TvShowWidgetTvShow::onLoadDone(TvShow* show, QMap<ImageType, QVector<Poster
         }
     }
 
-    if (show->infosToLoad().contains(ShowScraperInfo::Actors) && Settings::instance()->downloadActorImages()) {
+    if (show->infosToLoad().contains(ShowScraperInfo::Actors) && m_editorConfiguration->downloadActorImages()) {
         for (Actor* actor : show->actors()) {
             if (actor->thumb.isEmpty()) {
                 continue;
@@ -752,7 +753,7 @@ void TvShowWidgetTvShow::onLoadDone(TvShow* show, QMap<ImageType, QVector<Poster
     }
 
     if (show->episodeInfosToLoad().contains(EpisodeScraperInfo::Actors)
-        && Settings::instance()->downloadActorImages()) {
+        && m_editorConfiguration->downloadActorImages()) {
         for (TvShowEpisode* episode : show->episodes()) {
             if (!episode->hasChanged()) {
                 continue;

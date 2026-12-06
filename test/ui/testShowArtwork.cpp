@@ -357,7 +357,9 @@ TEST_CASE("Show artwork in an isolated profile", "[.show-artwork-worker]")
 
     SECTION("editor preserves artwork after failed save")
     {
+        mediaelch::MediaEditorConfiguration editorConfig{*Settings::instance()};
         TvShowWidgetTvShow editor;
+        editor.setEditorConfiguration(editorConfig);
         editor.setTvShow(&fixture.show);
         fixture.block("poster.jpg");
         fixture.show.setImage(ImageType::TvShowPoster, fixture.replacement);

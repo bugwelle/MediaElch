@@ -1,5 +1,9 @@
 #pragma once
 
+namespace mediaelch {
+class MediaEditorConfiguration;
+}
+
 class ImageDialogConfiguration;
 
 #include "data/tv_show/TvShow.h"
@@ -20,6 +24,7 @@ class TvShowWidgetTvShow : public QWidget
     Q_OBJECT
 
 public:
+    void setEditorConfiguration(mediaelch::MediaEditorConfiguration& config) { m_editorConfiguration = &config; }
     void setImageConfiguration(ImageDialogConfiguration& config) { m_imageConfiguration = &config; }
     explicit TvShowWidgetTvShow(QWidget* parent = nullptr);
     ~TvShowWidgetTvShow() override;
@@ -96,6 +101,7 @@ private slots:
     void onShowScraperProgress(TvShow* show, int current, int max);
 
 private:
+    mediaelch::MediaEditorConfiguration* m_editorConfiguration{nullptr};
     ImageDialogConfiguration* m_imageConfiguration{nullptr};
     Ui::TvShowWidgetTvShow* ui;
     QPointer<TvShow> m_show;

@@ -3,6 +3,7 @@ add_library(
   ImageDialogConfiguration.cpp
   ImportSettings.cpp
   MediaControllerConfiguration.cpp
+  MediaEditorConfiguration.cpp
   DataFile.cpp
   AdvancedSettings.cpp
   DirectorySettings.cpp
