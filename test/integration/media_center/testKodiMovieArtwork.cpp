@@ -58,7 +58,7 @@ TEST_CASE("Movie saves cache artwork files that exist on disk", "[movie][artwork
     mediaelch::TvShowPersistence shows{database};
     mediaelch::ConcertPersistence concerts{database};
     mediaelch::MusicPersistence music{database};
-    MovieModel model;
+    MovieModel model{MovieModelConfiguration{settings}};
     KodiXml center{kodiSettings, {movies, shows, concerts, music}, model};
 
     const mediaelch::DirectoryPath directory(library.path());

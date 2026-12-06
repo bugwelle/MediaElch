@@ -21,7 +21,7 @@ Manager::Manager(QObject* parent) :
     QObject(parent),
     m_settings(Settings::instance()),
     m_scraperManager(new mediaelch::ScraperManager(*m_settings, this)),
-    m_movieModel(new MovieModel(this)),
+    m_movieModel(new MovieModel(MovieModelConfiguration{*m_settings}, this)),
     m_tvShowModel(new TvShowModel(this)),
     m_concertModel(new ConcertModel(this)),
     m_musicModel(new MusicModel(this)),

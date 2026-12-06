@@ -9,11 +9,23 @@
 #include <QPainter>
 #include <numeric>
 
-MovieModel::MovieModel(QObject* parent) :
+MovieModelConfiguration::MovieModelConfiguration(Settings& settings) : m_settings{settings}
+{
+}
+
+QString MovieModelConfiguration::theme() const
+{
+    return m_settings.theme();
+}
+
+MovieModel::MovieModel(MovieModelConfiguration config, QObject* parent) :
 #ifndef Q_OS_WIN
-    QAbstractItemModel(parent)
+    QAbstractItemModel(parent), m_config{std::move(config)}
 #else
-    QAbstractItemModel(parent), m_newIcon(QIcon(":/img/star_blue.png")), m_syncIcon(QIcon(":/img/reload_orange.png"))
+    QAbstractItemModel(parent),
+    m_config{std::move(config)},
+    m_newIcon(QIcon(":/img/star_blue.png")),
+    m_syncIcon(QIcon(":/img/reload_orange.png"))
 #endif
 {
 #ifndef Q_OS_WIN
@@ -170,8 +182,7 @@ QVariant MovieModel::data(const QModelIndex& index, int role) const
                 return m_syncIcon;
             }
         } else if (role == Qt::BackgroundRole) {
-            // TODO: Get rid of Settings::instance() here
-            return helper::colorForLabel(movie->label(), Settings::instance()->theme());
+            return helper::colorForLabel(movie->label(), m_config.theme());
         }
     } else if (role == Qt::DecorationRole) {
         QString icon;

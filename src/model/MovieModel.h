@@ -27,6 +27,19 @@ enum class MediaStatusColumn
     Last = Subtitles
 };
 
+class Settings;
+
+class MovieModelConfiguration
+{
+public:
+    explicit MovieModelConfiguration(Settings& settings);
+
+    ELCH_NODISCARD QString theme() const;
+
+private:
+    Settings& m_settings;
+};
+
 class MovieModel : public QAbstractItemModel
 {
     Q_OBJECT
@@ -46,7 +59,7 @@ public:
     };
 
 public:
-    explicit MovieModel(QObject* parent = nullptr);
+    explicit MovieModel(MovieModelConfiguration config, QObject* parent = nullptr);
 
     int rowCount(const QModelIndex& parent = QModelIndex()) const override;
     int columnCount(const QModelIndex& parent = QModelIndex()) const override;
@@ -70,6 +83,7 @@ private slots:
     void onMovieChanged(Movie* movie);
 
 private:
+    MovieModelConfiguration m_config;
     QVector<Movie*> m_movies;
     QIcon m_newIcon;
     QIcon m_syncIcon;
