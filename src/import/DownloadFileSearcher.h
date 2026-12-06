@@ -1,10 +1,15 @@
 #pragma once
 
+#include "media/Path.h"
+
 #include <QDirIterator>
 #include <QFileInfo>
 #include <QMap>
+#include <QObject>
 #include <QString>
 #include <QStringList>
+#include <QVector>
+#include <utility>
 
 namespace mediaelch {
 
@@ -14,6 +19,13 @@ class DownloadFileSearcher : public QObject
     Q_OBJECT
 
 public:
+    struct Config
+    {
+        QVector<DirectoryPath> directories;
+        QStringList importFilters;
+        QStringList subtitleFilters;
+    };
+
     struct Package
     {
         QString baseName;
@@ -34,14 +46,15 @@ public:
     };
 
 public:
-    DownloadFileSearcher(bool scanDownloads, bool scanImports, QObject* parent = nullptr) :
-        QObject(parent), m_scanDownloads{scanDownloads}, m_scanImports{scanImports}
+    DownloadFileSearcher(Config config, bool scanDownloads, bool scanImports, QObject* parent = nullptr) :
+        QObject(parent), m_config{std::move(config)}, m_scanDownloads{scanDownloads}, m_scanImports{scanImports}
     {
+        m_config.importFilters.removeDuplicates();
     }
     ~DownloadFileSearcher() = default;
 
-    /// \brief Scan the folders that are set in MediaElch's settings for downloads/imports.
-    /// \see sigSearchFinished()
+    /// \brief Scan the directories in the injected configuration for downloads/imports.
+    /// \see sigScanFinished()
     void scan();
 
 signals:
@@ -64,15 +77,14 @@ private:
     /// \brief Check whether the given file is a package, e.g. a RAR archive.
     bool isPackage(const QFileInfo& file) const;
 
-    /// \brief Check whether the given file is importable, i.e. matches the file
-    ///        filters set by the user in MediaElch's settings.
+    /// \brief Check whether the file matches the configured media file filters.
     bool isImportable(const QFileInfo& file) const;
 
-    /// \brief Check whether the given file matches the subtitle filter
-    ///        set by the user in MediaElch's settings.
+    /// \brief Check whether the file matches the configured subtitle filters.
     bool isSubtitle(const QFileInfo& file) const;
 
 private:
+    Config m_config;
     QMap<QString, Package> m_packages;
     QMap<QString, Import> m_imports;
 

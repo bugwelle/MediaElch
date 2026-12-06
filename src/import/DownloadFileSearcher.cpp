@@ -1,7 +1,5 @@
 #include "import/DownloadFileSearcher.h"
 
-#include "settings/Settings.h"
-
 #include <QRegularExpression>
 
 // Still required for wildcards at the moment.
@@ -13,9 +11,8 @@ namespace mediaelch {
 
 void DownloadFileSearcher::scan()
 {
-    for (const mediaelch::MediaDirectory& settingsDir :
-        Settings::instance()->directorySettings().downloadDirectories()) {
-        QString dir = settingsDir.path.path();
+    for (const DirectoryPath& directory : m_config.directories) {
+        QString dir = directory.path();
         QDirIterator it(dir,
             QDir::NoDotAndDotDot | QDir::Dirs | QDir::Files,
             QDirIterator::Subdirectories | QDirIterator::FollowSymlinks);
@@ -106,13 +103,7 @@ bool DownloadFileSearcher::isPackage(const QFileInfo& file) const
 
 bool DownloadFileSearcher::isImportable(const QFileInfo& file) const
 {
-    QStringList filters;
-    filters << Settings::instance()->advanced()->movieFilters().fileGlob;
-    filters << Settings::instance()->advanced()->tvShowFilters().fileGlob;
-    filters << Settings::instance()->advanced()->concertFilters().fileGlob;
-    filters.removeDuplicates();
-
-    for (const QString& filter : asConst(filters)) {
+    for (const QString& filter : m_config.importFilters) {
 #if QT_VERSION < QT_VERSION_CHECK(5, 15, 0)
         QRegExp rx(filter);
         rx.setPatternSyntax(QRegExp::Wildcard);
@@ -131,8 +122,7 @@ bool DownloadFileSearcher::isImportable(const QFileInfo& file) const
 
 bool DownloadFileSearcher::isSubtitle(const QFileInfo& file) const
 {
-    const QStringList filters = Settings::instance()->advanced()->subtitleFilters().fileGlob;
-    for (const QString& filter : filters) {
+    for (const QString& filter : m_config.subtitleFilters) {
 #if QT_VERSION < QT_VERSION_CHECK(5, 15, 0)
         QRegExp rx(filter);
         rx.setPatternSyntax(QRegExp::Wildcard);

@@ -28,6 +28,7 @@ target_sources(
     globals/testTime.cpp
     globals/testHelper.cpp
     import/testFileOperations.cpp
+    import/testDownloadFileSearcher.cpp
     import/testExtractor.cpp
     media/testFilenameUtils.cpp
     media/testPath.cpp

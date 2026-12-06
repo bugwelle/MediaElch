@@ -90,11 +90,21 @@ void DownloadsWidget::scanDownloadFolders(bool scanDownloads, bool scanImports)
 
     locker.unlock();
 
+    Settings& settings = *Settings::instance();
+    DownloadFileSearcher::Config config;
+    for (const MediaDirectory& directory : settings.directorySettings().downloadDirectories()) {
+        config.directories.append(directory.path);
+    }
+    const AdvancedSettings& advanced = *settings.advanced();
+    config.importFilters = advanced.movieFilters().fileGlob;
+    config.importFilters << advanced.tvShowFilters().fileGlob << advanced.concertFilters().fileGlob;
+    config.subtitleFilters = advanced.subtitleFilters().fileGlob;
+
     // Run the file searcher in a worker thread.
     // \todo: Cleanup
     auto* thread = new QThread;
     /// File searcher. Is deleted in onScanFinished().
-    auto* searcher = new DownloadFileSearcher(scanDownloads, scanImports);
+    auto* searcher = new DownloadFileSearcher(std::move(config), scanDownloads, scanImports);
     searcher->moveToThread(thread);
     connect(searcher, &DownloadFileSearcher::sigScanFinished, this, &DownloadsWidget::onScanFinished);
     connect(searcher, &DownloadFileSearcher::sigScanFinished, thread, &QThread::quit);
