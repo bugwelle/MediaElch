@@ -254,7 +254,8 @@ void ConcertFileSearcher::storeContentsInDatabase(const QVector<QStringList>& co
         }
         Concert concert(files, this);
         concert.setInSeparateFolder(inSeparateFolder);
-        concert.controller()->loadData(Manager::instance()->mediaCenterInterface());
+        concert.controller()->loadData(
+            Manager::instance()->concertControllerConfiguration(), Manager::instance()->mediaCenterInterface());
         emit currentDir(concert.title());
         m_persistence.add(&concert, mediaelch::DirectoryPath(path));
     }
@@ -268,7 +269,10 @@ void ConcertFileSearcher::setupDatabaseConcerts(const QVector<Concert*>& dbConce
         if (m_aborted) {
             break;
         }
-        concert->controller()->loadData(Manager::instance()->mediaCenterInterface(), false, false);
+        concert->controller()->loadData(Manager::instance()->concertControllerConfiguration(),
+            Manager::instance()->mediaCenterInterface(),
+            false,
+            false);
         emit currentDir(concert->title());
         emit progress(++concertCounter, qsizetype_to_int(dbConcerts.size()), m_progressMessageId);
     }

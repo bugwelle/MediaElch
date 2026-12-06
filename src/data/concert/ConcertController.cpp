@@ -10,7 +10,7 @@
 #include "media_center/MediaCenterInterface.h"
 #include "network/DownloadManager.h"
 #include "scrapers/concert/ConcertScraper.h"
-#include "settings/Settings.h"
+#include "settings/MediaControllerConfiguration.h"
 
 #include <QDir>
 #include <QFileInfo>
@@ -36,10 +36,11 @@ Concert* ConcertController::concert()
     return m_concert;
 }
 
-bool ConcertController::saveData(MediaCenterInterface* mediaCenterInterface)
+bool ConcertController::saveData(const mediaelch::MediaControllerConfiguration& config,
+    MediaCenterInterface* mediaCenterInterface)
 {
-    if (!m_concert->streamDetailsLoaded() && Settings::instance()->autoLoadStreamDetails()) {
-        const bool success = loadStreamDetailsFromFile();
+    if (!m_concert->streamDetailsLoaded() && config.autoLoadStreamDetails()) {
+        const bool success = loadStreamDetailsFromFile(config);
         if (!success) {
             // TODO: Tell the user that it failed
             qCDebug(generic) << "[ConcertController] Could not load stream details for concert with DB ID="
@@ -57,7 +58,10 @@ bool ConcertController::saveData(MediaCenterInterface* mediaCenterInterface)
     return saved;
 }
 
-bool ConcertController::loadData(MediaCenterInterface* mediaCenterInterface, bool force, bool reloadFromNfo)
+bool ConcertController::loadData(const mediaelch::MediaControllerConfiguration& config,
+    MediaCenterInterface* mediaCenterInterface,
+    bool force,
+    bool reloadFromNfo)
 {
     if ((m_infoLoaded || m_concert->hasChanged()) && !force
         && (m_infoFromNfoLoaded || (m_concert->hasChanged() && !m_infoFromNfoLoaded))) {
@@ -65,7 +69,7 @@ bool ConcertController::loadData(MediaCenterInterface* mediaCenterInterface, boo
     }
 
     m_concert->blockSignals(true);
-    NameFormatter::setExcludeWords(Settings::instance()->excludeWords());
+    const std::shared_ptr<const NameFormatter> formatter = config.nameFormatter();
 
     bool infoLoaded = false;
     if (reloadFromNfo) {
@@ -84,7 +88,7 @@ bool ConcertController::loadData(MediaCenterInterface* mediaCenterInterface, boo
                 pathElements.removeLast();
             }
             if (!pathElements.isEmpty()) {
-                m_concert->setTitle(NameFormatter::formatName(pathElements.last()));
+                m_concert->setTitle(formatter->formattedName(pathElements.last()));
             }
         } else if (QString::compare(fi.fileName(), "index.bdmv", Qt::CaseInsensitive) == 0) {
             QStringList pathElements = QDir::toNativeSeparators(fi.path()).split(QDir::separator());
@@ -92,24 +96,24 @@ bool ConcertController::loadData(MediaCenterInterface* mediaCenterInterface, boo
                 pathElements.removeLast();
             }
             if (!pathElements.isEmpty()) {
-                m_concert->setTitle(NameFormatter::formatName(pathElements.last()));
+                m_concert->setTitle(formatter->formattedName(pathElements.last()));
             }
         } else if (m_concert->inSeparateFolder()) {
             QStringList splitted = QDir::toNativeSeparators(fi.path()).split(QDir::separator());
             if (!splitted.isEmpty()) {
-                m_concert->setTitle(NameFormatter::formatName(splitted.last()));
+                m_concert->setTitle(formatter->formattedName(splitted.last()));
             } else {
                 if (m_concert->files().size() > 1) {
-                    m_concert->setTitle(NameFormatter::formatName(NameFormatter::removeParts(fi.completeBaseName())));
+                    m_concert->setTitle(formatter->formattedName(NameFormatter::removeParts(fi.completeBaseName())));
                 } else {
-                    m_concert->setTitle(NameFormatter::formatName(fi.completeBaseName()));
+                    m_concert->setTitle(formatter->formattedName(fi.completeBaseName()));
                 }
             }
         } else {
             if (m_concert->files().size() > 1) {
-                m_concert->setTitle(NameFormatter::formatName(NameFormatter::removeParts(fi.completeBaseName())));
+                m_concert->setTitle(formatter->formattedName(NameFormatter::removeParts(fi.completeBaseName())));
             } else {
-                m_concert->setTitle(NameFormatter::formatName(fi.completeBaseName()));
+                m_concert->setTitle(formatter->formattedName(fi.completeBaseName()));
             }
         }
     }
@@ -130,10 +134,9 @@ void ConcertController::loadData(TmdbId id,
     scraperInterface->loadData(id, m_concert, infos);
 }
 
-bool ConcertController::loadStreamDetailsFromFile()
+bool ConcertController::loadStreamDetailsFromFile(const mediaelch::MediaControllerConfiguration& config)
 {
-    const AdvancedSettings& advanced = *Settings::instance()->advanced();
-    const mediaelch::MediaInfoConfig mediaInfoConfig{advanced.audioCodecMappings(), advanced.videoCodecMappings()};
+    const mediaelch::MediaInfoConfig mediaInfoConfig = config.mediaInfo();
     using namespace std::chrono;
     const bool success = m_concert->streamDetails()->loadStreamDetails(mediaInfoConfig);
     if (!success) {

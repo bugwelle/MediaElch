@@ -1,5 +1,7 @@
 #include "test/test_helpers.h"
 
+#include "data/concert/Concert.h"
+#include "data/movie/Movie.h"
 #include "database/ConcertPersistence.h"
 #include "database/Database.h"
 #include "database/MoviePersistence.h"
@@ -24,7 +26,8 @@ public:
     ControllerSettings() : Settings(nullptr)
     {
         setAutoLoadStreamDetails(false);
-        setDataFiles({DataFile(DataFileType::MovieNfo, "<baseFileName>.nfo", 0)});
+        setDataFiles({DataFile(DataFileType::MovieNfo, "<baseFileName>.nfo", 0),
+            DataFile(DataFileType::ConcertNfo, "<baseFileName>.nfo", 0)});
         *advanced() = AdvancedSettingsXmlReader::loadFromXml("<advancedsettings/>").first;
     }
 };
@@ -109,5 +112,56 @@ TEST_CASE("Movie controllers use injected configuration", "[controllers][movie]"
         CHECK(movie.streamDetails()->videoCodec() == "custom-video");
         REQUIRE(movie.streamDetails()->audioDetails().size() == 2);
         CHECK(movie.streamDetails()->audioDetails().at(0).value(StreamDetails::AudioDetails::Codec) == "custom-audio");
+    }
+}
+
+TEST_CASE("Concert controllers use injected configuration", "[controllers][concert]")
+{
+    ControllerFixture fixture;
+    mediaelch::MediaControllerConfiguration config(fixture.settings);
+
+    SECTION("fallback titles use the supplied exclusion list")
+    {
+        fixture.settings.setExcludeWords("LOCALDROP");
+        QTemporaryDir directory;
+        REQUIRE(directory.isValid());
+        Concert concert{QStringList{directory.filePath("Concert.KEEP.LOCALDROP.mkv")}};
+
+        CHECK_FALSE(concert.controller()->loadData(config, fixture.center.get()));
+
+        CHECK(concert.title() == "Concert KEEP");
+
+        fixture.settings.setExcludeWords("KEEP");
+        CHECK_FALSE(concert.controller()->loadData(config, fixture.center.get(), true));
+
+        CHECK(concert.title() == "Concert LOCALDROP");
+    }
+
+    SECTION("saving follows the stream-loading preference and codec mappings")
+    {
+        REQUIRE(MediaInfoFile::hasMediaInfo());
+        QTemporaryDir directory;
+        REQUIRE(directory.isValid());
+        const QString path = directory.filePath("streams.mkv");
+        REQUIRE(QFile::copy(test::resourceDir().filePath("media/streams.mkv"), path));
+        *fixture.settings.advanced() = AdvancedSettingsXmlReader::loadFromXml(
+            "<advancedsettings><videoCodecs><map from=\"mpeg2\" to=\"concert-video\"/></videoCodecs>"
+            "<audioCodecs><map from=\"ac3\" to=\"concert-audio\"/></audioCodecs></advancedsettings>")
+                                           .first;
+        Concert concert{QStringList{path}};
+        concert.setTitle("Stream settings");
+        fixture.concerts.add(&concert, mediaelch::DirectoryPath(directory.path()));
+
+        REQUIRE(concert.controller()->saveData(config, fixture.center.get()));
+        CHECK_FALSE(concert.streamDetailsLoaded());
+
+        fixture.settings.setAutoLoadStreamDetails(true);
+        REQUIRE(concert.controller()->saveData(config, fixture.center.get()));
+
+        CHECK(concert.streamDetailsLoaded());
+        CHECK(concert.streamDetails()->videoCodec() == "concert-video");
+        REQUIRE(concert.streamDetails()->audioDetails().size() == 2);
+        CHECK(
+            concert.streamDetails()->audioDetails().at(0).value(StreamDetails::AudioDetails::Codec) == "concert-audio");
     }
 }

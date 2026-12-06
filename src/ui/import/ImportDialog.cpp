@@ -690,9 +690,12 @@ void ImportDialog::onMovingFilesFinished()
 
     } else if (m_type == "concert") {
         m_concert->setFiles(m_newFiles);
-        Q_UNUSED(m_concert->controller()->loadStreamDetailsFromFile());
-        m_concert->controller()->saveData(Manager::instance()->mediaCenterInterface());
-        m_concert->controller()->loadData(Manager::instance()->mediaCenterInterface());
+        Q_UNUSED(
+            m_concert->controller()->loadStreamDetailsFromFile(Manager::instance()->concertControllerConfiguration()));
+        m_concert->controller()->saveData(
+            Manager::instance()->concertControllerConfiguration(), Manager::instance()->mediaCenterInterface());
+        m_concert->controller()->loadData(
+            Manager::instance()->concertControllerConfiguration(), Manager::instance()->mediaCenterInterface());
         mediaelch::ConcertPersistence persistence{*Manager::instance()->database()};
         persistence.add(m_concert, mediaelch::DirectoryPath(importDir()));
         Manager::instance()->database()->db().commit();

@@ -61,7 +61,8 @@ void LoadingStreamDetails::loadConcerts(QVector<Concert*> concerts)
     adjustSize();
     show();
     for (Concert* concert : concerts) {
-        const bool success = concert->controller()->loadStreamDetailsFromFile();
+        const bool success =
+            concert->controller()->loadStreamDetailsFromFile(Manager::instance()->concertControllerConfiguration());
         if (success) {
             concert->setChanged(true);
         }

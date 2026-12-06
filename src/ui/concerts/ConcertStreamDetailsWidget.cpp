@@ -1,4 +1,6 @@
 #include "ConcertStreamDetailsWidget.h"
+
+#include "globals/Manager.h"
 #include "ui_ConcertStreamDetailsWidget.h"
 
 #include "data/concert/Concert.h"
@@ -65,7 +67,8 @@ ConcertStreamDetailsWidget::~ConcertStreamDetailsWidget() = default;
 
 void ConcertStreamDetailsWidget::onReloadStreamDetails()
 {
-    const bool success = m_concertController->loadStreamDetailsFromFile();
+    const bool success =
+        m_concertController->loadStreamDetailsFromFile(Manager::instance()->concertControllerConfiguration());
     ui->lblReloadStreamDetailsError->setVisible(!success);
     if (success) {
         ui->lblReloadStreamDetailsError->clear();

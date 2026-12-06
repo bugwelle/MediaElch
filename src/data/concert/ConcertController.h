@@ -13,6 +13,7 @@ class DownloadManager;
 class MediaCenterInterface;
 
 namespace mediaelch {
+class MediaControllerConfiguration;
 namespace scraper {
 class ConcertScraper;
 }
@@ -26,11 +27,14 @@ public:
 
     Concert* concert();
 
-    bool saveData(MediaCenterInterface* mediaCenterInterface);
-    bool loadData(MediaCenterInterface* mediaCenterInterface, bool force = false, bool reloadFromNfo = true);
+    bool saveData(const mediaelch::MediaControllerConfiguration& config, MediaCenterInterface* mediaCenterInterface);
+    bool loadData(const mediaelch::MediaControllerConfiguration& config,
+        MediaCenterInterface* mediaCenterInterface,
+        bool force = false,
+        bool reloadFromNfo = true);
     void loadData(TmdbId id, mediaelch::scraper::ConcertScraper* scraperInterface, QSet<ConcertScraperInfo> infos);
 
-    ELCH_NODISCARD bool loadStreamDetailsFromFile();
+    ELCH_NODISCARD bool loadStreamDetailsFromFile(const mediaelch::MediaControllerConfiguration& config);
 
     void scraperLoadDone(mediaelch::scraper::ConcertScraper* scraper);
     QSet<ConcertScraperInfo> infosToLoad();

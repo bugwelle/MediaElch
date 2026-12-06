@@ -226,10 +226,12 @@ void ConcertWidget::setDisabledTrue()
 void ConcertWidget::setConcert(Concert* concert)
 {
     qCDebug(generic) << "Entered, concert=" << concert->title();
-    concert->controller()->loadData(Manager::instance()->mediaCenterInterfaceConcert());
+    concert->controller()->loadData(
+        Manager::instance()->concertControllerConfiguration(), Manager::instance()->mediaCenterInterfaceConcert());
     m_concert = concert;
     if (!concert->streamDetailsLoaded() && Settings::instance()->autoLoadStreamDetails()) {
-        const bool success = concert->controller()->loadStreamDetailsFromFile();
+        const bool success =
+            concert->controller()->loadStreamDetailsFromFile(Manager::instance()->concertControllerConfiguration());
         if (success) {
             const auto videoDetails = concert->streamDetails()->videoDetails();
             if (concert->streamDetailsLoaded()
@@ -447,15 +449,21 @@ void ConcertWidget::onSaveInformation()
     m_savingWidget->show();
 
     if (concerts.count() == 1) {
-        m_concert->controller()->saveData(Manager::instance()->mediaCenterInterfaceConcert());
-        m_concert->controller()->loadData(Manager::instance()->mediaCenterInterfaceConcert(), true);
+        m_concert->controller()->saveData(
+            Manager::instance()->concertControllerConfiguration(), Manager::instance()->mediaCenterInterfaceConcert());
+        m_concert->controller()->loadData(Manager::instance()->concertControllerConfiguration(),
+            Manager::instance()->mediaCenterInterfaceConcert(),
+            true);
         updateConcertInfo();
         NotificationBox::instance()->showSuccess(tr("<b>\"%1\"</b> Saved").arg(m_concert->title()));
     } else {
         for (Concert* concert : concerts) {
             if (concert->hasChanged()) {
-                concert->controller()->saveData(Manager::instance()->mediaCenterInterfaceConcert());
-                concert->controller()->loadData(Manager::instance()->mediaCenterInterfaceConcert(), true);
+                concert->controller()->saveData(Manager::instance()->concertControllerConfiguration(),
+                    Manager::instance()->mediaCenterInterfaceConcert());
+                concert->controller()->loadData(Manager::instance()->concertControllerConfiguration(),
+                    Manager::instance()->mediaCenterInterfaceConcert(),
+                    true);
                 if (m_concert == concert) {
                     updateConcertInfo();
                 }
@@ -479,8 +487,11 @@ void ConcertWidget::onSaveAll()
 
     for (Concert* concert : Manager::instance()->concertModel()->concerts()) {
         if (concert->hasChanged()) {
-            concert->controller()->saveData(Manager::instance()->mediaCenterInterfaceConcert());
-            concert->controller()->loadData(Manager::instance()->mediaCenterInterfaceConcert(), true);
+            concert->controller()->saveData(Manager::instance()->concertControllerConfiguration(),
+                Manager::instance()->mediaCenterInterfaceConcert());
+            concert->controller()->loadData(Manager::instance()->concertControllerConfiguration(),
+                Manager::instance()->mediaCenterInterfaceConcert(),
+                true);
             if (m_concert == concert) {
                 updateConcertInfo();
             }
@@ -494,7 +505,9 @@ void ConcertWidget::onSaveAll()
 
 void ConcertWidget::onRevertChanges()
 {
-    m_concert->controller()->loadData(Manager::instance()->mediaCenterInterfaceConcert(), true);
+    m_concert->controller()->loadData(Manager::instance()->concertControllerConfiguration(),
+        Manager::instance()->mediaCenterInterfaceConcert(),
+        true);
     updateConcertInfo();
 }
 
