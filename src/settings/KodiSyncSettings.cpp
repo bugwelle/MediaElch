@@ -96,4 +96,15 @@ void KodiSyncSettings::setXbmcPort(int port)
     m_settings.setValue(KEY_SETTINGS_KODI_REMOTE_PORT, port);
 }
 
+bool KodiSyncSettings::useProxyForKodi() const
+{
+    return m_settings.networkSettings().useProxyForKodi();
+}
+
+void KodiSyncSettings::useFrodoDataFiles()
+{
+    m_settings.setDataFiles(m_settings.dataFilesFrodo());
+    m_settings.saveSettings();
+}
+
 } // namespace mediaelch

@@ -32,6 +32,9 @@ public:
     ELCH_NODISCARD mediaelch::KodiVersion kodiVersion();
     void setKodiVersion(mediaelch::KodiVersion version);
 
+    ELCH_NODISCARD bool useProxyForKodi() const;
+    void useFrodoDataFiles();
+
 signals:
     void xbmcHostChanged(QString host);
     void xbmcPortChanged(int port);

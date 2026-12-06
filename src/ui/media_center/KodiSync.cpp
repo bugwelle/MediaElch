@@ -8,7 +8,6 @@
 
 #include "globals/Manager.h"
 #include "log/Log.h"
-#include "settings/Settings.h"
 #include "ui/notifications/NotificationBox.h"
 
 // KodiSync uses the Kodi JSON-RPC API
@@ -46,7 +45,7 @@ int KodiSync::exec()
     ui->status->clear();
     ui->progressBar->setVisible(false);
 
-    if (!Settings::instance()->networkSettings().useProxyForKodi()) {
+    if (!m_settings.useProxyForKodi()) {
         qCDebug(generic) << "[KodiSync] Disabled Proxy";
         m_network.disableProxy();
     } else {
@@ -73,8 +72,7 @@ void KodiSync::reject()
     ui->buttonSync->setEnabled(true);
     QDialog::reject();
     if (m_artworkWasRenamed) {
-        Settings::instance()->setDataFiles(Settings::instance()->dataFilesFrodo());
-        Settings::instance()->saveSettings();
+        m_settings.useFrodoDataFiles();
         emit sigTriggerReload();
     } else {
         emit sigFinished();
