@@ -14,17 +14,20 @@
 #include <QSqlRecord>
 #include <QtConcurrent/QtConcurrentMap>
 
-TvShowFileSearcher::TvShowFileSearcher(mediaelch::TvShowPersistence& persistence, QObject* parent) :
+TvShowFileSearcher::TvShowFileSearcher(mediaelch::TvShowPersistence& persistence,
+    mediaelch::FileFilter filter,
+    QObject* parent) :
     QObject(parent),
     m_progressMessageId{Constants::TvShowSearcherProgressMessageId},
     m_aborted{false},
-    m_persistence{persistence}
+    m_persistence{persistence},
+    m_filter{std::move(filter)}
 {
 }
 
 void TvShowFileSearcher::setTvShowDirectories(QVector<mediaelch::MediaDirectory> directories)
 {
-    const auto& filter = Settings::instance()->advanced()->tvShowFilters();
+    const auto& filter = m_filter;
     m_directories.clear();
     for (auto& dir : directories) {
         if (filter.isFolderExcluded(dir.path.dirName())) {
@@ -171,7 +174,7 @@ TvShowEpisode* TvShowFileSearcher::reloadEpisodeData(TvShowEpisode* episode)
  */
 void TvShowFileSearcher::getTvShows(const mediaelch::DirectoryPath& path, QMap<QString, QVector<QStringList>>& contents)
 {
-    const auto& filter = Settings::instance()->advanced()->tvShowFilters();
+    const auto& filter = m_filter;
     QDir dir(path.toString());
     QStringList tvShows = dir.entryList(QDir::Dirs | QDir::NoDotAndDotDot);
     for (const QString& cDir : tvShows) {
@@ -201,7 +204,7 @@ void TvShowFileSearcher::scanTvShowDir(const mediaelch::DirectoryPath& startPath
     QVector<QStringList>& contents)
 {
     emit currentDir(path.toString().mid(startPath.toString().length()));
-    const auto& filter = Settings::instance()->advanced()->tvShowFilters();
+    const auto& filter = m_filter;
 
     QDir dir(path.toString());
     for (const QString& cDir : dir.entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
@@ -288,7 +291,7 @@ void TvShowFileSearcher::scanTvShowDir(const mediaelch::DirectoryPath& startPath
 /// Get a list of files in a directory
 QStringList TvShowFileSearcher::getFiles(const mediaelch::DirectoryPath& path)
 {
-    const auto& fileFilter = Settings::instance()->advanced()->tvShowFilters();
+    const auto& fileFilter = m_filter;
     QDir dir(path.dir());
     return dir.entryList(fileFilter.fileGlob, QDir::Files | QDir::System);
 }

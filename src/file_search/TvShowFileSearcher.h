@@ -3,6 +3,7 @@
 #include "data/tv_show/TvShowEpisode.h"
 #include "database/TvShowPersistence.h"
 #include "globals/MediaDirectory.h"
+#include "media/FileFilter.h"
 #include "media/Path.h"
 
 #include <QDir>
@@ -12,7 +13,9 @@ class TvShowFileSearcher : public QObject
 {
     Q_OBJECT
 public:
-    explicit TvShowFileSearcher(mediaelch::TvShowPersistence& persistence, QObject* parent = nullptr);
+    explicit TvShowFileSearcher(mediaelch::TvShowPersistence& persistence,
+        mediaelch::FileFilter filter,
+        QObject* parent = nullptr);
     void setTvShowDirectories(QVector<mediaelch::MediaDirectory> directories);
     static SeasonNumber getSeasonNumber(QStringList files);
     static QVector<EpisodeNumber> getEpisodeNumbers(QStringList files);
@@ -49,4 +52,5 @@ private:
     void setupShowsFromDatabase(QVector<TvShow*>& dbShows, int episodeCounter, int episodeSum);
 
     mediaelch::TvShowPersistence& m_persistence;
+    mediaelch::FileFilter m_filter;
 };

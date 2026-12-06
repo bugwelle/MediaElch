@@ -124,6 +124,35 @@ void checkConcertFilters(const QDir& library)
     CHECK(concerts.first()->files().first().toString() == library.filePath("allowed/Keep.scanconcert"));
 }
 
+void checkTvFilters(const QDir& library)
+{
+    writeFile(library, "allowed/Show/Season 1/Show.S01E01.scantv");
+    writeFile(library, "allowed/Show/Season 1/skip.S01E02.scantv");
+    writeFile(library, "allowed/Show/Season 1/Show.S01E03.mkv");
+    writeFile(library, "allowed/Show/blocked-child/Show.S01E04.scantv");
+    writeFile(library, "allowed/blocked-show/Show.S01E01.scantv");
+    writeFile(library, "blocked-root/Hidden/Show.S01E01.scantv");
+    mediaelch::FileFilter filter({"*.scantv"});
+    filter.fileExcludes = {QRegularExpression("^skip")};
+    filter.folderExcludes = {QRegularExpression("^blocked")};
+    mediaelch::TvShowPersistence persistence(*Manager::instance()->database());
+    TvShowFileSearcher searcher(persistence, filter);
+    filter.fileGlob = {"*.ignored"};
+    const mediaelch::MediaDirectory allowed{mediaelch::DirectoryPath(library.filePath("allowed")), false, true, false};
+    const mediaelch::MediaDirectory blocked{
+        mediaelch::DirectoryPath(library.filePath("blocked-root")), false, true, false};
+    searcher.setTvShowDirectories({allowed, blocked});
+
+    searcher.reload(true);
+
+    const QVector<TvShow*> shows = Manager::instance()->tvShowModel()->tvShows();
+    REQUIRE(shows.size() == 1);
+    REQUIRE(shows.first()->episodes().size() == 1);
+    const TvShowEpisode* episode = shows.first()->episodes().first();
+    REQUIRE(episode->files().size() == 1);
+    CHECK(episode->files().first().toString() == library.filePath("allowed/Show/Season 1/Show.S01E01.scantv"));
+}
+
 void runScenario(const char* scenario)
 {
     QTemporaryDir directory;
@@ -164,6 +193,11 @@ TEST_CASE("File searchers use injected filters", "[ui][file_search]")
     {
         runScenario("concerts");
     }
+
+    SECTION("TV shows and episodes")
+    {
+        runScenario("tv");
+    }
 }
 
 TEST_CASE("File searchers in an isolated profile", "[.file_search_worker]")
@@ -176,6 +210,8 @@ TEST_CASE("File searchers in an isolated profile", "[.file_search_worker]")
         checkMovieFilters(library);
     } else if (scenario == "concerts") {
         checkConcertFilters(library);
+    } else if (scenario == "tv") {
+        checkTvFilters(library);
     } else {
         FAIL("Unknown file search scenario: " << scenario.toStdString());
     }

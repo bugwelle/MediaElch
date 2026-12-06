@@ -40,7 +40,7 @@ Manager::Manager(QObject* parent) :
     m_musicFileSearcher = new MusicFileSearcher(*m_musicPersistence, this);
     m_movieFileSearcher = new mediaelch::MovieFileSearcher(
         *m_moviePersistence, {m_settings->advanced()->movieFilters(), m_settings->advanced()->subtitleFilters()}, this);
-    m_tvShowFileSearcher = new TvShowFileSearcher(*m_tvShowPersistence, this);
+    m_tvShowFileSearcher = new TvShowFileSearcher(*m_tvShowPersistence, m_settings->advanced()->tvShowFilters(), this);
     m_concertFileSearcher =
         new ConcertFileSearcher(*m_concertPersistence, m_settings->advanced()->concertFilters(), this);
 
