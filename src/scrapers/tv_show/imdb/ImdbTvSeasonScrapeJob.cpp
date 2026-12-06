@@ -76,7 +76,7 @@ void ImdbTvSeasonScrapeJob::loadEpisodes(QMap<SeasonNumber, QMap<EpisodeNumber, 
                 // only store error but try to load other episodes
                 setScraperError(error);
             } else if (!html.isEmpty()) {
-                ImdbTvEpisodeParser::parseInfos(*episode, html, config().locale);
+                ImdbTvEpisodeParser::parseInfos(*episode, html, config().locale, config().mappings);
                 storeEpisode(episode);
             }
             loadEpisodes(episodeIds);

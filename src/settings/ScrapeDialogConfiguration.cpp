@@ -1,4 +1,5 @@
 #include "settings/ScrapeDialogConfiguration.h"
+#include "settings/MetadataConfiguration.h"
 #include "settings/Settings.h"
 
 namespace mediaelch {
@@ -136,6 +137,11 @@ void ScrapeDialogConfiguration::setScraperInfosEpisode(const QString& id, const 
 void ScrapeDialogConfiguration::saveSettings()
 {
     m_settings.saveSettings();
+}
+
+MetadataMappings ScrapeDialogConfiguration::metadataMappings() const
+{
+    return MetadataConfiguration(m_settings).mappings();
 }
 
 } // namespace mediaelch

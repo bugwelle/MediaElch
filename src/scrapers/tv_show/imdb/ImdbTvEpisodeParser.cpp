@@ -17,12 +17,15 @@
 namespace mediaelch {
 namespace scraper {
 
-void ImdbTvEpisodeParser::parseInfos(TvShowEpisode& episode, const QString& html, const Locale& preferredLocale)
+void ImdbTvEpisodeParser::parseInfos(TvShowEpisode& episode,
+    const QString& html,
+    const Locale& preferredLocale,
+    const MetadataMappings& mappings)
 {
     // Note: Expects HTML from https://www.imdb.com/title/tt________/reference
     using namespace std::chrono;
 
-    ImdbData data = ImdbJsonParser::parseFromReferencePage(html, preferredLocale);
+    ImdbData data = ImdbJsonParser::parseFromReferencePage(html, preferredLocale, mappings);
 
     if (data.imdbId.isValid()) {
         episode.setImdbId(data.imdbId);

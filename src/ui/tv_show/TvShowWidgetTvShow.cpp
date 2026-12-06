@@ -530,7 +530,14 @@ void TvShowWidgetTvShow::onStartScraperSearch()
         m_show->setProperty("progressBarId", boxId);
         onSetEnabled(false);
         connect(m_show.data(), &TvShow::sigLoaded, this, &TvShowWidgetTvShow::onInfoLoadDone, Qt::UniqueConnection);
-        m_show->scrapeData(scraper, identifier, locale, seasonOrder, updateType, showInfosToLoad, episodeInfosToLoad);
+        m_show->scrapeData(scraper,
+            identifier,
+            locale,
+            seasonOrder,
+            updateType,
+            showInfosToLoad,
+            episodeInfosToLoad,
+            m_scrapeConfiguration->metadataMappings());
 
     } else {
         emit sigSetActionSearchEnabled(true, MainWidgets::TvShows);

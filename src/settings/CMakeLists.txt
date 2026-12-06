@@ -5,6 +5,8 @@ add_library(
   RenamingConfiguration.cpp
   ImportUiConfiguration.cpp
   LibraryUiConfiguration.cpp
+  TitleSortingConfiguration.cpp
+  MetadataConfiguration.cpp
   ApplicationUiConfiguration.cpp
   ImportSettings.cpp
   MediaControllerConfiguration.cpp

@@ -57,13 +57,15 @@ const QVector<QString> IMDB_JSON_PATH_PLOTSUMMARY_SYNOPSIS  = { "props", "pagePr
 namespace mediaelch {
 namespace scraper {
 
-ImdbData ImdbJsonParser::parseFromReferencePage(const QString& html, const Locale& preferredLocale)
+ImdbData ImdbJsonParser::parseFromReferencePage(const QString& html,
+    const Locale& preferredLocale,
+    const MetadataMappings& mappings)
 {
     // Note: Expects HTML from https://www.imdb.com/title/tt________/reference
     QJsonDocument json = extractJsonFromHtml(html);
 
     ImdbJsonParser parser{};
-    parser.parseAndAssignDetails(json, preferredLocale);
+    parser.parseAndAssignDetails(json, preferredLocale, mappings);
     parser.parseAndAssignDirectors(json);
     parser.parseAndAssignWriters(json);
     parser.parseAndStoreActors(json);
@@ -124,7 +126,9 @@ QVector<ImdbShortEpisodeData> ImdbJsonParser::parseEpisodeIds(const QString& htm
     return episodes;
 }
 
-void ImdbJsonParser::parseAndAssignDetails(const QJsonDocument& json, const Locale& preferredLocale)
+void ImdbJsonParser::parseAndAssignDetails(const QJsonDocument& json,
+    const Locale& preferredLocale,
+    const MetadataMappings& mappings)
 {
     using namespace std::chrono;
 
@@ -171,7 +175,7 @@ void ImdbJsonParser::parseAndAssignDetails(const QJsonDocument& json, const Loca
         for (const auto& studioObj : value.toArray()) {
             QString studio = followJsonPath(studioObj.toObject(), IMDB_JSON_PATH_STUDIO_NAME).toString().trimmed();
             if (!studio.isEmpty()) {
-                m_data.studios.insert(helper::mapStudio(studio));
+                m_data.studios.insert(helper::mapStudio(studio, mappings.studios));
             }
         }
     }
@@ -181,7 +185,7 @@ void ImdbJsonParser::parseAndAssignDetails(const QJsonDocument& json, const Loca
         for (const auto& countryObj : value.toArray()) {
             QString country = countryObj.toObject().value("id").toString().trimmed();
             if (!country.isEmpty()) {
-                m_data.countries.insert(helper::mapCountry(country));
+                m_data.countries.insert(helper::mapCountry(country, mappings.countries));
             }
         }
     }
@@ -279,9 +283,9 @@ void ImdbJsonParser::parseAndAssignDetails(const QJsonDocument& json, const Loca
         }
 
         if (locale.isValid()) {
-            m_data.certification = helper::mapCertification(locale);
+            m_data.certification = helper::mapCertification(locale, mappings.certifications);
         } else if (us.isValid()) {
-            m_data.certification = helper::mapCertification(us);
+            m_data.certification = helper::mapCertification(us, mappings.certifications);
         }
     }
 

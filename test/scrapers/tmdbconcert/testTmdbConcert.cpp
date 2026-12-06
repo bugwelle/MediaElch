@@ -1,3 +1,4 @@
+#include "test/mocks/settings/SettingsMock.h"
 #include "test/test_helpers.h"
 
 #include "scrapers/concert/tmdb/TmdbConcert.h"
@@ -42,7 +43,10 @@ TEST_CASE("TmdbConcert returns valid search results", "[TmdbConcert][search]")
 
 TEST_CASE("TmdbConcert scrapes correct concert details", "[TmdbConcert][load_data]")
 {
-    TmdbConcert tmdb;
+    SettingsMock settings;
+    TmdbConcertConfiguration config(settings);
+    config.init();
+    TmdbConcert tmdb(config);
     Settings::instance()->setUsePlotForOutline(true);
 
     SECTION("Rammstein in Amerika")

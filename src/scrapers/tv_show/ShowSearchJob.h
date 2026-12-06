@@ -1,4 +1,5 @@
 #pragma once
+#include "data/MetadataMappings.h"
 
 #include "data/Locale.h"
 #include "scrapers/ScraperError.h"
@@ -30,6 +31,7 @@ public:
         /// \brief Whether to include adult (NFSW) search results.
         /// \details The scraper may or may not support adult search results.
         bool includeAdult = false;
+        MetadataMappings mappings{};
     };
 
     /// \brief Search result of a TV show search request.

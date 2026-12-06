@@ -73,24 +73,28 @@ bool ImdbTv::isInitialized() const
 ShowSearchJob* ImdbTv::search(ShowSearchJob::Config config)
 {
     qCInfo(generic) << "[ImdbTv] Search for:" << config.query;
+    config.mappings = m_settings.metadataMappings();
     return new ImdbTvShowSearchJob(m_api, config, this);
 }
 
 ShowScrapeJob* ImdbTv::loadShow(ShowScrapeJob::Config config)
 {
     qCInfo(generic) << "[ImdbTv] Load TV show with id:" << config.identifier;
+    config.mappings = m_settings.metadataMappings();
     return new ImdbTvShowScrapeJob(m_api, config, this);
 }
 
 SeasonScrapeJob* ImdbTv::loadSeasons(SeasonScrapeJob::Config config)
 {
     qCInfo(generic) << "[ImdbTv] Load season with show id:" << config.showIdentifier;
+    config.mappings = m_settings.metadataMappings();
     return new ImdbTvSeasonScrapeJob(m_api, config, this);
 }
 
 EpisodeScrapeJob* ImdbTv::loadEpisode(EpisodeScrapeJob::Config config)
 {
     qCDebug(generic) << "[ImdbTv] Load single episode of TV show with id:" << config.identifier;
+    config.mappings = m_settings.metadataMappings();
     return new ImdbTvEpisodeScrapeJob(m_api, config, this);
 }
 

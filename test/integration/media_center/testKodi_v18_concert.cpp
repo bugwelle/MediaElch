@@ -65,3 +65,30 @@ TEST_CASE("Concert XML writer for Kodi v18", "[data][concert][kodi][nfo]")
         });
     }
 }
+
+TEST_CASE("Concert trailer URL preference survives an NFO round trip", "[concert][kodi][nfo]")
+{
+    Concert concert(QStringList{});
+    concert.setTitle("Trailer preference");
+    concert.setTrailer(QUrl("https://www.youtube.com/watch?v=abc"));
+
+    for (const mediaelch::KodiVersion version : mediaelch::KodiVersion::all()) {
+        for (const bool usePlugin : {false, true}) {
+            CAPTURE(version.toInt(), usePlugin);
+            mediaelch::kodi::ConcertXmlWriterGeneric writer(version, concert);
+            writer.setUseYoutubePluginUrls(usePlugin);
+            QXmlStreamReader stream(writer.getConcertXml(true));
+            Concert restored(QStringList{});
+            mediaelch::kodi::ConcertXmlReader reader(restored);
+
+            reader.parse(stream);
+
+            REQUIRE_FALSE(stream.hasError());
+
+            CHECK(restored.title() == concert.title());
+            CHECK(restored.trailer().toString()
+                  == (usePlugin ? "plugin://plugin.video.youtube/?action=play_video&videoid=abc"
+                                : "https://www.youtube.com/watch?v=abc"));
+        }
+    }
+}

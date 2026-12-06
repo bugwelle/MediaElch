@@ -216,7 +216,7 @@ void TmdbMovieScrapeJob::parseAndAssignInfos(const QJsonDocument& json)
             if (genre.value("id").toInt(-1) == -1) {
                 continue;
             }
-            m_movie->addGenre(helper::mapGenre(genre.value("name").toString()));
+            m_movie->addGenre(helper::mapGenre(genre.value("name").toString(), config().mappings.genres));
         }
     }
     if (parsedJson.value("production_companies").isArray()) {
@@ -226,7 +226,7 @@ void TmdbMovieScrapeJob::parseAndAssignInfos(const QJsonDocument& json)
             if (company.value("id").toInt(-1) == -1) {
                 continue;
             }
-            m_movie->addStudio(helper::mapStudio(company.value("name").toString()));
+            m_movie->addStudio(helper::mapStudio(company.value("name").toString(), config().mappings.studios));
         }
     }
     if (parsedJson.value("production_countries").isArray()) {
@@ -236,7 +236,7 @@ void TmdbMovieScrapeJob::parseAndAssignInfos(const QJsonDocument& json)
             if (country.value("name").toString().isEmpty()) {
                 continue;
             }
-            m_movie->addCountry(helper::mapCountry(country.value("name").toString()));
+            m_movie->addCountry(helper::mapCountry(country.value("name").toString(), config().mappings.countries));
         }
     }
 
@@ -295,8 +295,9 @@ void TmdbMovieScrapeJob::parseAndAssignInfos(const QJsonDocument& json)
             const QString videoType = videoObj.value("type").toString();
             if (videoType.toLower() == "trailer") {
                 const QString youtubeSrc = videoObj.value("source").toString();
-                m_movie->setTrailer(QUrl(
-                    helper::formatTrailerUrl(QStringLiteral("https://www.youtube.com/watch?v=%1").arg(youtubeSrc))));
+                m_movie->setTrailer(
+                    QUrl(helper::formatTrailerUrl(QStringLiteral("https://www.youtube.com/watch?v=%1").arg(youtubeSrc),
+                        config().useYoutubePluginUrls)));
                 break;
             }
         }
@@ -381,19 +382,19 @@ void TmdbMovieScrapeJob::parseAndAssignInfos(const QJsonDocument& json)
         }
 
         if (config().locale.country() == "US" && us.isValid()) {
-            m_movie->setCertification(helper::mapCertification(us));
+            m_movie->setCertification(helper::mapCertification(us, config().mappings.certifications));
 
         } else if (config().locale.language() == "en" && gb.isValid()) {
-            m_movie->setCertification(helper::mapCertification(gb));
+            m_movie->setCertification(helper::mapCertification(gb, config().mappings.certifications));
 
         } else if (locale.isValid()) {
-            m_movie->setCertification(helper::mapCertification(locale));
+            m_movie->setCertification(helper::mapCertification(locale, config().mappings.certifications));
 
         } else if (us.isValid()) {
-            m_movie->setCertification(helper::mapCertification(us));
+            m_movie->setCertification(helper::mapCertification(us, config().mappings.certifications));
 
         } else if (gb.isValid()) {
-            m_movie->setCertification(helper::mapCertification(gb));
+            m_movie->setCertification(helper::mapCertification(gb, config().mappings.certifications));
         }
     }
 }

@@ -1,4 +1,5 @@
 #include "scrapers/ScraperConfiguration.h"
+#include "settings/MetadataConfiguration.h"
 
 #include <utility>
 
@@ -30,5 +31,15 @@ void ScraperConfigurationStub::setLanguage(const Locale& value)
     // no-op
 }
 
+
+bool ScraperConfiguration::useYoutubePluginUrls() const
+{
+    return settings().useYoutubePluginUrls();
+}
+
+MetadataMappings ScraperConfiguration::metadataMappings() const
+{
+    return MetadataConfiguration(m_settings).mappings();
+}
 
 } // namespace mediaelch

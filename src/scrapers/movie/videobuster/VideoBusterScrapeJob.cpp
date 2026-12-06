@@ -70,7 +70,7 @@ void VideoBusterScrapeJob::parseAndAssignInfos(const QString& html)
 
         while (matches.hasNext()) {
             match = matches.next();
-            countries << helper::mapCountry(match.captured(1).trimmed());
+            countries << helper::mapCountry(match.captured(1).trimmed(), config().mappings.countries);
         }
 
         for (const QString& country : asConst(countries)) {
@@ -84,7 +84,8 @@ void VideoBusterScrapeJob::parseAndAssignInfos(const QString& html)
         rx.setPattern(R"(\d{4} [|] FSK (\d+))");
         match = rx.match(html);
         if (match.hasMatch()) {
-            m_movie->setCertification(helper::mapCertification(Certification::FSK(match.captured(1))));
+            m_movie->setCertification(
+                helper::mapCertification(Certification::FSK(match.captured(1)), config().mappings.certifications));
         }
     }
 
@@ -139,7 +140,7 @@ void VideoBusterScrapeJob::parseAndAssignInfos(const QString& html)
         R"(<label>Studio:?</label><[^>]+><span itemprop="publisher" itemscope itemtype="http://schema.org/Organization">.+<span itemprop="name">(.+)</span></a></span>)");
     match = rx.match(html);
     if (match.hasMatch()) {
-        m_movie->addStudio(helper::mapStudio(match.captured(1).trimmed()));
+        m_movie->addStudio(helper::mapStudio(match.captured(1).trimmed(), config().mappings.studios));
     }
 
     // Runtime
@@ -172,7 +173,7 @@ void VideoBusterScrapeJob::parseAndAssignInfos(const QString& html)
         rx.setPattern(R"(<a href="/genrelist\.php/.*">(.*)</a>)");
         matches = rx.globalMatch(html);
         while (matches.hasNext()) {
-            m_movie->addGenre(helper::mapGenre(matches.next().captured(1).trimmed()));
+            m_movie->addGenre(helper::mapGenre(matches.next().captured(1).trimmed(), config().mappings.genres));
         }
     }
 

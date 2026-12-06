@@ -6,6 +6,8 @@
 #include "scrapers/tv_show/omdb/OmdbTv.h"
 #include "scrapers/tv_show/omdb/OmdbTvConfiguration.h"
 #include "scrapers/tv_show/tmdb/TmdbTv.h"
+#include "settings/AdvancedSettingsXmlReader.h"
+#include "settings/MetadataConfiguration.h"
 #include "test/test_helpers.h"
 
 
@@ -85,4 +87,22 @@ TEST_CASE("Custom scraper preferences use injected settings and stable snapshots
     CHECK(snapshot.scraperForId(TmdbTv::ID) == &tmdb);
     CHECK(snapshot.scraperForId(ImdbTv::ID) == &imdb);
     CHECK(snapshot.scraperForId(OmdbTv::ID) == &omdb);
+}
+
+TEST_CASE("Metadata mappings are captured independently for each operation", "[settings][scrapers]")
+{
+    ScraperSettings settings;
+    *settings.advanced() = AdvancedSettingsXmlReader::loadFromXml(
+        "<advancedsettings><genres><map from=\"old\" to=\"first\"/></genres></advancedsettings>")
+                               .first;
+    mediaelch::MetadataConfiguration config(settings);
+    const mediaelch::MetadataMappings first = config.mappings();
+
+    *settings.advanced() = AdvancedSettingsXmlReader::loadFromXml(
+        "<advancedsettings><genres><map from=\"old\" to=\"second\"/></genres></advancedsettings>")
+                               .first;
+    const mediaelch::MetadataMappings second = config.mappings();
+
+    CHECK(first.genres.value("old") == "first");
+    CHECK(second.genres.value("old") == "second");
 }

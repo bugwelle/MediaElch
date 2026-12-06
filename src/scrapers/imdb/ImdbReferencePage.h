@@ -1,3 +1,4 @@
+#include <QHash>
 #pragma once
 
 #include <QDate>
@@ -18,16 +19,16 @@ public:
     static QString extractTitle(const QString& html);
     static QString extractOriginalTitle(const QString& html);
 
-    static void extractStudios(Movie* movie, const QString& html);
+    static void extractStudios(Movie* movie, const QString& html, const QHash<QString, QString>& mappings);
     static void extractDirectors(Movie* movie, const QString& html);
     static void extractWriters(Movie* movie, const QString& html);
-    static void extractCertification(Movie* movie, const QString& html);
-    static void extractGenres(Movie* movie, const QString& html);
+    static void extractCertification(Movie* movie, const QString& html, const QHash<QString, QString>& mappings);
+    static void extractGenres(Movie* movie, const QString& html, const QHash<QString, QString>& mappings);
     static void extractRating(Movie* movie, const QString& html);
     static void extractOverview(Movie* movie, const QString& html);
     static void extractTaglines(Movie* movie, const QString& html);
     static void extractTags(Movie* movie, const QString& html);
-    static void extractCountries(Movie* movie, const QString& html);
+    static void extractCountries(Movie* movie, const QString& html, const QHash<QString, QString>& mappings);
 };
 
 } // namespace scraper

@@ -66,7 +66,6 @@ MovieFilesWidget::MovieFilesWidget(QWidget* parent) : QWidget(parent), ui(new Ui
     while (it.hasNext()) {
         it.next();
         auto* action = new QAction(it.value(), this);
-        action->setIcon(helper::iconForLabel(it.key()));
         action->setProperty("color", static_cast<int>(it.key()));
         connect(action, &QAction::triggered, this, &MovieFilesWidget::onLabel);
         labelsMenu->addAction(action);
@@ -576,6 +575,12 @@ void MovieFilesWidget::playMovie(QModelIndex idx)
 void MovieFilesWidget::setLibraryConfiguration(mediaelch::LibraryUiConfiguration& config)
 {
     m_libraryConfiguration = &config;
+    for (QAction* action : findChildren<QAction*>()) {
+        if (action->property("color").isValid()) {
+            action->setIcon(
+                helper::iconForLabel(static_cast<ColorLabel>(action->property("color").toInt()), config.theme()));
+        }
+    }
     const auto columns = config.mediaStatusColumns();
     for (QAction* action : findChildren<QAction*>()) {
         if (action->property("mediaStatusColumn").isValid()) {

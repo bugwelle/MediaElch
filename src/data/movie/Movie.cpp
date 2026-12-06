@@ -1080,9 +1080,11 @@ DiscType Movie::discType() const
     return m_discType;
 }
 
-bool Movie::lessThan(Movie* a, Movie* b)
+bool Movie::lessThan(Movie* a, Movie* b, const QStringList& sortTokens)
 {
-    return (QString::localeAwareCompare(helper::appendArticle(a->title()), helper::appendArticle(b->title())) < 0);
+    return (QString::localeAwareCompare(
+                helper::appendArticle(a->title(), sortTokens), helper::appendArticle(b->title(), sortTokens))
+            < 0);
 }
 
 QSet<ImageType> Movie::imageTypes()

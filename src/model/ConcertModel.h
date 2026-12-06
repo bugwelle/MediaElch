@@ -1,4 +1,5 @@
 #pragma once
+#include "settings/TitleSortingConfiguration.h"
 
 #include <QAbstractItemModel>
 #include <QIcon>
@@ -18,7 +19,7 @@ public:
         FileNameRole = Qt::UserRole + 5,
     };
 
-    explicit ConcertModel(QObject* parent = nullptr);
+    explicit ConcertModel(mediaelch::TitleSortingConfiguration config, QObject* parent = nullptr);
     void addConcert(Concert* concert);
     void clear();
 
@@ -41,4 +42,5 @@ private:
     QVector<Concert*> m_concerts;
     QIcon m_newIcon;
     QIcon m_syncIcon;
+    mediaelch::TitleSortingConfiguration m_sortingConfiguration;
 };

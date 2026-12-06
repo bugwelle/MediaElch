@@ -1,4 +1,5 @@
 #pragma once
+#include "data/MetadataMappings.h"
 
 #include "scrapers/ScraperError.h"
 #include "utils/Meta.h"
@@ -21,7 +22,8 @@ class ImdbTvShowParser : public QObject
     Q_OBJECT
 
 public:
-    ImdbTvShowParser(TvShow& show, Locale preferredLocale) : m_show{show}, m_preferredLocale{std::move(preferredLocale)}
+    ImdbTvShowParser(TvShow& show, Locale preferredLocale, MetadataMappings mappings = {}) :
+        m_show{show}, m_preferredLocale{std::move(preferredLocale)}, m_mappings{std::move(mappings)}
     {
     }
 
@@ -30,6 +32,7 @@ public:
 private:
     TvShow& m_show;
     Locale m_preferredLocale;
+    MetadataMappings m_mappings;
 };
 
 } // namespace scraper

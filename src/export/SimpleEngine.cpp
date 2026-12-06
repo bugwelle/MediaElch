@@ -31,8 +31,13 @@ namespace mediaelch {
 SimpleEngine::SimpleEngine(ExportTemplate& exportTemplate,
     QDir directory,
     std::atomic_bool& cancelFlag,
+    QStringList sortTokens,
     QObject* parent) :
-    QObject(parent), m_cancelFlag{cancelFlag}, m_template{&exportTemplate}, m_dir{directory}
+    QObject(parent),
+    m_cancelFlag{cancelFlag},
+    m_template{&exportTemplate},
+    m_dir{directory},
+    m_sortTokens{std::move(sortTokens)}
 {
     // Create the base structure
     m_template->copyTo(mediaelch::DirectoryPath(m_dir));
@@ -40,7 +45,7 @@ SimpleEngine::SimpleEngine(ExportTemplate& exportTemplate,
 
 void SimpleEngine::exportMovies(QVector<Movie*> movies)
 {
-    std::sort(movies.begin(), movies.end(), Movie::lessThan);
+    std::sort(movies.begin(), movies.end(), [this](Movie* a, Movie* b) { return Movie::lessThan(a, b, m_sortTokens); });
     QString listContent = m_template->getTemplate(ExportTemplate::ExportSection::Movies);
     QString itemContent = m_template->getTemplate(ExportTemplate::ExportSection::Movie);
 
@@ -167,7 +172,9 @@ void SimpleEngine::replaceVars(QString& m, Movie* movie, bool subDir)
 
 void SimpleEngine::exportConcerts(QVector<Concert*> concerts)
 {
-    std::sort(concerts.begin(), concerts.end(), Concert::lessThan);
+    std::sort(concerts.begin(), concerts.end(), [this](Concert* a, Concert* b) {
+        return Concert::lessThan(a, b, m_sortTokens);
+    });
     QString listContent = m_template->getTemplate(ExportTemplate::ExportSection::Concerts);
     QString itemContent = m_template->getTemplate(ExportTemplate::ExportSection::Concert);
 
@@ -263,7 +270,8 @@ void SimpleEngine::replaceVars(QString& m, const Concert* concert, const QString
 
 void SimpleEngine::exportTvShows(QVector<TvShow*> shows)
 {
-    std::sort(shows.begin(), shows.end(), TvShow::lessThan);
+    std::sort(
+        shows.begin(), shows.end(), [this](TvShow* a, TvShow* b) { return TvShow::lessThan(a, b, m_sortTokens); });
     QString listContent = m_template->getTemplate(ExportTemplate::ExportSection::TvShows);
     QString itemContent = m_template->getTemplate(ExportTemplate::ExportSection::TvShow);
     QString episodeContent = m_template->getTemplate(ExportTemplate::ExportSection::Episode);
@@ -402,7 +410,9 @@ void SimpleEngine::replaceVars(QString& m, const TvShow* show, bool subDir)
     std::sort(seasons.begin(), seasons.end());
     for (const SeasonNumber& season : asConst(seasons)) {
         QVector<TvShowEpisode*> episodes = show->episodes(season);
-        std::sort(episodes.begin(), episodes.end(), TvShowEpisode::lessThan);
+        std::sort(episodes.begin(), episodes.end(), [this](TvShowEpisode* a, TvShowEpisode* b) {
+            return TvShowEpisode::lessThan(a, b, m_sortTokens);
+        });
         QString s = listSeasonItem;
         s.replace("{{ SEASON }}", season.toString());
 

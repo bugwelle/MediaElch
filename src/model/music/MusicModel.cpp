@@ -4,7 +4,8 @@
 #include "globals/Helper.h"
 #include "model/music/MusicModelRoles.h"
 
-MusicModel::MusicModel(QObject* parent) : QAbstractItemModel(parent), m_rootItem{new MusicModelItem(nullptr)}
+MusicModel::MusicModel(mediaelch::TitleSortingConfiguration config, QObject* parent) :
+    QAbstractItemModel(parent), m_rootItem{new MusicModelItem(nullptr)}, m_sortingConfiguration{config}
 {
 }
 
@@ -39,7 +40,7 @@ QVariant MusicModel::data(const QModelIndex& index, int role) const
     MusicModelItem* item = getItem(index);
 
     if (role == Qt::DisplayRole) {
-        return helper::appendArticle(item->data(0).toString());
+        return helper::appendArticle(item->data(0).toString(), m_sortingConfiguration.sortTokens());
     }
     if (role == MusicRoles::Type) {
         return static_cast<int>(item->type());

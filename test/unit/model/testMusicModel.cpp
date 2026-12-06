@@ -1,16 +1,27 @@
-#include "test/test_helpers.h"
-
 #include "data/music/Artist.h"
 #include "model/music/MusicModel.h"
-
+#include "settings/Settings.h"
+#include "test/test_helpers.h"
 #include <QAbstractItemModelTester>
 #include <memory>
 
+namespace {
+class ModelSettings : public Settings
+{
+public:
+    ModelSettings() : Settings(nullptr) {}
+};
+} // namespace
+
+
 TEST_CASE("MusicModel", "[model][music]")
 {
+    ModelSettings settings;
+    mediaelch::TitleSortingConfiguration config(settings);
+
     SECTION("passes Qt model checker with one item")
     {
-        auto model = std::make_unique<MusicModel>();
+        auto model = std::make_unique<MusicModel>(config);
         auto artist = std::make_unique<Artist>();
         model->appendChild(artist.get());
         auto tester = std::make_unique<QAbstractItemModelTester>(
@@ -19,13 +30,13 @@ TEST_CASE("MusicModel", "[model][music]")
 
     SECTION("empty model has zero rows")
     {
-        MusicModel model;
+        MusicModel model(config);
         CHECK(model.rowCount() == 0);
     }
 
     SECTION("rowCount increases after adding an artist")
     {
-        MusicModel model;
+        MusicModel model(config);
         Artist artist;
         model.appendChild(&artist);
         CHECK(model.rowCount() == 1);
@@ -33,7 +44,7 @@ TEST_CASE("MusicModel", "[model][music]")
 
     SECTION("data() returns valid QVariant for first row")
     {
-        MusicModel model;
+        MusicModel model(config);
         Artist artist;
         model.appendChild(&artist);
         const QVariant v = model.data(model.index(0, 0), Qt::DisplayRole);

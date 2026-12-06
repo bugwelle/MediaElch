@@ -74,6 +74,7 @@ MovieScrapeJob* ImdbMovie::loadMovie(MovieScrapeJob::Config config)
     if (config.locale == Locale::NoLocale) {
         config.locale = meta().defaultLocale;
     }
+    config.mappings = m_settings.metadataMappings();
     return new ImdbMovieScrapeJob(m_api, std::move(config), m_settings.shouldLoadAllTags(), this);
 }
 

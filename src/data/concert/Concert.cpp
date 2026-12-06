@@ -869,9 +869,11 @@ void Concert::removeImage(ImageType type)
     setChanged(true);
 }
 
-bool Concert::lessThan(Concert* a, Concert* b)
+bool Concert::lessThan(Concert* a, Concert* b, const QStringList& sortTokens)
 {
-    return (QString::localeAwareCompare(helper::appendArticle(a->title()), helper::appendArticle(b->title())) < 0);
+    return (QString::localeAwareCompare(
+                helper::appendArticle(a->title(), sortTokens), helper::appendArticle(b->title(), sortTokens))
+            < 0);
 }
 
 QSet<ImageType> Concert::imageTypes()

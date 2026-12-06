@@ -46,6 +46,7 @@ QByteArray KodiXml::getMovieXml(Movie* movie)
     auto version = m_settings.kodiVersion();
     auto writer = std::make_unique<mediaelch::kodi::MovieXmlWriterGeneric>(version, *movie);
     writer->setWriteThumbUrlsToNfo(m_settings.writeThumbUrlsToNfo());
+    writer->setUseYoutubePluginUrls(m_settings.useYoutubePluginUrls());
     writer->setUseFirstStudioOnly(m_settings.useFirstStudioOnly());
     writer->setIgnoreDuplicateOriginalTitle(m_settings.ignoreDuplicateOriginalTitle());
     return writer->getMovieXml();
@@ -610,6 +611,7 @@ QByteArray KodiXml::getConcertXml(Concert* concert)
     auto version = m_settings.kodiVersion();
     auto writer = std::make_unique<mediaelch::kodi::ConcertXmlWriterGeneric>(version, *concert);
     writer->setWriteThumbUrlsToNfo(m_settings.writeThumbUrlsToNfo());
+    writer->setUseYoutubePluginUrls(m_settings.useYoutubePluginUrls());
     return writer->getConcertXml();
 }
 

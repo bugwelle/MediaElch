@@ -1,4 +1,5 @@
 #pragma once
+#include "data/MetadataMappings.h"
 
 #include "data/Actor.h"
 #include "data/Certification.h"
@@ -149,7 +150,8 @@ public:
         mediaelch::Locale locale,
         const mediaelch::scraper::ShowIdentifier& showIdentifier,
         SeasonOrder order,
-        const QSet<EpisodeScraperInfo>& infosToLoad);
+        const QSet<EpisodeScraperInfo>& infosToLoad,
+        mediaelch::MetadataMappings mappings);
 
     /// \brief Tries to load streamdetails from the file
     ELCH_NODISCARD bool loadStreamDetailsFromFile(const mediaelch::MediaControllerConfiguration& config);
@@ -160,7 +162,7 @@ public:
     QSet<ImageType> imagesToRemove() const;
     void removeImage(ImageType type);
 
-    static bool lessThan(TvShowEpisode* a, TvShowEpisode* b);
+    static bool lessThan(TvShowEpisode* a, TvShowEpisode* b, const QStringList& sortTokens);
 
     TmdbId tmdbId() const;
     void setTmdbId(const TmdbId& tmdbId);

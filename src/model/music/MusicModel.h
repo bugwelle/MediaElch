@@ -1,4 +1,5 @@
 #pragma once
+#include "settings/TitleSortingConfiguration.h"
 
 #include "data/music/Artist.h"
 
@@ -11,7 +12,7 @@ class MusicModel : public QAbstractItemModel
     Q_OBJECT
 
 public:
-    explicit MusicModel(QObject* parent = nullptr);
+    explicit MusicModel(mediaelch::TitleSortingConfiguration config, QObject* parent = nullptr);
     ~MusicModel();
 
     QVariant data(const QModelIndex& index, int role) const override;
@@ -34,4 +35,5 @@ private slots:
 
 private:
     MusicModelItem* m_rootItem;
+    mediaelch::TitleSortingConfiguration m_sortingConfiguration;
 };

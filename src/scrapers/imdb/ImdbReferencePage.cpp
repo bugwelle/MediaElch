@@ -58,7 +58,7 @@ QDate ImdbReferencePage::extractReleaseDate(const QString& html)
     return {};
 }
 
-void ImdbReferencePage::extractStudios(Movie* movie, const QString& html)
+void ImdbReferencePage::extractStudios(Movie* movie, const QString& html, const QHash<QString, QString>& mappings)
 {
     QRegularExpression rx(R"(Production Companies</h4>.+<ul class="simpleList">(.+)</ul>)",
         QRegularExpression::DotMatchesEverythingOption | QRegularExpression::InvertedGreedinessOption);
@@ -71,7 +71,7 @@ void ImdbReferencePage::extractStudios(Movie* movie, const QString& html)
         QRegularExpressionMatchIterator matches = rx.globalMatch(listHtml);
 
         while (matches.hasNext()) {
-            movie->addStudio(helper::mapStudio(removeHtmlEntities(matches.next().captured(1)).trimmed()));
+            movie->addStudio(helper::mapStudio(removeHtmlEntities(matches.next().captured(1)).trimmed(), mappings));
         }
     }
 }
@@ -126,7 +126,7 @@ void ImdbReferencePage::extractWriters(Movie* movie, const QString& html)
     movie->setWriter(writers.join(", "));
 }
 
-void ImdbReferencePage::extractCertification(Movie* movie, const QString& html)
+void ImdbReferencePage::extractCertification(Movie* movie, const QString& html, const QHash<QString, QString>& mappings)
 {
     QRegularExpression rx;
     rx.setPatternOptions(QRegularExpression::DotMatchesEverythingOption | QRegularExpression::InvertedGreedinessOption);
@@ -149,11 +149,11 @@ void ImdbReferencePage::extractCertification(Movie* movie, const QString& html)
     if (!certifications.isEmpty()) {
         // Some inside note: US has e.g. TV-G and PG. PG is listed last for some reason and I
         // personally prefer it.
-        movie->setCertification(helper::mapCertification(Certification(certifications.last())));
+        movie->setCertification(helper::mapCertification(Certification(certifications.last()), mappings));
     }
 }
 
-void ImdbReferencePage::extractGenres(Movie* movie, const QString& html)
+void ImdbReferencePage::extractGenres(Movie* movie, const QString& html, const QHash<QString, QString>& mappings)
 {
     QRegularExpression rx;
     rx.setPatternOptions(QRegularExpression::DotMatchesEverythingOption | QRegularExpression::InvertedGreedinessOption);
@@ -168,7 +168,7 @@ void ImdbReferencePage::extractGenres(Movie* movie, const QString& html)
         QRegularExpressionMatchIterator matches = rx.globalMatch(genreHtmlList);
 
         while (matches.hasNext()) {
-            movie->addGenre(helper::mapGenre(matches.next().captured(1).trimmed()));
+            movie->addGenre(helper::mapGenre(matches.next().captured(1).trimmed(), mappings));
         }
     }
 }
@@ -278,7 +278,7 @@ void ImdbReferencePage::extractTags(Movie* movie, const QString& html)
     }
 }
 
-void ImdbReferencePage::extractCountries(Movie* movie, const QString& html)
+void ImdbReferencePage::extractCountries(Movie* movie, const QString& html, const QHash<QString, QString>& mappings)
 {
     QRegularExpression rx;
     rx.setPatternOptions(QRegularExpression::DotMatchesEverythingOption | QRegularExpression::InvertedGreedinessOption);
@@ -291,7 +291,7 @@ void ImdbReferencePage::extractCountries(Movie* movie, const QString& html)
         rx.setPattern(R"(<a href="/country/[^"]+">([^<]+)</a>)");
         QRegularExpressionMatchIterator countryMatches = rx.globalMatch(content);
         while (countryMatches.hasNext()) {
-            movie->addCountry(helper::mapCountry(countryMatches.next().captured(1).trimmed()));
+            movie->addCountry(helper::mapCountry(countryMatches.next().captured(1).trimmed(), mappings));
         }
     }
 }

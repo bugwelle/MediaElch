@@ -354,7 +354,8 @@ void ImportDialog::onTvShowChosen()
         ui->tvShowSearchWidget->scraperLocale(),
         mediaelch::scraper::ShowIdentifier(ui->tvShowSearchWidget->showIdentifier()),
         ui->tvShowSearchWidget->seasonOrder(),
-        ui->tvShowSearchWidget->episodeDetailsToLoad());
+        ui->tvShowSearchWidget->episodeDetailsToLoad(),
+        m_scrapeConfiguration->metadataMappings());
 }
 
 void ImportDialog::setFiles(QStringList files)

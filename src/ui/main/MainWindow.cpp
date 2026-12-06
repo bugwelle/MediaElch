@@ -74,6 +74,7 @@ MainWindowConfiguration::MainWindowConfiguration(Settings& settings) :
     renaming{settings},
     importUi{settings},
     libraryUi{settings},
+    titleSorting{settings},
     imageDialog{settings},
     mediaEditor{settings},
     m_settings{settings}
@@ -467,7 +468,7 @@ void MainWindow::setupToolbar()
     // clang-format on
 
     connect(ui->navbar, &Navbar::sigExport, this, [this]() {
-        auto* exportDialog = new ExportDialog(this);
+        auto* exportDialog = new ExportDialog(m_settings.titleSorting, this);
         exportDialog->exec();
         exportDialog->deleteLater();
     });

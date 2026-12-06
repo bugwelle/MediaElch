@@ -35,6 +35,7 @@ public:
     explicit MovieModelConfiguration(Settings& settings);
 
     ELCH_NODISCARD QString theme() const;
+    ELCH_NODISCARD QStringList sortTokens() const;
 
 private:
     Settings& m_settings;

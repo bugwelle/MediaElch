@@ -93,7 +93,7 @@ void ImdbMovieScrapeJob::loadPlotSummary()
 
 void ImdbMovieScrapeJob::parseAndAssignInfos(const QString& html)
 {
-    ImdbData data = ImdbJsonParser::parseFromReferencePage(html, config().locale);
+    ImdbData data = ImdbJsonParser::parseFromReferencePage(html, config().locale, config().mappings);
 
     if (data.imdbId.isValid()) {
         m_movie->setImdbId(data.imdbId);

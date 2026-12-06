@@ -1,4 +1,5 @@
 #pragma once
+#include "data/MetadataMappings.h"
 
 #include "data/Locale.h"
 #include "scrapers/ScraperInfos.h"
@@ -41,6 +42,7 @@ public:
         /// \details The scraper may set more details, as this field is only used for optimizations
         ///          such as reducing the number of HTTP requests.
         QSet<EpisodeScraperInfo> details;
+        MetadataMappings mappings{};
     };
 
 public:

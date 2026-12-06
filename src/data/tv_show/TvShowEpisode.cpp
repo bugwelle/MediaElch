@@ -242,7 +242,8 @@ void TvShowEpisode::scrapeData(mediaelch::scraper::TvScraper* scraper,
     mediaelch::Locale locale,
     const mediaelch::scraper::ShowIdentifier& showIdentifier,
     SeasonOrder order,
-    const QSet<EpisodeScraperInfo>& infosToLoad)
+    const QSet<EpisodeScraperInfo>& infosToLoad,
+    mediaelch::MetadataMappings mappings)
 {
     using namespace mediaelch;
     using namespace mediaelch::scraper;
@@ -254,19 +255,21 @@ void TvShowEpisode::scrapeData(mediaelch::scraper::TvScraper* scraper,
     EpisodeIdentifier identifier(showIdentifier.str(), seasonNumber(), episodeNumber(), order);
     EpisodeScrapeJob::Config config(identifier, locale, infosToLoad);
     auto* scrapeJob = scraper->loadEpisode(config);
-    connect(scrapeJob, &scraper::EpisodeScrapeJob::loadFinished, this, [this](scraper::EpisodeScrapeJob* job) {
-        // Map according to advanced settings
-        const QStringList networks = helper::mapStudio(job->episode().networks());
-        const Certification certification = helper::mapCertification(job->episode().certification());
+    connect(
+        scrapeJob, &scraper::EpisodeScrapeJob::loadFinished, this, [this, mappings](scraper::EpisodeScrapeJob* job) {
+            // Map according to advanced settings
+            const QStringList networks = helper::mapStudio(job->episode().networks(), mappings.studios);
+            const Certification certification =
+                helper::mapCertification(job->episode().certification(), mappings.certifications);
 
-        job->episode().setNetworks(networks);
-        job->episode().setCertification(certification);
+            job->episode().setNetworks(networks);
+            job->episode().setCertification(certification);
 
-        clear(job->config().details);
-        scraper::copyDetailsToEpisode(*this, job->episode(), job->config().details);
-        job->deleteLater();
-        emit sigLoaded(this);
-    });
+            clear(job->config().details);
+            scraper::copyDetailsToEpisode(*this, job->episode(), job->config().details);
+            job->deleteLater();
+            emit sigLoaded(this);
+        });
     scrapeJob->start();
 }
 
@@ -935,7 +938,7 @@ void TvShowEpisode::removeActor(Actor* actor)
     setChanged(true);
 }
 
-bool TvShowEpisode::lessThan(TvShowEpisode* a, TvShowEpisode* b)
+bool TvShowEpisode::lessThan(TvShowEpisode* a, TvShowEpisode* b, const QStringList& sortTokens)
 {
     if (a->seasonNumber() < b->seasonNumber()) {
         return true;
@@ -950,7 +953,9 @@ bool TvShowEpisode::lessThan(TvShowEpisode* a, TvShowEpisode* b)
         return false;
     }
 
-    return (QString::localeAwareCompare(helper::appendArticle(a->title()), helper::appendArticle(b->title())) < 0);
+    return (QString::localeAwareCompare(
+                helper::appendArticle(a->title(), sortTokens), helper::appendArticle(b->title(), sortTokens))
+            < 0);
 }
 
 TmdbId TvShowEpisode::tmdbId() const

@@ -401,6 +401,8 @@ SOURCES += \
     src/settings/RenamingConfiguration.cpp \
     src/settings/ImportUiConfiguration.cpp \
     src/settings/LibraryUiConfiguration.cpp \
+    src/settings/TitleSortingConfiguration.cpp \
+    src/settings/MetadataConfiguration.cpp \
     src/settings/ApplicationUiConfiguration.cpp \
     src/settings/ImportSettings.cpp \
     src/settings/KodiSyncSettings.cpp \
@@ -834,6 +836,9 @@ HEADERS += Version.h \
     src/settings/RenamingConfiguration.h \
     src/settings/ImportUiConfiguration.h \
     src/settings/LibraryUiConfiguration.h \
+    src/settings/TitleSortingConfiguration.h \
+    src/settings/MetadataConfiguration.h \
+    src/data/MetadataMappings.h \
     src/settings/ApplicationUiConfiguration.h \
     src/settings/ImportSettings.h \
     src/settings/KodiSyncSettings.h \

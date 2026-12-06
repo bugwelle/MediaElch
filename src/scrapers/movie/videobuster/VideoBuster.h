@@ -1,4 +1,5 @@
 #pragma once
+#include "settings/MetadataConfiguration.h"
 
 #include "scrapers/movie/MovieScraper.h"
 #include "scrapers/movie/videobuster/VideoBusterApi.h"
@@ -12,7 +13,7 @@ class VideoBuster : public MovieScraper
 {
     Q_OBJECT
 public:
-    explicit VideoBuster(QObject* parent = nullptr);
+    explicit VideoBuster(MetadataConfiguration config, QObject* parent = nullptr);
     static const char* const ID;
 
     const ScraperMeta& meta() const override;
@@ -31,6 +32,7 @@ public:
 private:
     ScraperMeta m_meta;
     VideoBusterApi m_api;
+    MetadataConfiguration m_configuration;
 };
 
 } // namespace scraper

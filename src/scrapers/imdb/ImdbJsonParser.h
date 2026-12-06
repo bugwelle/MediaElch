@@ -1,4 +1,5 @@
 #pragma once
+#include "data/MetadataMappings.h"
 
 #include "data/Actor.h"
 #include "data/Certification.h"
@@ -54,7 +55,9 @@ struct ImdbShortEpisodeData
 class ImdbJsonParser
 {
 public:
-    static ImdbData parseFromReferencePage(const QString& html, const mediaelch::Locale& preferredLocale);
+    static ImdbData parseFromReferencePage(const QString& html,
+        const mediaelch::Locale& preferredLocale,
+        const MetadataMappings& mappings = {});
     static Optional<QString> parseOverviewFromPlotSummaryPage(const QString& html);
     static QVector<int> parseSeasonNumbersFromEpisodesPage(const QString& html);
     static QVector<ImdbShortEpisodeData> parseEpisodeIds(const QString& html);
@@ -64,7 +67,9 @@ public:
 private:
     ImdbJsonParser() = default;
 
-    void parseAndAssignDetails(const QJsonDocument& json, const mediaelch::Locale& preferredLocale);
+    void parseAndAssignDetails(const QJsonDocument& json,
+        const mediaelch::Locale& preferredLocale,
+        const MetadataMappings& mappings = {});
     void parseAndAssignDirectors(const QJsonDocument& json);
     void parseAndStoreActors(const QJsonDocument& json);
     void parseAndAssignWriters(const QJsonDocument& json);

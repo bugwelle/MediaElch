@@ -16,7 +16,7 @@ public:
     /// on the template.
     /// If cancelFlag becomes true at any point, the export is canceled.
     /// No cleanup is performed.
-    explicit MediaExport(std::atomic_bool& cancelFlag, QObject* parent = nullptr);
+    explicit MediaExport(std::atomic_bool& cancelFlag, QStringList sortTokens, QObject* parent = nullptr);
 
 signals:
     /// Signal is emitted each time an item is exported (e.g. image, generated HTML, etc.)
@@ -30,6 +30,7 @@ public:
 
 private:
     std::atomic_bool& m_canceled;
+    const QStringList m_sortTokens;
 };
 
 } // namespace mediaelch

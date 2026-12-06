@@ -240,7 +240,7 @@ void ScraperManager::initMovieScrapers()
         m_scraperMovies.push_back(std::move(omdb));
     }
 
-    addMovieScraper(std::make_unique<VideoBuster>(nullptr),
+    addMovieScraper(std::make_unique<VideoBuster>(MetadataConfiguration{m_settings}, nullptr),
         std::make_unique<ScraperConfigurationStub>(VideoBuster::ID, m_settings));
 
     // Adult Movie Scrapers
@@ -417,7 +417,7 @@ void ScraperManager::initConcertScrapers()
         ManagedConcertScraper tmdbConcert;
         auto config = std::make_unique<TmdbConcertConfiguration>(m_settings);
         config->init();
-        tmdbConcert.m_scraper = std::make_unique<TmdbConcert>(nullptr);
+        tmdbConcert.m_scraper = std::make_unique<TmdbConcert>(*config, nullptr);
         tmdbConcert.m_viewFactory = [tmdbConfig = config.get()]() {
             return new TmdbConcertConfigurationView(*tmdbConfig);
         };

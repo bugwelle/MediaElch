@@ -34,7 +34,7 @@ void ImdbTvShowSearchJob::searchViaImdbId()
     m_api.loadTitle(config().locale, id, ImdbApi::PageKind::Reference, [this](QString html, ScraperError error) {
         if (!error.hasError()) {
             TvShow show;
-            ImdbTvShowParser parser(show, config().locale);
+            ImdbTvShowParser parser(show, config().locale, config().mappings);
             error = parser.parseInfos(html);
             if (!error.hasError() && !show.title().isEmpty()) {
                 ShowSearchJob::Result result;

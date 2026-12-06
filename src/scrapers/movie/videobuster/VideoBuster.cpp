@@ -14,7 +14,7 @@ namespace scraper {
 
 const char* const VideoBuster::ID = "videobuster";
 
-VideoBuster::VideoBuster(QObject* parent) : MovieScraper(parent)
+VideoBuster::VideoBuster(MetadataConfiguration config, QObject* parent) : MovieScraper(parent), m_configuration{config}
 {
     m_meta.identifier = ID;
     m_meta.name = "VideoBuster";
@@ -72,6 +72,7 @@ MovieScrapeJob* VideoBuster::loadMovie(MovieScrapeJob::Config config)
     if (config.locale == Locale::NoLocale) {
         config.locale = meta().defaultLocale;
     }
+    config.mappings = m_configuration.mappings();
     return new VideoBusterScrapeJob(m_api, std::move(config), this);
 }
 

@@ -25,10 +25,13 @@ public:
 
     bool writeThumbUrlsToNfo() const;
     void setWriteThumbUrlsToNfo(bool writeThumbUrlsToNfo);
+    ELCH_NODISCARD bool useYoutubePluginUrls() const { return m_useYoutubePluginUrls; }
+    void setUseYoutubePluginUrls(bool value) { m_useYoutubePluginUrls = value; }
 
 private:
     KodiVersion m_version;
     bool m_writeThumbUrlsToNfo = true;
+    bool m_useYoutubePluginUrls = false;
 };
 
 void writeRatings(QXmlStreamWriter& xml, const Ratings& ratings);

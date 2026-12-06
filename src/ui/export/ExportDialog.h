@@ -2,6 +2,7 @@
 
 #include "export/ExportTemplate.h"
 #include "export/MediaExport.h"
+#include "settings/TitleSortingConfiguration.h"
 
 #include <QDialog>
 #include <QDir>
@@ -19,7 +20,7 @@ class ExportDialog : public QDialog
     Q_OBJECT
 
 public:
-    explicit ExportDialog(QWidget* parent = nullptr);
+    explicit ExportDialog(mediaelch::TitleSortingConfiguration config, QWidget* parent = nullptr);
     ~ExportDialog() override;
 
 public slots:
@@ -46,4 +47,5 @@ private:
     Ui::ExportDialog* ui = nullptr;
     std::atomic_bool m_canceled{false};
     int m_itemsExported = 0;
+    mediaelch::TitleSortingConfiguration m_sortingConfiguration;
 };

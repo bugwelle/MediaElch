@@ -6,11 +6,14 @@
 #include "globals/Helper.h"
 #include "ui/main/MyIconFont.h"
 
-ConcertModel::ConcertModel(QObject* parent) :
+ConcertModel::ConcertModel(mediaelch::TitleSortingConfiguration config, QObject* parent) :
 #ifndef Q_OS_WIN
-    QAbstractItemModel(parent)
+    QAbstractItemModel(parent), m_sortingConfiguration{config}
 #else
-    QAbstractItemModel(parent), m_newIcon(QIcon(":/img/star_blue.png")), m_syncIcon(QIcon(":/img/reload_orange.png"))
+    QAbstractItemModel(parent),
+    m_newIcon(QIcon(":/img/star_blue.png")),
+    m_syncIcon(QIcon(":/img/reload_orange.png")),
+    m_sortingConfiguration{config}
 #endif
 {
 #ifndef Q_OS_WIN
@@ -96,7 +99,7 @@ QVariant ConcertModel::data(const QModelIndex& index, int role) const
 
     Concert* concert = m_concerts[index.row()];
     if (index.column() == 0 && role == Qt::DisplayRole) {
-        return helper::appendArticle(concert->title());
+        return helper::appendArticle(concert->title(), m_sortingConfiguration.sortTokens());
     }
     if (index.column() == 0 && (role == Qt::ToolTipRole || role == ConcertRoles::FileRole)) {
         if (concert->files().isEmpty()) {

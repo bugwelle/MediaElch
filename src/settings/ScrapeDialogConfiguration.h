@@ -1,4 +1,5 @@
 #pragma once
+#include "data/MetadataMappings.h"
 
 #include "data/tv_show/SeasonOrder.h"
 #include "scrapers/ScraperInfos.h"
@@ -16,6 +17,7 @@ public:
     explicit ScrapeDialogConfiguration(Settings& settings) : m_settings{settings} {}
 
     ELCH_NODISCARD bool showAdultScrapers() const;
+    ELCH_NODISCARD MetadataMappings metadataMappings() const;
     ELCH_NODISCARD bool downloadActorImages() const;
     ELCH_NODISCARD bool multiScrapeSaveEach() const;
     ELCH_NODISCARD bool multiScrapeOnlyWithId() const;

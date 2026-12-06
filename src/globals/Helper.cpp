@@ -1,7 +1,6 @@
 #include "Helper.h"
 
 #include "globals/Globals.h"
-#include "settings/Settings.h"
 
 #include <QBuffer>
 #include <QDir>
@@ -114,9 +113,9 @@ int monthNameToInt(const QString& month)
  * \param url Trailer Url
  * \return Reformatted trailer url
  */
-QString formatTrailerUrl(QString url)
+QString formatTrailerUrl(QString url, bool useYoutubePluginUrls)
 {
-    if (!Settings::instance()->useYoutubePluginUrls()) {
+    if (!useYoutubePluginUrls) {
         return url;
     }
 
@@ -238,14 +237,9 @@ void sanitizeFolderName(QString& fileName, const QString& defaultDelimiter)
     sanitizeFileName(fileName, defaultDelimiter);
 }
 
-QString appendArticle(const QString& text)
+QString appendArticle(const QString& text, const QStringList& tokens)
 {
-    if (!Settings::instance()->ignoreArticlesWhenSorting()) {
-        return text;
-    }
-
     QString name = text;
-    const auto& tokens = Settings::instance()->advanced()->sortTokens();
     for (const QString& article : tokens) {
         if (text.length() > article.length() && text.startsWith(article, Qt::CaseInsensitive)
             && text[article.size()] == ' ') {
@@ -256,90 +250,90 @@ QString appendArticle(const QString& text)
     return name;
 }
 
-QString mapGenre(const QString& text)
+QString mapGenre(const QString& text, const QHash<QString, QString>& mappings)
 {
-    if (Settings::instance()->advanced()->genreMappings().isEmpty()) {
+    if (mappings.isEmpty()) {
         return text;
     }
 
-    if (Settings::instance()->advanced()->genreMappings().contains(text)) {
-        return Settings::instance()->advanced()->genreMappings().value(text);
+    if (mappings.contains(text)) {
+        return mappings.value(text);
     }
     return text;
 }
 
-QStringList mapGenre(const QStringList& genres)
+QStringList mapGenre(const QStringList& genres, const QHash<QString, QString>& mappings)
 {
-    if (Settings::instance()->advanced()->genreMappings().isEmpty()) {
+    if (mappings.isEmpty()) {
         return genres;
     }
 
     QStringList mappedGenres;
     for (const QString& genre : genres) {
-        mappedGenres << mapGenre(genre);
+        mappedGenres << mapGenre(genre, mappings);
     }
     return mappedGenres;
 }
 
-Certification mapCertification(const Certification& certification)
+Certification mapCertification(const Certification& certification, const QHash<QString, QString>& mappings)
 {
-    if (Settings::instance()->advanced()->certificationMappings().isEmpty()) {
+    if (mappings.isEmpty()) {
         return certification;
     }
     const QString certStr = certification.toString();
-    if (Settings::instance()->advanced()->certificationMappings().contains(certStr)) {
-        return Certification(Settings::instance()->advanced()->certificationMappings().value(certStr));
+    if (mappings.contains(certStr)) {
+        return Certification(mappings.value(certStr));
     }
     return certification;
 }
 
-QString mapStudio(const QString& text)
+QString mapStudio(const QString& text, const QHash<QString, QString>& mappings)
 {
-    if (Settings::instance()->advanced()->studioMappings().isEmpty()) {
+    if (mappings.isEmpty()) {
         return text;
     }
 
-    if (Settings::instance()->advanced()->studioMappings().contains(text)) {
-        return Settings::instance()->advanced()->studioMappings().value(text);
+    if (mappings.contains(text)) {
+        return mappings.value(text);
     }
     return text;
 }
 
-QStringList mapStudio(const QStringList& studios)
+QStringList mapStudio(const QStringList& studios, const QHash<QString, QString>& mappings)
 {
-    if (Settings::instance()->advanced()->studioMappings().isEmpty()) {
+    if (mappings.isEmpty()) {
         return studios;
     }
 
     QStringList mappedStudios;
     for (const QString& studio : studios) {
-        mappedStudios << mapStudio(studio);
+        mappedStudios << mapStudio(studio, mappings);
     }
     return mappedStudios;
 }
 
 
-QString mapCountry(const QString& text)
+QString mapCountry(const QString& text, const QHash<QString, QString>& mappings)
 {
-    if (Settings::instance()->advanced()->countryMappings().isEmpty()) {
+    if (mappings.isEmpty()) {
         return text;
     }
 
-    if (Settings::instance()->advanced()->countryMappings().contains(text)) {
-        return Settings::instance()->advanced()->countryMappings().value(text);
+    if (mappings.contains(text)) {
+        return mappings.value(text);
     }
     return text;
 }
 
-QStringList mapCountry(const QStringList& countries)
+QStringList mapCountry(const QStringList& countries, const QHash<QString, QString>& mappings)
 {
-    if (Settings::instance()->advanced()->countryMappings().isEmpty()) {
+    if (mappings.isEmpty()) {
         return countries;
     }
 
     QStringList mappedCountries;
     for (const QString& country : countries) {
-        mappedCountries << mapCountry(country);
+        mappedCountries << mapCountry(country, mappings);
     }
     return mappedCountries;
 }
@@ -470,10 +464,9 @@ QColor colorForLabel(ColorLabel label, QString theme)
     return {0, 0, 0, 0};
 }
 
-QIcon iconForLabel(ColorLabel label)
+QIcon iconForLabel(ColorLabel label, const QString& theme)
 {
-    // TODO: Get rid of Settings::instance() here.
-    QColor color = colorForLabel(label, Settings::instance()->theme());
+    QColor color = colorForLabel(label, theme);
     QPainter p;
     QPixmap pixmap(32, 32);
     pixmap.fill(Qt::transparent);

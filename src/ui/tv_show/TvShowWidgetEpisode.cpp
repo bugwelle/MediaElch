@@ -724,7 +724,8 @@ void TvShowWidgetEpisode::onStartScraperSearch()
             searchWidget->scraperLocale(),
             mediaelch::scraper::ShowIdentifier(searchWidget->showIdentifier()),
             searchWidget->seasonOrder(),
-            details);
+            details,
+            m_scrapeConfiguration->metadataMappings());
     } else {
         emit sigSetActionSearchEnabled(true, MainWidgets::TvShows);
         emit sigSetActionSaveEnabled(true, MainWidgets::TvShows);

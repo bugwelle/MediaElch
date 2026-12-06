@@ -16,8 +16,9 @@
 namespace mediaelch {
 namespace scraper {
 
-TmdbConcert::TmdbConcert(QObject* parent) :
+TmdbConcert::TmdbConcert(TmdbConcertConfiguration& config, QObject* parent) :
     ConcertScraper(parent),
+    m_settings{config},
     m_apiKey{"5d832bdf69dcb884922381ab01548d5b"},
     m_locale{"en"},
     m_baseUrl{"http://image.tmdb.org/t/p/"}
@@ -168,6 +169,8 @@ void TmdbConcert::loadData(TmdbId id, Concert* concert, QSet<ConcertScraperInfo>
         request.setUrl(url);
         QNetworkReply* reply = network()->getWithWatcher(request);
         reply->setProperty("storage", QVariant::fromValue(concert));
+        reply->setProperty("useYoutubePluginUrls", m_settings.useYoutubePluginUrls());
+        reply->setProperty("metadataMappings", QVariant::fromValue(m_settings.metadataMappings()));
         reply->setProperty("infosToLoad", QVariant::fromValue(infos));
         connect(reply, &QNetworkReply::finished, this, &TmdbConcert::loadFinished);
     }
@@ -179,6 +182,8 @@ void TmdbConcert::loadData(TmdbId id, Concert* concert, QSet<ConcertScraperInfo>
         request.setUrl(url);
         QNetworkReply* reply = network()->getWithWatcher(request);
         reply->setProperty("storage", QVariant::fromValue(concert));
+        reply->setProperty("useYoutubePluginUrls", m_settings.useYoutubePluginUrls());
+        reply->setProperty("metadataMappings", QVariant::fromValue(m_settings.metadataMappings()));
         reply->setProperty("infosToLoad", QVariant::fromValue(infos));
         connect(reply, &QNetworkReply::finished, this, &TmdbConcert::loadTrailersFinished);
     }
@@ -190,6 +195,8 @@ void TmdbConcert::loadData(TmdbId id, Concert* concert, QSet<ConcertScraperInfo>
         request.setUrl(url);
         QNetworkReply* reply = network()->getWithWatcher(request);
         reply->setProperty("storage", QVariant::fromValue(concert));
+        reply->setProperty("useYoutubePluginUrls", m_settings.useYoutubePluginUrls());
+        reply->setProperty("metadataMappings", QVariant::fromValue(m_settings.metadataMappings()));
         reply->setProperty("infosToLoad", QVariant::fromValue(infos));
         connect(reply, &QNetworkReply::finished, this, &TmdbConcert::loadImagesFinished);
     }
@@ -201,6 +208,8 @@ void TmdbConcert::loadData(TmdbId id, Concert* concert, QSet<ConcertScraperInfo>
         request.setUrl(url);
         QNetworkReply* reply = network()->getWithWatcher(request);
         reply->setProperty("storage", QVariant::fromValue(concert));
+        reply->setProperty("useYoutubePluginUrls", m_settings.useYoutubePluginUrls());
+        reply->setProperty("metadataMappings", QVariant::fromValue(m_settings.metadataMappings()));
         reply->setProperty("infosToLoad", QVariant::fromValue(infos));
         connect(reply, &QNetworkReply::finished, this, &TmdbConcert::loadReleasesFinished);
     }
@@ -223,7 +232,11 @@ void TmdbConcert::loadFinished()
 
     if (reply->error() == QNetworkReply::NoError) {
         QString msg = QString::fromUtf8(reply->readAll());
-        parseAndAssignInfos(msg, concert, infos);
+        parseAndAssignInfos(msg,
+            concert,
+            infos,
+            reply->property("useYoutubePluginUrls").toBool(),
+            reply->property("metadataMappings").value<MetadataMappings>());
     } else {
         qCWarning(generic) << "Network Error (load)" << reply->errorString();
     }
@@ -246,7 +259,11 @@ void TmdbConcert::loadTrailersFinished()
 
     if (reply->error() == QNetworkReply::NoError) {
         QString msg = QString::fromUtf8(reply->readAll());
-        parseAndAssignInfos(msg, concert, infos);
+        parseAndAssignInfos(msg,
+            concert,
+            infos,
+            reply->property("useYoutubePluginUrls").toBool(),
+            reply->property("metadataMappings").value<MetadataMappings>());
     } else {
         qCDebug(generic) << "Network Error (trailers)" << reply->errorString();
     }
@@ -269,7 +286,11 @@ void TmdbConcert::loadImagesFinished()
 
     if (reply->error() == QNetworkReply::NoError) {
         QString msg = QString::fromUtf8(reply->readAll());
-        parseAndAssignInfos(msg, concert, infos);
+        parseAndAssignInfos(msg,
+            concert,
+            infos,
+            reply->property("useYoutubePluginUrls").toBool(),
+            reply->property("metadataMappings").value<MetadataMappings>());
     } else {
         qCWarning(generic) << "Network Error (images)" << reply->errorString();
     }
@@ -292,7 +313,11 @@ void TmdbConcert::loadReleasesFinished()
 
     if (reply->error() == QNetworkReply::NoError) {
         QString msg = QString::fromUtf8(reply->readAll());
-        parseAndAssignInfos(msg, concert, infos);
+        parseAndAssignInfos(msg,
+            concert,
+            infos,
+            reply->property("useYoutubePluginUrls").toBool(),
+            reply->property("metadataMappings").value<MetadataMappings>());
     } else {
         qCWarning(generic) << "Network Error (releases)" << reply->errorString();
     }
@@ -306,7 +331,11 @@ void TmdbConcert::loadReleasesFinished()
  * \param concert Concert object
  * \param infos List of infos to load
  */
-void TmdbConcert::parseAndAssignInfos(QString json, Concert* concert, QSet<ConcertScraperInfo> infos)
+void TmdbConcert::parseAndAssignInfos(QString json,
+    Concert* concert,
+    QSet<ConcertScraperInfo> infos,
+    bool useYoutubePluginUrls,
+    const MetadataMappings& mappings)
 {
     QJsonParseError parseError{};
     const auto parsedJson = QJsonDocument::fromJson(json.toUtf8(), &parseError).object();
@@ -357,7 +386,7 @@ void TmdbConcert::parseAndAssignInfos(QString json, Concert* concert, QSet<Conce
             if (genre.value("id").toInt(-1) == -1) {
                 continue;
             }
-            concert->addGenre(helper::mapGenre(genre.value("name").toString()));
+            concert->addGenre(helper::mapGenre(genre.value("name").toString(), mappings.genres));
         }
     }
 
@@ -367,8 +396,8 @@ void TmdbConcert::parseAndAssignInfos(QString json, Concert* concert, QSet<Conce
         const auto firstTrailer = parsedJson.value("youtube").toArray().first().toObject();
         if (!firstTrailer.value("source").toString().isEmpty()) {
             const QString youtubeSrc = firstTrailer.value("source").toString();
-            concert->setTrailer(
-                QUrl(helper::formatTrailerUrl(QStringLiteral("https://www.youtube.com/watch?v=%1").arg(youtubeSrc))));
+            concert->setTrailer(QUrl(helper::formatTrailerUrl(
+                QStringLiteral("https://www.youtube.com/watch?v=%1").arg(youtubeSrc), useYoutubePluginUrls)));
         }
     }
 
@@ -430,13 +459,13 @@ void TmdbConcert::parseAndAssignInfos(QString json, Concert* concert, QSet<Conce
         }
 
         if (us.isValid()) {
-            concert->setCertification(helper::mapCertification(us));
+            concert->setCertification(helper::mapCertification(us, mappings.certifications));
 
         } else if (gb.isValid()) {
-            concert->setCertification(helper::mapCertification(gb));
+            concert->setCertification(helper::mapCertification(gb, mappings.certifications));
 
         } else if (locale.isValid()) {
-            concert->setCertification(helper::mapCertification(locale));
+            concert->setCertification(helper::mapCertification(locale, mappings.certifications));
         }
     }
 }

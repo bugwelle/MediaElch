@@ -1,4 +1,5 @@
 #pragma once
+#include "data/MetadataMappings.h"
 
 #include "data/Actor.h"
 #include "data/Locale.h"
@@ -182,7 +183,8 @@ public:
         SeasonOrder order,
         TvShowUpdateType updateType,
         const QSet<ShowScraperInfo>& showDetails,
-        const QSet<EpisodeScraperInfo>& episodeDetails);
+        const QSet<EpisodeScraperInfo>& episodeDetails,
+        mediaelch::MetadataMappings mappings);
     void clearImages();
     void fillMissingEpisodes();
     void clearMissingEpisodes();
@@ -207,7 +209,7 @@ public:
     void removeExtraFanart(QString file);
     void clearExtraFanartData();
 
-    static bool lessThan(TvShow* a, TvShow* b);
+    static bool lessThan(TvShow* a, TvShow* b, const QStringList& sortTokens);
     static QSet<ImageType> imageTypes();
     static QSet<ImageType> seasonImageTypes();
 

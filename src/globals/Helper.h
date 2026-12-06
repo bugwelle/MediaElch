@@ -14,7 +14,7 @@ namespace helper {
 ELCH_NODISCARD QString toLatin1PercentEncoding(QString str);
 ELCH_NODISCARD QString urlDecode(QString str);
 ELCH_NODISCARD QString urlEncode(QString str);
-ELCH_NODISCARD QString formatTrailerUrl(QString url);
+ELCH_NODISCARD QString formatTrailerUrl(QString url, bool useYoutubePluginUrls);
 
 /// \brief Returns the index for the short English month name (Jan = 1, Dec = 12);
 /// Returns -1 for unknown one.
@@ -39,15 +39,16 @@ void sanitizeFileName(QString& fileName, const QString& defaultDelimiter = " ");
  * with a space or the given `defaultDelimiter`.
  */
 void sanitizeFolderName(QString& fileName, const QString& defaultDelimiter = " ");
-ELCH_NODISCARD QString appendArticle(const QString& text);
+ELCH_NODISCARD QString appendArticle(const QString& text, const QStringList& tokens);
 
-ELCH_NODISCARD QString mapGenre(const QString& text);
-ELCH_NODISCARD QStringList mapGenre(const QStringList& genres);
-ELCH_NODISCARD Certification mapCertification(const Certification& certification);
-ELCH_NODISCARD QString mapStudio(const QString& text);
-ELCH_NODISCARD QStringList mapStudio(const QStringList& studio);
-ELCH_NODISCARD QString mapCountry(const QString& text);
-ELCH_NODISCARD QStringList mapCountry(const QStringList& countries);
+ELCH_NODISCARD QString mapGenre(const QString& text, const QHash<QString, QString>& mappings);
+ELCH_NODISCARD QStringList mapGenre(const QStringList& genres, const QHash<QString, QString>& mappings);
+ELCH_NODISCARD Certification mapCertification(const Certification& certification,
+    const QHash<QString, QString>& mappings);
+ELCH_NODISCARD QString mapStudio(const QString& text, const QHash<QString, QString>& mappings);
+ELCH_NODISCARD QStringList mapStudio(const QStringList& studio, const QHash<QString, QString>& mappings);
+ELCH_NODISCARD QString mapCountry(const QString& text, const QHash<QString, QString>& mappings);
+ELCH_NODISCARD QStringList mapCountry(const QStringList& countries, const QHash<QString, QString>& mappings);
 
 ELCH_NODISCARD QString formatFileSizeBinary(double size, const QLocale& locale);
 ELCH_NODISCARD QString formatFileSize(double size, const QLocale& locale);
@@ -56,7 +57,7 @@ ELCH_NODISCARD QString formatFileSize(int64_t size, const QLocale& locale);
 ELCH_NODISCARD qreal similarity(const QString& s1, const QString& s2);
 ELCH_NODISCARD QMap<ColorLabel, QString> labels();
 ELCH_NODISCARD QColor colorForLabel(ColorLabel label, QString theme);
-ELCH_NODISCARD QIcon iconForLabel(ColorLabel label);
+ELCH_NODISCARD QIcon iconForLabel(ColorLabel label, const QString& theme);
 ELCH_NODISCARD QString matchResolution(int width, int height, const QString& scanType);
 
 /// \brief Take the given URL and make an HTML link tag.

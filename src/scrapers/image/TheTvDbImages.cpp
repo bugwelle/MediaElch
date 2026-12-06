@@ -148,6 +148,7 @@ void TheTvDbImages::loadTvShowData(TvDbId tvdbId, ImageType type, const mediaelc
             SeasonOrder::Aired,
             TvShowUpdateType::Show,
             infosToLoad,
+            {},
             {});
     }
 }

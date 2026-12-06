@@ -1,4 +1,5 @@
 #pragma once
+#include "data/MetadataMappings.h"
 
 #include "data/Locale.h"
 #include "scrapers/ScraperError.h"
@@ -33,6 +34,8 @@ public:
         Locale locale = Locale::NoLocale;
         /// \brief movie details to be loaded using the scraper.
         QSet<MovieScraperInfo> details;
+        MetadataMappings mappings{};
+        bool useYoutubePluginUrls = false;
     };
 
 public:

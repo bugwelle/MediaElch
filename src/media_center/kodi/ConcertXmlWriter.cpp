@@ -16,6 +16,7 @@ public:
     struct Config
     {
         bool shouldWriteThumbUrlsToNfo{false};
+        bool useYoutubePluginUrls{false};
     };
 
 public:
@@ -148,7 +149,7 @@ public:
     void exportTrailer(const QUrl& trailer) override
     {
         if (trailer.isValid()) {
-            xml.writeTextElement("trailer", helper::formatTrailerUrl(trailer.toString()));
+            xml.writeTextElement("trailer", helper::formatTrailerUrl(trailer.toString(), config.useYoutubePluginUrls));
         }
     }
 
@@ -254,6 +255,7 @@ QByteArray ConcertXmlWriterGeneric::getConcertXml(bool testMode)
 
     ConcertXmlStreamExport::Config config{};
     config.shouldWriteThumbUrlsToNfo = writeThumbUrlsToNfo();
+    config.useYoutubePluginUrls = useYoutubePluginUrls();
 
     xml.setAutoFormatting(true);
     xml.writeStartDocument("1.0", true);

@@ -11,7 +11,8 @@
 #include "model/tv_show/SeasonModelItem.h"
 #include "model/tv_show/TvShowModelItem.h"
 
-TvShowModel::TvShowModel(QObject* parent) : QAbstractItemModel(parent)
+TvShowModel::TvShowModel(mediaelch::TitleSortingConfiguration config, QObject* parent) :
+    QAbstractItemModel(parent), m_sortingConfiguration{config}
 {
     m_icons.insert(TvShowRoles::HasPoster, {});
     m_icons.insert(TvShowRoles::HasFanart, {});
@@ -104,7 +105,7 @@ QVariant TvShowModel::data(const QModelIndex& index, int role) const
     // column => 0
 
     if (role == Qt::DisplayRole) {
-        return helper::appendArticle(item.data(0).toString());
+        return helper::appendArticle(item.data(0).toString(), m_sortingConfiguration.sortTokens());
     }
     if (role == Qt::SizeHintRole) {
         return QSize(0, (item.type() == TvShowType::TvShow) ? 44 : (item.type() == TvShowType::Season) ? 26 : 22);
@@ -118,7 +119,7 @@ QVariant TvShowModel::data(const QModelIndex& index, int role) const
         QString sortTitle = item.data(static_cast<int>(TvShowModelItem::Columns::SortTitle)).toString();
         if (sortTitle.isEmpty()) {
             const QString title = item.data(static_cast<int>(TvShowModelItem::Columns::Title)).toString();
-            return helper::appendArticle(title);
+            return helper::appendArticle(title, m_sortingConfiguration.sortTokens());
         }
         return sortTitle;
     }

@@ -38,31 +38,35 @@ void TvShowUpdater::updateShow(TvShow* show, bool force)
     scraper::SeasonScrapeJob::Config config{id, locale, {}, SeasonOrder::Aired, m_tmdb->meta().supportedEpisodeDetails};
     auto* scrapeJob = m_tmdb->loadSeasons(config);
 
+    const MetadataMappings mappings = m_config.metadataMappings();
+
     // Fill database with missing episodes.
-    connect(scrapeJob, &scraper::SeasonScrapeJob::loadFinished, this, [show, box](scraper::SeasonScrapeJob* job) {
-        job->deleteLater();
-        box->hideProgressBar(Constants::TvShowUpdaterProgressMessageId);
-        show->clearMissingEpisodes();
+    connect(
+        scrapeJob, &scraper::SeasonScrapeJob::loadFinished, this, [show, box, mappings](scraper::SeasonScrapeJob* job) {
+            job->deleteLater();
+            box->hideProgressBar(Constants::TvShowUpdaterProgressMessageId);
+            show->clearMissingEpisodes();
 
-        const auto& scrapedEpisodes = job->episodes();
+            const auto& scrapedEpisodes = job->episodes();
 
-        for (TvShowEpisode* episode : scrapedEpisodes) {
-            // Map according to advanced settings
-            const QStringList networks = helper::mapStudio(episode->networks());
-            const Certification certification = helper::mapCertification(episode->certification());
+            for (TvShowEpisode* episode : scrapedEpisodes) {
+                // Map according to advanced settings
+                const QStringList networks = helper::mapStudio(episode->networks(), mappings.studios);
+                const Certification certification =
+                    helper::mapCertification(episode->certification(), mappings.certifications);
 
-            episode->setNetworks(networks);
-            episode->setCertification(certification);
-        }
+                episode->setNetworks(networks);
+                episode->setCertification(certification);
+            }
 
-        // Store in database
-        TvShowPersistence database{*Manager::instance()->database()};
-        const DatabaseId showsSettingsId = database.showsSettingsId(show);
-        if (!database.replaceEpisodeList(showsSettingsId, scrapedEpisodes.values().toVector())) {
-            box->showWarning(tr("Could not update some TV shows!"));
-        }
+            // Store in database
+            TvShowPersistence database{*Manager::instance()->database()};
+            const DatabaseId showsSettingsId = database.showsSettingsId(show);
+            if (!database.replaceEpisodeList(showsSettingsId, scrapedEpisodes.values().toVector())) {
+                box->showWarning(tr("Could not update some TV shows!"));
+            }
 
-        show->fillMissingEpisodes();
-    });
+            show->fillMissingEpisodes();
+        });
     scrapeJob->start();
 }

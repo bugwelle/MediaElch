@@ -50,7 +50,7 @@ TEST_CASE("Simple HTML export", "[export][simple]")
 
     std::atomic_bool cancelFlag{false};
 
-    SimpleEngine engine(exportTemplate, test::makeTempDir("export/simple"), cancelFlag);
+    SimpleEngine engine(exportTemplate, test::makeTempDir("export/simple"), cancelFlag, {});
     engine.exportMovies(fakeMovies());
 
     // just some basic checks

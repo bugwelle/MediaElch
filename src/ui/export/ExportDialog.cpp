@@ -10,7 +10,8 @@
 #include <QMessageBox>
 #include <string>
 
-ExportDialog::ExportDialog(QWidget* parent) : QDialog(parent), ui(new Ui::ExportDialog)
+ExportDialog::ExportDialog(mediaelch::TitleSortingConfiguration config, QWidget* parent) :
+    QDialog(parent), ui(new Ui::ExportDialog), m_sortingConfiguration{config}
 {
     ui->setupUi(this);
 #ifdef Q_OS_MACOS
@@ -79,7 +80,7 @@ void ExportDialog::onBtnExport()
         return;
     }
 
-    mediaelch::MediaExport exporter(m_canceled);
+    mediaelch::MediaExport exporter(m_canceled, m_sortingConfiguration.sortTokens());
     connect(&exporter, &mediaelch::MediaExport::sigItemExported, this, [&]() { //
         ui->progressBar->setValue(++m_itemsExported);
     });

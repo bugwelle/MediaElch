@@ -100,3 +100,34 @@ TEST_CASE("helper::isBluRay", "[globals]")
         CHECK(isBluRay("/movies/movie.mkv") == false);
     }
 }
+
+TEST_CASE("Helper preferences are explicit values", "[globals][settings]")
+{
+    SECTION("article matching preserves spelling and requires a word boundary")
+    {
+        CHECK(appendArticle("The Example", {"the"}) == "Example, The");
+        CHECK(appendArticle("Theater", {"The"}) == "Theater");
+        CHECK(appendArticle("The Example", {}) == "The Example");
+    }
+
+    SECTION("mapping preserves unmapped entries, order, and duplicates")
+    {
+        const QHash<QString, QString> mappings{{"old", "new"}, {"removed", ""}};
+
+        CHECK(mapGenre(QStringList{"old", "other", "old", "removed"}, mappings)
+              == QStringList{"new", "other", "new", ""});
+        CHECK(mapStudio(QString("old"), mappings) == "new");
+        CHECK(mapCountry(QStringList{"other", "old"}, mappings) == QStringList{"other", "new"});
+        CHECK(mapCertification(Certification("old"), mappings).toString() == "new");
+        CHECK(mapCertification(Certification("other"), mappings).toString() == "other");
+    }
+
+    SECTION("YouTube URL conversion is optional and leaves other URLs intact")
+    {
+        const QString url = "https://www.youtube.com/watch?v=abc&feature=test";
+
+        CHECK(formatTrailerUrl(url, false) == url);
+        CHECK(formatTrailerUrl(url, true) == "plugin://plugin.video.youtube/?action=play_video&videoid=abc");
+        CHECK(formatTrailerUrl("https://example.com/trailer", true) == "https://example.com/trailer");
+    }
+}

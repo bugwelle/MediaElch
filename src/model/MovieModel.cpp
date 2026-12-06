@@ -1,4 +1,5 @@
 #include "MovieModel.h"
+#include "settings/TitleSortingConfiguration.h"
 
 #include "globals/Globals.h"
 #include "globals/Helper.h"
@@ -134,7 +135,7 @@ QVariant MovieModel::data(const QModelIndex& index, int role) const
 
     if (index.column() == 0) {
         if (role == Qt::DisplayRole) {
-            return helper::appendArticle(movie->title());
+            return helper::appendArticle(movie->title(), m_config.sortTokens());
         }
         if (role == Qt::ToolTipRole || role == Roles::FileNameRole) {
             if (movie->files().isEmpty()) {
@@ -164,7 +165,7 @@ QVariant MovieModel::data(const QModelIndex& index, int role) const
             // 8: Sort title or the "normalized" title if the former does not exist.
             QString sortTitle = movie->sortTitle();
             if (sortTitle.isEmpty()) {
-                return helper::appendArticle(movie->title());
+                return helper::appendArticle(movie->title(), m_config.sortTokens());
             }
             return sortTitle;
         }
@@ -359,4 +360,9 @@ QString MovieModel::mediaStatusToText(MediaStatusColumn column)
     case MediaStatusColumn::Unknown: return {};
     }
     return {};
+}
+
+QStringList MovieModelConfiguration::sortTokens() const
+{
+    return mediaelch::TitleSortingConfiguration(m_settings).sortTokens();
 }

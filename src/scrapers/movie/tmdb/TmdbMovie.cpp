@@ -106,6 +106,8 @@ MovieScrapeJob* TmdbMovie::loadMovie(MovieScrapeJob::Config config)
     if (config.locale == Locale::NoLocale) {
         config.locale = meta().defaultLocale;
     }
+    config.useYoutubePluginUrls = m_settings.useYoutubePluginUrls();
+    config.mappings = m_settings.metadataMappings();
     return new TmdbMovieScrapeJob(m_api, std::move(config), this);
 }
 

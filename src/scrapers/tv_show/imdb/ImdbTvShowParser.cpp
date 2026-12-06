@@ -22,7 +22,7 @@ namespace scraper {
 
 ScraperError ImdbTvShowParser::parseInfos(const QString& html)
 {
-    ImdbData data = ImdbJsonParser::parseFromReferencePage(html, m_preferredLocale);
+    ImdbData data = ImdbJsonParser::parseFromReferencePage(html, m_preferredLocale, m_mappings);
 
     if (data.imdbId.isValid()) {
         m_show.setImdbId(data.imdbId);

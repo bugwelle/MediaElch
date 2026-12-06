@@ -246,7 +246,7 @@ public:
     void setDiscType(DiscType type);
     DiscType discType() const;
 
-    static bool lessThan(Concert* a, Concert* b);
+    static bool lessThan(Concert* a, Concert* b, const QStringList& sortTokens);
     static QSet<ImageType> imageTypes();
 
 signals:

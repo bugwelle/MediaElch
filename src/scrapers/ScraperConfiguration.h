@@ -1,4 +1,5 @@
 #pragma once
+#include "data/MetadataMappings.h"
 
 #include "data/Locale.h"
 #include "settings/Settings.h"
@@ -15,6 +16,8 @@ public:
     virtual ~ScraperConfiguration() = default;
 
     virtual void init() = 0;
+    ELCH_NODISCARD bool useYoutubePluginUrls() const;
+    ELCH_NODISCARD MetadataMappings metadataMappings() const;
 
 public:
     // For convenience, all scrapers support language settings.

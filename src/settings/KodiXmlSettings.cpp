@@ -70,4 +70,9 @@ mediaelch::DirectoryPath KodiXmlSettings::movieSetArtworkDirectory()
     return m_settings.movieSetArtworkDirectory();
 }
 
+bool KodiXmlSettings::useYoutubePluginUrls()
+{
+    return m_settings.useYoutubePluginUrls();
+}
+
 } // namespace mediaelch

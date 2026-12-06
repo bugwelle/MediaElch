@@ -11,7 +11,7 @@ namespace scraper {
 ImdbTvShowScrapeJob::ImdbTvShowScrapeJob(ImdbApi& api, ShowScrapeJob::Config _config, QObject* parent) :
     ShowScrapeJob(_config, parent),
     m_api{api},
-    m_parser(tvShow(), _config.locale),
+    m_parser(tvShow(), _config.locale, _config.mappings),
     m_notLoaded{
         ShowScraperInfo::Title,
         ShowScraperInfo::Genres,

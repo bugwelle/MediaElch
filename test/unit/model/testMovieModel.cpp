@@ -2,6 +2,7 @@
 
 #include "data/movie/Movie.h"
 #include "model/MovieModel.h"
+#include "settings/AdvancedSettingsXmlReader.h"
 #include "settings/Settings.h"
 
 #include <QAbstractItemModelTester>
@@ -76,4 +77,26 @@ TEST_CASE("MovieModel", "[model][movie]")
         CHECK(model.data(index, Qt::BackgroundRole).value<QColor>() == QColor(163, 49, 51));
         CHECK(other.data(otherIndex, Qt::BackgroundRole).value<QColor>() == QColor(163, 49, 51));
     }
+}
+
+TEST_CASE("Movie titles follow live article sorting preferences", "[model][movie][settings]")
+{
+    ModelSettings settings;
+    *settings.advanced() = AdvancedSettingsXmlReader::loadFromXml(
+        "<advancedsettings><sorttokens><token>The</token><token>Der</token></sorttokens></advancedsettings>")
+                               .first;
+    MovieModel model{MovieModelConfiguration{settings}};
+    Movie movie;
+    movie.setTitle("The Example");
+    model.addMovie(&movie);
+
+    settings.setIgnoreArticlesWhenSorting(true);
+
+    CHECK(model.data(model.index(0, 0, {}), Qt::DisplayRole).toString() == "Example, The");
+    CHECK(model.data(model.index(0, 0, {}), MovieModel::SortTitleRole).toString() == "Example, The");
+
+    settings.setIgnoreArticlesWhenSorting(false);
+
+    CHECK(model.data(model.index(0, 0, {}), Qt::DisplayRole).toString() == "The Example");
+    CHECK(model.data(model.index(0, 0, {}), MovieModel::SortTitleRole).toString() == "The Example");
 }

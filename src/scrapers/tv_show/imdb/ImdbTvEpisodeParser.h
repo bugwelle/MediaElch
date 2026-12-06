@@ -1,4 +1,5 @@
 #pragma once
+#include "data/MetadataMappings.h"
 
 #include "data/ImdbId.h"
 #include "data/Locale.h"
@@ -17,7 +18,10 @@ public:
     /// \param episode Where to store the episode details into.
     /// \param html HTML string from imdb.com
     /// \param preferredLocale Use this locale if values exist in multiple languages.
-    static void parseInfos(TvShowEpisode& episode, const QString& html, const Locale& preferredLocale);
+    static void parseInfos(TvShowEpisode& episode,
+        const QString& html,
+        const Locale& preferredLocale,
+        const MetadataMappings& mappings = {});
     /// \brief Parses the IMDb id from the IMDb season HTML code for the given episode
     ///        by using its season/episode number.
     /// \param episode Where to store the episode ID into.

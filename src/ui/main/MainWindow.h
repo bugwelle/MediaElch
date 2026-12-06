@@ -1,4 +1,5 @@
 #pragma once
+#include "settings/TitleSortingConfiguration.h"
 
 #include "data/Filter.h"
 #include "globals/Globals.h"
@@ -39,6 +40,7 @@ public:
     mediaelch::RenamingConfiguration renaming;
     mediaelch::ImportUiConfiguration importUi;
     mediaelch::LibraryUiConfiguration libraryUi;
+    mediaelch::TitleSortingConfiguration titleSorting;
     ImageDialogConfiguration imageDialog;
     mediaelch::MediaEditorConfiguration mediaEditor;
 

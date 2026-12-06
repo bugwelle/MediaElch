@@ -34,4 +34,9 @@ void LibraryUiConfiguration::setMovieDuplicatesSplitterState(QByteArray state)
     m_settings.setMovieDuplicatesSplitterState(state);
 }
 
+QString LibraryUiConfiguration::theme() const
+{
+    return m_settings.theme();
+}
+
 } // namespace mediaelch

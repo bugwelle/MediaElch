@@ -1,3 +1,4 @@
+#include "scrapers/imdb/ImdbJsonParser.h"
 #include "test/test_helpers.h"
 
 #include "data/tv_show/TvShowEpisode.h"
@@ -26,4 +27,31 @@ TEST_CASE("ImdbTvEpisodeParser extracts an episode id from season page", "[episo
 
     ImdbTvEpisodeParser::parseIdFromSeason(episode, episodeEntryHtml);
     CHECK(episode.imdbId() == expectedEpisodeId);
+}
+
+TEST_CASE("IMDb reference parsing uses the supplied metadata mappings", "[ImdbTv][parse_data]")
+{
+    const QString html = R"html(<script id="__NEXT_DATA__" type="application/json">
+    {"props":{"pageProps":{"mainColumnData":{
+        "production":{"edges":[{"node":{"company":{"companyText":{"text":"Studio"}}}}]},
+        "countriesOfOrigin":{"countries":[{"id":"US"}]},
+        "certificates":{"edges":[{"node":{"country":{"id":"US"},"rating":"PG"}}]}
+    }}}}
+    </script>)html";
+    mediaelch::MetadataMappings mappings;
+    mappings.studios.insert("Studio", "Mapped studio");
+    mappings.countries.insert("US", "Mapped country");
+    mappings.certifications.insert("PG", "Mapped rating");
+
+    const ImdbData mapped = ImdbJsonParser::parseFromReferencePage(html, mediaelch::Locale::English, mappings);
+    const ImdbData original = ImdbJsonParser::parseFromReferencePage(html, mediaelch::Locale::English);
+
+    CHECK(mapped.studios.contains("Mapped studio"));
+    CHECK(mapped.countries.contains("Mapped country"));
+    REQUIRE(mapped.certification.hasValue());
+    CHECK(mapped.certification.value.toString() == "Mapped rating");
+    CHECK(original.studios.contains("Studio"));
+    CHECK(original.countries.contains("US"));
+    REQUIRE(original.certification.hasValue());
+    CHECK(original.certification.value.toString() == "PG");
 }

@@ -14,7 +14,8 @@
 
 namespace mediaelch {
 
-MediaExport::MediaExport(std::atomic_bool& cancelFlag, QObject* parent) : QObject(parent), m_canceled{cancelFlag}
+MediaExport::MediaExport(std::atomic_bool& cancelFlag, QStringList sortTokens, QObject* parent) :
+    QObject(parent), m_canceled{cancelFlag}, m_sortTokens{std::move(sortTokens)}
 {
 }
 
@@ -26,7 +27,7 @@ void MediaExport::doExport(ExportTemplate& exportTemplate,
 
     switch (exportTemplate.templateEngine()) {
     case ExportEngine::Simple:
-        SimpleEngine engine(exportTemplate, directory, m_canceled);
+        SimpleEngine engine(exportTemplate, directory, m_canceled, m_sortTokens);
         connect(&engine, &SimpleEngine::sigItemExported, this, [&]() { emit sigItemExported(); });
 
         if (!m_canceled && sections.contains(ExportTemplate::ExportSection::Movies)) {

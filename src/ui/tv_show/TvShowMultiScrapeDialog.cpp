@@ -390,7 +390,8 @@ void TvShowMultiScrapeDialog::scrapeNext()
                 m_seasonOrder,
                 TvShowUpdateType::Show,
                 m_showDetailsToLoad,
-                m_episodeDetailsToLoad);
+                m_episodeDetailsToLoad,
+                m_scrapeConfiguration->metadataMappings());
         }
 
     } else if (m_currentEpisode != nullptr) {
@@ -424,8 +425,12 @@ void TvShowMultiScrapeDialog::scrapeNext()
                     .arg(m_currentEpisode->seasonNumber().toPaddedString(),
                         m_currentEpisode->episodeNumber().toPaddedString(),
                         id.str()));
-            m_currentEpisode->scrapeData(
-                m_currentScraper, m_currentLanguage, id, m_seasonOrder, m_episodeDetailsToLoad);
+            m_currentEpisode->scrapeData(m_currentScraper,
+                m_currentLanguage,
+                id,
+                m_seasonOrder,
+                m_episodeDetailsToLoad,
+                m_scrapeConfiguration->metadataMappings());
         }
 
     } else {
@@ -495,7 +500,8 @@ void TvShowMultiScrapeDialog::onSearchFinished(scraper::ShowSearchJob* searchJob
             m_seasonOrder,
             TvShowUpdateType::Show,
             m_showDetailsToLoad,
-            m_episodeDetailsToLoad);
+            m_episodeDetailsToLoad,
+            m_scrapeConfiguration->metadataMappings());
 
     } else if (m_currentEpisode != nullptr) {
         logToUser(tr("S%1E%2: Scraping next episode with show ID \"%3\".")
@@ -510,7 +516,12 @@ void TvShowMultiScrapeDialog::onSearchFinished(scraper::ShowSearchJob* searchJob
             this,
             &TvShowMultiScrapeDialog::onEpisodeLoadDone,
             Qt::UniqueConnection);
-        m_currentEpisode->scrapeData(m_currentScraper, m_currentLanguage, id, m_seasonOrder, m_episodeDetailsToLoad);
+        m_currentEpisode->scrapeData(m_currentScraper,
+            m_currentLanguage,
+            id,
+            m_seasonOrder,
+            m_episodeDetailsToLoad,
+            m_scrapeConfiguration->metadataMappings());
     }
 }
 

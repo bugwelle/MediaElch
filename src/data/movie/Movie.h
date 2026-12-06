@@ -164,7 +164,7 @@ public:
     ELCH_NODISCARD DiscType discType() const;
     void setDiscType(DiscType type);
 
-    ELCH_NODISCARD static bool lessThan(Movie* a, Movie* b);
+    ELCH_NODISCARD static bool lessThan(Movie* a, Movie* b, const QStringList& sortTokens);
     ELCH_NODISCARD static QSet<ImageType> imageTypes();
 
     /// \brief Whether there are external subtitles or streamdetails subtitles.

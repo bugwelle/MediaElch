@@ -2,6 +2,7 @@
 
 #include "network/NetworkManager.h"
 #include "scrapers/concert/ConcertScraper.h"
+#include "scrapers/concert/tmdb/TmdbConcertConfiguration.h"
 #include "scrapers/tmdb/TmdbApi.h"
 
 #include <QLocale>
@@ -16,7 +17,7 @@ class TmdbConcert : public ConcertScraper
 {
     Q_OBJECT
 public:
-    explicit TmdbConcert(QObject* parent = nullptr);
+    explicit TmdbConcert(TmdbConcertConfiguration& config, QObject* parent = nullptr);
     ~TmdbConcert() override;
 
     static constexpr const char* ID = "TmdbConcert";
@@ -40,6 +41,7 @@ private slots:
 
 private:
     ScraperMeta m_meta;
+    TmdbConcertConfiguration& m_settings;
     TmdbApi m_api;
 
     QString m_apiKey;
@@ -53,7 +55,11 @@ private:
     QString language() const;
     QString country() const;
     mediaelch::network::NetworkManager* network();
-    void parseAndAssignInfos(QString json, Concert* concert, QSet<ConcertScraperInfo> infos);
+    void parseAndAssignInfos(QString json,
+        Concert* concert,
+        QSet<ConcertScraperInfo> infos,
+        bool useYoutubePluginUrls,
+        const MetadataMappings& mappings);
 };
 
 } // namespace scraper

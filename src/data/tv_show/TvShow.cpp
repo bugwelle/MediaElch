@@ -299,7 +299,8 @@ void TvShow::scrapeData(mediaelch::scraper::TvScraper* scraper,
     SeasonOrder order,
     TvShowUpdateType updateType,
     const QSet<ShowScraperInfo>& showDetails,
-    const QSet<EpisodeScraperInfo>& episodeDetails)
+    const QSet<EpisodeScraperInfo>& episodeDetails,
+    mediaelch::MetadataMappings mappings)
 {
     using namespace mediaelch;
 
@@ -316,17 +317,18 @@ void TvShow::scrapeData(mediaelch::scraper::TvScraper* scraper,
     scraper::ShowScrapeJob::Config showScrapeConfig{id, locale, showDetails};
     scraper::SeasonScrapeJob::Config seasonScrapeConfig{id, locale, seasons, order, episodeDetails};
 
-    const auto loadEpisodes = [this, updateType, scraper, seasonScrapeConfig, showDetails]() {
+    const auto loadEpisodes = [this, updateType, scraper, seasonScrapeConfig, showDetails, mappings]() {
         const bool loadNew = isNewEpisodeUpdateType(updateType);
-        const auto onSeasonsDone = [this, loadNew, showDetails](scraper::SeasonScrapeJob* job) {
+        const auto onSeasonsDone = [this, loadNew, showDetails, mappings](scraper::SeasonScrapeJob* job) {
             const auto& scrapedEpisodes = job->episodes();
 
             for (TvShowEpisode* episode : scrapedEpisodes) {
                 // TODO: We need to download images (e.g. actor thumbs somewhere)
 
                 // Map according to advanced settings
-                const QStringList networks = helper::mapStudio(episode->networks());
-                const Certification certification = helper::mapCertification(episode->certification());
+                const QStringList networks = helper::mapStudio(episode->networks(), mappings.studios);
+                const Certification certification =
+                    helper::mapCertification(episode->certification(), mappings.certifications);
 
                 episode->setNetworks(networks);
                 episode->setCertification(certification);
@@ -354,13 +356,14 @@ void TvShow::scrapeData(mediaelch::scraper::TvScraper* scraper,
         scrapeJob->start();
     };
 
-    const auto onShowLoaded = [this, updateType, loadEpisodes](scraper::ShowScrapeJob* job) {
+    const auto onShowLoaded = [this, updateType, loadEpisodes, mappings](scraper::ShowScrapeJob* job) {
         clear(job->config().details);
 
         // Map according to advanced settings
-        const QStringList genres = helper::mapGenre(job->tvShow().genres());
-        const QStringList networks = helper::mapStudio(job->tvShow().networks());
-        const Certification certification = helper::mapCertification(job->tvShow().certification());
+        const QStringList genres = helper::mapGenre(job->tvShow().genres(), mappings.genres);
+        const QStringList networks = helper::mapStudio(job->tvShow().networks(), mappings.studios);
+        const Certification certification =
+            helper::mapCertification(job->tvShow().certification(), mappings.certifications);
 
         job->tvShow().setGenres(genres);
         job->tvShow().setNetworks(networks);
@@ -1275,9 +1278,11 @@ bool TvShow::hasTune() const
     return m_hasTune;
 }
 
-bool TvShow::lessThan(TvShow* a, TvShow* b)
+bool TvShow::lessThan(TvShow* a, TvShow* b, const QStringList& sortTokens)
 {
-    return (QString::localeAwareCompare(helper::appendArticle(a->title()), helper::appendArticle(b->title())) < 0);
+    return (QString::localeAwareCompare(
+                helper::appendArticle(a->title(), sortTokens), helper::appendArticle(b->title(), sortTokens))
+            < 0);
 }
 
 QByteArray TvShow::image(ImageType imageType)

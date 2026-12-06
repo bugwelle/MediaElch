@@ -21,6 +21,7 @@ public:
     bool useFirstStudioOnly();
     bool ignoreDuplicateOriginalTitle();
     bool usePlotForOutline();
+    ELCH_NODISCARD bool useYoutubePluginUrls();
     QVector<DataFile> dataFiles(DataFileType type);
     QVector<DataFile> dataFiles(ImageType type);
     MovieSetArtworkType movieSetArtworkType();

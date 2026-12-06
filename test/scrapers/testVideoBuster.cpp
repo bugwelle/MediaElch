@@ -1,3 +1,4 @@
+#include "test/mocks/settings/SettingsMock.h"
 #include "test/test_helpers.h"
 
 #include "scrapers/movie/videobuster/VideoBuster.h"
@@ -19,7 +20,8 @@ static VideoBusterApi& getVideoBusterApi()
 
 static MovieScrapeJob::Config makeVideoBusterConfig(const QString& id)
 {
-    static auto videobuster = std::make_unique<VideoBuster>();
+    static SettingsMock settings;
+    static auto videobuster = std::make_unique<VideoBuster>(mediaelch::MetadataConfiguration{settings});
     MovieScrapeJob::Config config;
     config.identifier = MovieIdentifier(id);
     config.details = videobuster->meta().supportedDetails;
@@ -51,7 +53,8 @@ TEST_CASE("VideoBuster returns valid search results", "[movie][VideoBuster][sear
 
 TEST_CASE("VideoBuster scrapes correct movie details", "[movie][VideoBuster][load_data]")
 {
-    VideoBuster videoBuster;
+    SettingsMock scraperSettings;
+    VideoBuster videoBuster{mediaelch::MetadataConfiguration{scraperSettings}};
     // VideoBuster has no outline
     auto* settings = Settings::instance();
     settings->setUsePlotForOutline(true);

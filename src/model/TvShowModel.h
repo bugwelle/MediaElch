@@ -1,4 +1,5 @@
 #pragma once
+#include "settings/TitleSortingConfiguration.h"
 
 #include "data/tv_show/TvShow.h"
 #include "model/tv_show/TvShowRootModelItem.h"
@@ -42,7 +43,7 @@ class TvShowModel : public QAbstractItemModel
     Q_OBJECT
 
 public:
-    explicit TvShowModel(QObject* parent = nullptr);
+    explicit TvShowModel(mediaelch::TitleSortingConfiguration config, QObject* parent = nullptr);
     ~TvShowModel() override = default;
 
     QVariant data(const QModelIndex& index, int role) const override;
@@ -80,4 +81,5 @@ private:
     TvShowRootModelItem m_rootItem;
 
     QMap<int, QMap<bool, QIcon>> m_icons;
+    mediaelch::TitleSortingConfiguration m_sortingConfiguration;
 };

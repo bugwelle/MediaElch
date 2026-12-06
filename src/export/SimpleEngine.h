@@ -23,6 +23,7 @@ public:
     explicit SimpleEngine(ExportTemplate& exportTemplate,
         QDir directory,
         std::atomic_bool& cancelFlag,
+        QStringList sortTokens,
         QObject* parent = nullptr);
 
 signals:
@@ -84,6 +85,7 @@ private:
     std::atomic_bool& m_cancelFlag;
     ExportTemplate* m_template = nullptr;
     QDir m_dir;
+    const QStringList m_sortTokens;
 };
 
 } // namespace mediaelch

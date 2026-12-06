@@ -226,3 +226,29 @@ TEST_CASE("Movie XML defaults to the first available identifier", "[movie][kodi]
         CHECK(ids.at(0).toElement().attribute("type") == expectedType);
     }
 }
+
+TEST_CASE("Movie trailer URL preference survives an NFO round trip", "[movie][kodi][nfo]")
+{
+    Movie movie;
+    movie.setTitle("Trailer preference");
+    movie.setTrailer(QUrl("https://www.youtube.com/watch?v=abc"));
+
+    for (const mediaelch::KodiVersion version : mediaelch::KodiVersion::all()) {
+        for (const bool usePlugin : {false, true}) {
+            CAPTURE(version.toInt(), usePlugin);
+            mediaelch::kodi::MovieXmlWriterGeneric writer(version, movie);
+            writer.setUseYoutubePluginUrls(usePlugin);
+            QDomDocument document;
+            REQUIRE(document.setContent(writer.getMovieXml(true)));
+            Movie restored;
+            mediaelch::kodi::MovieXmlReader reader(restored);
+
+            REQUIRE(reader.parseNfoDom(document));
+
+            CHECK(restored.title() == movie.title());
+            CHECK(restored.trailer().toString()
+                  == (usePlugin ? "plugin://plugin.video.youtube/?action=play_video&videoid=abc"
+                                : "https://www.youtube.com/watch?v=abc"));
+        }
+    }
+}
