@@ -1,5 +1,9 @@
 #pragma once
 
+namespace mediaelch {
+class RenamingConfiguration;
+}
+
 #include "renamer/PlaceholderParser.h"
 #include "renamer/Renamer.h"
 #include "utils/Meta.h"
@@ -18,7 +22,7 @@ class RenamerDialog : public QDialog
     Q_OBJECT
 
 public:
-    explicit RenamerDialog(QWidget* parent = nullptr);
+    explicit RenamerDialog(mediaelch::RenamingConfiguration& config, QWidget* parent = nullptr);
     ~RenamerDialog() override;
 
     ELCH_NODISCARD bool renameErrorOccurred() const;
@@ -56,6 +60,7 @@ protected:
 
 protected:
     Ui::RenamerDialog* ui = nullptr;
+    mediaelch::RenamingConfiguration& m_configuration;
 
     RenameType m_renameType = RenameType::All;
     bool m_filesRenamed{false};

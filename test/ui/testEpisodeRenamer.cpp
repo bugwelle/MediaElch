@@ -2,6 +2,7 @@
 
 #include "globals/Manager.h"
 #include "renamer/EpisodeRenamer.h"
+#include "settings/RenamingConfiguration.h"
 #include "ui/renamer/TvShowRenamerDialog.h"
 
 #include <QCoreApplication>
@@ -90,7 +91,8 @@ struct EpisodeFixture
     TvShow show{mediaelch::DirectoryPath(library.path())};
     TvShowEpisode episode;
     mediaelch::TvShowPersistence persistence{*Manager::instance()->database()};
-    TvShowRenamerDialog dialog;
+    mediaelch::RenamingConfiguration renaming{*Settings::instance()};
+    TvShowRenamerDialog dialog{renaming};
     RenamerConfig config;
 
     EpisodeFixture()

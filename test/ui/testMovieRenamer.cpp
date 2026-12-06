@@ -3,6 +3,7 @@
 #include "data/Subtitle.h"
 #include "globals/Manager.h"
 #include "renamer/MovieRenamer.h"
+#include "settings/RenamingConfiguration.h"
 #include "ui/renamer/MovieRenamerDialog.h"
 
 #include <QCoreApplication>
@@ -55,7 +56,8 @@ struct MovieFixture
 {
     QTemporaryDir library;
     Movie movie;
-    MovieRenamerDialog dialog;
+    mediaelch::RenamingConfiguration renaming{*Settings::instance()};
+    MovieRenamerDialog dialog{renaming};
     RenamerConfig config;
 
     MovieFixture()

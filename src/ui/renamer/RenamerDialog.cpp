@@ -1,4 +1,5 @@
 #include "ui/renamer/RenamerDialog.h"
+#include "settings/RenamingConfiguration.h"
 #include "ui_RenamerDialog.h"
 
 #include "globals/Helper.h"
@@ -9,7 +10,8 @@
 #include <QTimer>
 #include <algorithm>
 
-RenamerDialog::RenamerDialog(QWidget* parent) : QDialog(parent), ui(new Ui::RenamerDialog)
+RenamerDialog::RenamerDialog(mediaelch::RenamingConfiguration& config, QWidget* parent) :
+    QDialog(parent), ui(new Ui::RenamerDialog), m_configuration{config}
 {
     ui->setupUi(this);
 
@@ -45,25 +47,7 @@ RenamerDialog::~RenamerDialog()
 
 RenamerConfig RenamerDialog::configuration() const
 {
-    Settings& settings = *Settings::instance();
-    RenamerConfig config;
-    config.subtitleFilters = settings.advanced()->subtitleFilters();
-    for (const DataFileType type : {DataFileType::MovieNfo,
-             DataFileType::MoviePoster,
-             DataFileType::MovieBackdrop,
-             DataFileType::MovieBanner,
-             DataFileType::MovieThumb,
-             DataFileType::MovieLogo,
-             DataFileType::MovieClearArt,
-             DataFileType::MovieCdArt,
-             DataFileType::ConcertNfo,
-             DataFileType::ConcertPoster,
-             DataFileType::ConcertBackdrop,
-             DataFileType::TvShowEpisodeNfo,
-             DataFileType::TvShowEpisodeThumb}) {
-        config.dataFiles.insert(type, settings.dataFiles(type));
-    }
-    return config;
+    return m_configuration.configuration();
 }
 
 int RenamerDialog::exec()
@@ -83,9 +67,8 @@ int RenamerDialog::exec()
     bool renameFolders = false;
     bool useSeasonDirectories = false;
     bool replaceDelimiter = false;
-    Settings::instance()->renamePatterns(
-        m_renameType, fileName, fileNameMulti, directoryName, seasonName, newDelimiter);
-    Settings::instance()->renamings(m_renameType, renameFiles, renameFolders, useSeasonDirectories, replaceDelimiter);
+    m_configuration.renamePatterns(m_renameType, fileName, fileNameMulti, directoryName, seasonName, newDelimiter);
+    m_configuration.renamings(m_renameType, renameFiles, renameFolders, useSeasonDirectories, replaceDelimiter);
 
     // Default texts for combo box.
     QStringList fileNameDefaults = this->fileNameDefaults();
@@ -139,13 +122,13 @@ void RenamerDialog::reject()
 {
     rejectImpl();
 
-    Settings::instance()->setRenamePatterns(m_renameType,
+    m_configuration.setRenamePatterns(m_renameType,
         ui->fileNaming->text(),
         ui->fileNamingMulti->text(),
         ui->directoryNaming->text(),
         ui->seasonNaming->text(),
         ui->newDelimiterNaming->currentText());
-    Settings::instance()->setRenamings(m_renameType,
+    m_configuration.setRenamings(m_renameType,
         ui->chkFileNaming->isChecked(),
         ui->chkDirectoryNaming->isChecked(),
         ui->chkSeasonDirectories->isChecked(),

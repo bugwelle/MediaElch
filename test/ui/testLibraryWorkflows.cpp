@@ -140,7 +140,8 @@ void checkMovieRename(MainWindow& window, QVector<Movie*> movies, const QDir& li
     auto* settings = Settings::instance();
     settings->setRenamePatterns(RenameType::Movies, "<title>.<extension>", {}, {}, {}, {});
     settings->setRenamings(RenameType::Movies, true, false, false, false);
-    MovieRenamerDialog dialog(&window);
+    mediaelch::RenamingConfiguration renaming{*Settings::instance()};
+    MovieRenamerDialog dialog(renaming, &window);
     auto* preview = test::requireChild<QAbstractButton>(dialog, "btnDryRun");
     auto* rename = test::requireChild<QAbstractButton>(dialog, "btnRename");
     auto* close = test::requireChild<QAbstractButton>(dialog, "btnClose");

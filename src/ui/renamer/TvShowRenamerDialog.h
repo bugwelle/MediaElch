@@ -9,7 +9,7 @@ class TvShowRenamerDialog final : public RenamerDialog
     Q_OBJECT
 
 public:
-    explicit TvShowRenamerDialog(QWidget* parent = nullptr);
+    explicit TvShowRenamerDialog(mediaelch::RenamingConfiguration& config, QWidget* parent = nullptr);
     ~TvShowRenamerDialog() override;
 
     void setShows(QVector<TvShow*> shows);

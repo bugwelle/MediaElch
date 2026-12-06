@@ -10,7 +10,8 @@
 #include <QDir>
 #include <QFile>
 
-TvShowRenamerDialog::TvShowRenamerDialog(QWidget* parent) : RenamerDialog(parent)
+TvShowRenamerDialog::TvShowRenamerDialog(mediaelch::RenamingConfiguration& config, QWidget* parent) :
+    RenamerDialog(config, parent)
 {
     m_renameType = RenameType::TvShows;
 }

@@ -7,7 +7,8 @@
 #include "ui_RenamerDialog.h"
 
 
-MovieRenamerDialog::MovieRenamerDialog(QWidget* parent) : RenamerDialog(parent)
+MovieRenamerDialog::MovieRenamerDialog(mediaelch::RenamingConfiguration& config, QWidget* parent) :
+    RenamerDialog(config, parent)
 {
     m_renameType = RenameType::Movies;
 }

@@ -8,7 +8,7 @@ class ConcertRenamerDialog final : public RenamerDialog
     Q_OBJECT
 
 public:
-    explicit ConcertRenamerDialog(QWidget* parent = nullptr);
+    explicit ConcertRenamerDialog(mediaelch::RenamingConfiguration& config, QWidget* parent = nullptr);
     ~ConcertRenamerDialog() override;
 
     void setConcerts(QVector<Concert*> concerts);

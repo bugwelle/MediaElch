@@ -6,7 +6,8 @@
 
 #include "ui_RenamerDialog.h"
 
-ConcertRenamerDialog::ConcertRenamerDialog(QWidget* parent) : RenamerDialog(parent)
+ConcertRenamerDialog::ConcertRenamerDialog(mediaelch::RenamingConfiguration& config, QWidget* parent) :
+    RenamerDialog(config, parent)
 {
     m_renameType = RenameType::Concerts;
 }

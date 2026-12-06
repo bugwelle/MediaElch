@@ -2,6 +2,7 @@
 
 #include "globals/Manager.h"
 #include "renamer/ConcertRenamer.h"
+#include "settings/RenamingConfiguration.h"
 #include "ui/renamer/ConcertRenamerDialog.h"
 
 #include <QFile>
@@ -86,7 +87,8 @@ TEST_CASE("Concert renaming in an isolated profile", "[.concert-renamer-worker]"
     concert.setTitle("Gig");
     mediaelch::ConcertPersistence persistence(*Manager::instance()->database());
     persistence.add(&concert, mediaelch::DirectoryPath(library.path()));
-    ConcertRenamerDialog dialog;
+    mediaelch::RenamingConfiguration renaming{*Settings::instance()};
+    ConcertRenamerDialog dialog{renaming};
     RenamerConfig config = dialog.configuration();
     config.renameFiles = true;
     config.filePattern = "<title>.<extension>";

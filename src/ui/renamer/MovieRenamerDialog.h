@@ -8,7 +8,7 @@ class MovieRenamerDialog final : public RenamerDialog
     Q_OBJECT
 
 public:
-    explicit MovieRenamerDialog(QWidget* parent = nullptr);
+    explicit MovieRenamerDialog(mediaelch::RenamingConfiguration& config, QWidget* parent = nullptr);
     ~MovieRenamerDialog() override;
 
     void setMovies(QVector<Movie*> movies);

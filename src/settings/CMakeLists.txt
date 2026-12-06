@@ -2,6 +2,7 @@ add_library(
   mediaelch_settings OBJECT
   ImageDialogConfiguration.cpp
   ScrapeDialogConfiguration.cpp
+  RenamingConfiguration.cpp
   ImportSettings.cpp
   MediaControllerConfiguration.cpp
   MediaEditorConfiguration.cpp

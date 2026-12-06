@@ -69,7 +69,7 @@ MainWindow* MainWindow::m_instance = nullptr;
 
 
 MainWindowConfiguration::MainWindowConfiguration(Settings& settings) :
-    scrapeDialog{settings}, imageDialog{settings}, mediaEditor{settings}, m_settings{settings}
+    scrapeDialog{settings}, renaming{settings}, imageDialog{settings}, mediaEditor{settings}, m_settings{settings}
 {
 }
 
@@ -250,9 +250,9 @@ MainWindow::MainWindow(MainWindowConfiguration& settings, QWidget* parent) :
     m_settingsWindow = new SettingsWindow(*Settings::instance(), this);
     m_fileScannerDialog = new FileScannerDialog(this);
     m_xbmcSync = new KodiSync(*Manager::instance()->kodiSyncSettings(), this);
-    m_movieRenamer = new MovieRenamerDialog(this);
-    m_concertRenamer = new ConcertRenamerDialog(this);
-    m_tvShowRenamer = new TvShowRenamerDialog(this);
+    m_movieRenamer = new MovieRenamerDialog(m_settings.renaming, this);
+    m_concertRenamer = new ConcertRenamerDialog(m_settings.renaming, this);
+    m_tvShowRenamer = new TvShowRenamerDialog(m_settings.renaming, this);
     setupToolbar();
 
     NotificationBox::instance(this)->reposition(this->size());
