@@ -285,7 +285,8 @@ void MovieDiskLoader::createMovie(QStringList files)
         // Note: "Label" is set in storeAndAddToDatabase()
 
         movie->setChanged(false);
-        movie->controller()->loadData(Manager::instance()->mediaCenterInterface());
+        movie->controller()->loadData(
+            Manager::instance()->movieControllerConfiguration(), Manager::instance()->mediaCenterInterface());
         if (discType == DiscType::Single) {
             QFileInfo mFi(files.first());
 
@@ -382,7 +383,8 @@ void MovieDiskLoader::createMovie(QStringList files)
             auto* movie = new Movie(stackedFiles, nullptr);
             movie->setInSeparateFolder(m_dir.separateFolders);
             movie->setFileLastModified(m_lastModifications.value(it.value().at(0)));
-            movie->controller()->loadData(Manager::instance()->mediaCenterInterface());
+            movie->controller()->loadData(
+                Manager::instance()->movieControllerConfiguration(), Manager::instance()->mediaCenterInterface());
 
             // As this method is called in parallel, we may be in another thread.
             movie->moveToThread(thread());
@@ -448,7 +450,10 @@ void MovieDatabaseLoader::doStart()
     // Note, this takes less than a few seconds. No need to check whether we're aborted or not.
     QtConcurrent::blockingMap(movies,
         [](Movie* movie) { //
-            movie->controller()->loadData(Manager::instance()->mediaCenterInterface(), false, false);
+            movie->controller()->loadData(Manager::instance()->movieControllerConfiguration(),
+                Manager::instance()->mediaCenterInterface(),
+                false,
+                false);
         });
 
     if (isAborted()) {

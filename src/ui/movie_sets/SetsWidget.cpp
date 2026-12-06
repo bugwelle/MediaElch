@@ -18,9 +18,7 @@
 #include <QMessageBox>
 
 SetsWidget::SetsWidget(QWidget* parent) :
-    QWidget(parent),
-    ui(new Ui::SetsWidget),
-    m_downloadManager(new DownloadManager(this))
+    QWidget(parent), ui(new Ui::SetsWidget), m_downloadManager(new DownloadManager(this))
 {
     ui->setupUi(this);
 
@@ -443,7 +441,8 @@ void SetsWidget::saveSet()
 
     for (const QString& setName : asConst(setNames)) {
         for (Movie* movie : asConst(m_moviesToSave[setName])) {
-            movie->controller()->saveData(Manager::instance()->mediaCenterInterface());
+            movie->controller()->saveData(
+                Manager::instance()->movieControllerConfiguration(), Manager::instance()->mediaCenterInterface());
         }
         m_moviesToSave[setName].clear();
 

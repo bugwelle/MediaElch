@@ -21,6 +21,7 @@
 #include "scrapers/trailer/TrailerProvider.h"
 #include "settings/KodiSyncSettings.h"
 #include "settings/KodiXmlSettings.h"
+#include "settings/MediaControllerConfiguration.h"
 #include "settings/Settings.h"
 #include "ui/main/FileScannerDialog.h"
 #include "ui/main/MyIconFont.h"
@@ -65,6 +66,7 @@ public:
     ELCH_NODISCARD ImageCache* imageCache();
     ELCH_NODISCARD ExportTemplateLoader* exportTemplateLoader();
     ELCH_NODISCARD MovieModel* movieModel();
+    ELCH_NODISCARD const mediaelch::MovieControllerConfiguration& movieControllerConfiguration() const;
     ELCH_NODISCARD TvShowModel* tvShowModel();
     ELCH_NODISCARD ConcertModel* concertModel();
     ELCH_NODISCARD MusicModel* musicModel();
@@ -94,6 +96,7 @@ private:
     mediaelch::MovieFileSearcher* m_movieFileSearcher = nullptr;
     TvShowFileSearcher* m_tvShowFileSearcher = nullptr;
     ConcertFileSearcher* m_concertFileSearcher = nullptr;
+    std::unique_ptr<mediaelch::MovieControllerConfiguration> m_movieControllerConfiguration;
     MovieModel* m_movieModel = nullptr;
     TvShowModel* m_tvShowModel = nullptr;
     ConcertModel* m_concertModel = nullptr;

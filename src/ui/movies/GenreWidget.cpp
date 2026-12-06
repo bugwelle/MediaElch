@@ -11,8 +11,7 @@
 #include "ui/movie_sets/MovieListDialog.h"
 #include "ui/notifications/NotificationBox.h"
 
-GenreWidget::GenreWidget(QWidget* parent) :
-    QWidget(parent), ui(new Ui::GenreWidget)
+GenreWidget::GenreWidget(QWidget* parent) : QWidget(parent), ui(new Ui::GenreWidget)
 {
     ui->setupUi(this);
     ui->genres->verticalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
@@ -280,7 +279,8 @@ void GenreWidget::onSaveInformation()
 {
     for (Movie* movie : Manager::instance()->movieModel()->movies()) {
         if (movie->hasChanged()) {
-            movie->controller()->saveData(Manager::instance()->mediaCenterInterface());
+            movie->controller()->saveData(
+                Manager::instance()->movieControllerConfiguration(), Manager::instance()->mediaCenterInterface());
         }
     }
 

@@ -216,7 +216,8 @@ void MovieMultiScrapeDialog::scrapeNext()
         return;
     }
     if (m_currentMovie != nullptr && ui->chkAutoSave->isChecked()) {
-        m_currentMovie->controller()->saveData(Manager::instance()->mediaCenterInterface());
+        m_currentMovie->controller()->saveData(
+            Manager::instance()->movieControllerConfiguration(), Manager::instance()->mediaCenterInterface());
     }
     if (m_queue.isEmpty()) {
         qCInfo(generic) << "[Multi Movie Scraper] Finished scraping of" << m_movies.count() << "movies";
@@ -282,14 +283,16 @@ void MovieMultiScrapeDialog::loadMovieData(Movie* movie, const ImdbId& id)
 {
     using namespace mediaelch::scraper;
     QHash<MovieScraper*, MovieIdentifier> ids{{m_currentScraper, MovieIdentifier(id)}};
-    movie->controller()->loadData(ids, m_currentLanguage, m_infosToLoad);
+    movie->controller()->loadData(
+        Manager::instance()->movieControllerConfiguration(), ids, m_currentLanguage, m_infosToLoad);
 }
 
 void MovieMultiScrapeDialog::loadMovieData(Movie* movie, const TmdbId& id)
 {
     using namespace mediaelch::scraper;
     QHash<MovieScraper*, MovieIdentifier> ids{{m_currentScraper, MovieIdentifier(id)}};
-    movie->controller()->loadData(ids, m_currentLanguage, m_infosToLoad);
+    movie->controller()->loadData(
+        Manager::instance()->movieControllerConfiguration(), ids, m_currentLanguage, m_infosToLoad);
 }
 
 void MovieMultiScrapeDialog::onSearchFinished(mediaelch::scraper::MovieSearchJob* searchJob)
@@ -312,7 +315,10 @@ void MovieMultiScrapeDialog::onSearchFinished(mediaelch::scraper::MovieSearchJob
     } else {
         // Non-custom-movie scraper found a title => scrape it
         MovieIdentifier id = searchJob->results().first().identifier;
-        m_currentMovie->controller()->loadData({{m_currentScraper, id}}, m_currentLanguage, m_infosToLoad);
+        m_currentMovie->controller()->loadData(Manager::instance()->movieControllerConfiguration(),
+            {{m_currentScraper, id}},
+            m_currentLanguage,
+            m_infosToLoad);
     }
 }
 
@@ -360,7 +366,8 @@ void MovieMultiScrapeDialog::startNextCustomScraperSearch()
             m_currentIds.insert(nullptr, MovieIdentifier(""));
         }
         // We have everything we need => start scraping.
-        m_currentMovie->controller()->loadData(m_currentIds, m_currentLanguage, m_infosToLoad);
+        m_currentMovie->controller()->loadData(
+            Manager::instance()->movieControllerConfiguration(), m_currentIds, m_currentLanguage, m_infosToLoad);
 
     } else {
         // TODO: Can we deduplicate this as well?

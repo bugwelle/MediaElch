@@ -278,7 +278,8 @@ void CertificationWidget::onSaveInformation()
 {
     for (Movie* movie : Manager::instance()->movieModel()->movies()) {
         if (movie->hasChanged()) {
-            movie->controller()->saveData(Manager::instance()->mediaCenterInterface());
+            movie->controller()->saveData(
+                Manager::instance()->movieControllerConfiguration(), Manager::instance()->mediaCenterInterface());
         }
     }
     m_addedCertifications.clear();

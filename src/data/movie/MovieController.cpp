@@ -15,7 +15,7 @@
 #include "scrapers/movie/custom/CustomMovieScraper.h"
 #include "scrapers/movie/imdb/ImdbMovie.h"
 #include "scrapers/movie/tmdb/TmdbMovie.h"
-#include "settings/Settings.h"
+#include "settings/MediaControllerConfiguration.h"
 // TODO: Remove UI dependency
 #include "ui/notifications/NotificationBox.h"
 
@@ -50,10 +50,11 @@ MovieController::MovieController(Movie* parent) :
         static_cast<Qt::ConnectionType>(Qt::QueuedConnection | Qt::UniqueConnection));
 }
 
-bool MovieController::saveData(MediaCenterInterface* mediaCenterInterface)
+bool MovieController::saveData(const mediaelch::MovieControllerConfiguration& config,
+    MediaCenterInterface* mediaCenterInterface)
 {
-    if (!m_movie->streamDetailsLoaded() && Settings::instance()->autoLoadStreamDetails()) {
-        const bool success = loadStreamDetailsFromFile();
+    if (!m_movie->streamDetailsLoaded() && config.autoLoadStreamDetails()) {
+        const bool success = loadStreamDetailsFromFile(config);
         if (!success) {
             // TODO: Tell the user that it failed
             qCDebug(generic) << "[MovieController] Could not load stream details for movie with ID="
@@ -79,14 +80,17 @@ bool MovieController::saveData(MediaCenterInterface* mediaCenterInterface)
     return true;
 }
 
-bool MovieController::loadData(MediaCenterInterface* mediaCenterInterface, bool force, bool reloadFromNfo)
+bool MovieController::loadData(const mediaelch::MovieControllerConfiguration& config,
+    MediaCenterInterface* mediaCenterInterface,
+    bool force,
+    bool reloadFromNfo)
 {
     if ((m_infoLoaded || m_movie->hasChanged()) && !force
         && (m_infoFromNfoLoaded || (m_movie->hasChanged() && !m_infoFromNfoLoaded))) {
         return m_infoLoaded;
     }
 
-    NameFormatter::setExcludeWords(Settings::instance()->excludeWords());
+    const std::shared_ptr<const NameFormatter> formatter = config.nameFormatter();
 
     const QSignalBlocker blocker(m_movie);
 
@@ -107,7 +111,7 @@ bool MovieController::loadData(MediaCenterInterface* mediaCenterInterface, bool 
                 pathElements.removeLast();
             }
             if (!pathElements.isEmpty()) {
-                m_movie->setTitle(NameFormatter::formatName(pathElements.last(), false));
+                m_movie->setTitle(formatter->formattedName(pathElements.last(), false));
             }
         } else if (QString::compare(fi.fileName(), "index.bdmv", Qt::CaseInsensitive) == 0) {
             QStringList pathElements = QDir::toNativeSeparators(fi.path()).split(QDir::separator());
@@ -115,24 +119,24 @@ bool MovieController::loadData(MediaCenterInterface* mediaCenterInterface, bool 
                 pathElements.removeLast();
             }
             if (!pathElements.isEmpty()) {
-                m_movie->setTitle(NameFormatter::formatName(pathElements.last(), false));
+                m_movie->setTitle(formatter->formattedName(pathElements.last(), false));
             }
         } else if (m_movie->inSeparateFolder()) {
             QStringList splitted = QDir::toNativeSeparators(fi.path()).split(QDir::separator());
             if (!splitted.isEmpty()) {
-                m_movie->setTitle(NameFormatter::formatName(splitted.last(), false));
+                m_movie->setTitle(formatter->formattedName(splitted.last(), false));
             } else {
                 if (m_movie->files().size() > 1) {
-                    m_movie->setTitle(NameFormatter::formatName(NameFormatter::removeParts(fi.completeBaseName())));
+                    m_movie->setTitle(formatter->formattedName(NameFormatter::removeParts(fi.completeBaseName())));
                 } else {
-                    m_movie->setTitle(NameFormatter::formatName(fi.completeBaseName()));
+                    m_movie->setTitle(formatter->formattedName(fi.completeBaseName()));
                 }
             }
         } else {
             if (m_movie->files().size() > 1) {
-                m_movie->setTitle(NameFormatter::formatName(NameFormatter::removeParts(fi.completeBaseName())));
+                m_movie->setTitle(formatter->formattedName(NameFormatter::removeParts(fi.completeBaseName())));
             } else {
-                m_movie->setTitle(NameFormatter::formatName(fi.completeBaseName()));
+                m_movie->setTitle(formatter->formattedName(fi.completeBaseName()));
             }
         }
 
@@ -151,7 +155,8 @@ bool MovieController::loadData(MediaCenterInterface* mediaCenterInterface, bool 
     return infoLoaded;
 }
 
-void MovieController::loadData(QHash<mediaelch::scraper::MovieScraper*, mediaelch::scraper::MovieIdentifier> ids,
+void MovieController::loadData(const mediaelch::MovieControllerConfiguration& configuration,
+    QHash<mediaelch::scraper::MovieScraper*, mediaelch::scraper::MovieIdentifier> ids,
     const mediaelch::Locale& locale,
     const QSet<MovieScraperInfo>& details)
 {
@@ -164,6 +169,7 @@ void MovieController::loadData(QHash<mediaelch::scraper::MovieScraper*, mediaelc
     emit sigLoadStarted(m_movie);
 
     m_infosToLoad = details;
+    m_downloadActorImages = configuration.downloadActorImages();
 
     const MovieIdentifier id = ids.constBegin().value();
 
@@ -180,7 +186,7 @@ void MovieController::loadData(QHash<mediaelch::scraper::MovieScraper*, mediaelc
 
         // Currently hacky, see this issue for details:
         // https://github.com/Komet/MediaElch/issues/1598
-        auto detailScraperMap = Settings::instance()->customMovieScraper();
+        auto detailScraperMap = configuration.detailScraperMap();
         if (details.contains(MovieScraperInfo::Backdrop)
             && detailScraperMap.value(MovieScraperInfo::Backdrop) == "images.fanarttv") {
             setForceFanartBackdrop(true);
@@ -228,22 +234,23 @@ void MovieController::loadData(QHash<mediaelch::scraper::MovieScraper*, mediaelc
         scrapeJob = scraper->loadMovie(config);
     }
 
-    connect(scrapeJob, &MovieScrapeJob::loadFinished, this, [this, scraper](MovieScrapeJob* job) { //
-        job->deleteLater();
-        copyDetailsToMovie(*m_movie,
-            job->movie(),
-            job->config().details,
-            Settings::instance()->usePlotForOutline(),
-            Settings::instance()->ignoreDuplicateOriginalTitle());
-        scraperLoadDone(scraper, job);
-    });
+    const bool usePlotForOutline = configuration.usePlotForOutline();
+    const bool ignoreDuplicateOriginalTitle = configuration.ignoreDuplicateOriginalTitle();
+    connect(scrapeJob,
+        &MovieScrapeJob::loadFinished,
+        this,
+        [this, scraper, usePlotForOutline, ignoreDuplicateOriginalTitle](MovieScrapeJob* job) { //
+            job->deleteLater();
+            copyDetailsToMovie(
+                *m_movie, job->movie(), job->config().details, usePlotForOutline, ignoreDuplicateOriginalTitle);
+            scraperLoadDone(scraper, job);
+        });
     scrapeJob->start();
 }
 
-bool MovieController::loadStreamDetailsFromFile()
+bool MovieController::loadStreamDetailsFromFile(const mediaelch::MovieControllerConfiguration& config)
 {
-    const AdvancedSettings& advanced = *Settings::instance()->advanced();
-    const mediaelch::MediaInfoConfig mediaInfoConfig{advanced.audioCodecMappings(), advanced.videoCodecMappings()};
+    const mediaelch::MediaInfoConfig mediaInfoConfig = config.mediaInfo();
     using namespace std::chrono;
     using namespace std::chrono_literals;
     bool success = m_movie->streamDetails()->loadStreamDetails(mediaInfoConfig);
@@ -380,7 +387,7 @@ void MovieController::onFanartLoadDone(Movie* movie, QMap<ImageType, QVector<Pos
     }
 
     QVector<DownloadManagerElement> downloads;
-    if (infosToLoad().contains(MovieScraperInfo::Actors) && Settings::instance()->downloadActorImages()) {
+    if (infosToLoad().contains(MovieScraperInfo::Actors) && m_downloadActorImages) {
         for (Actor* actor : m_movie->actors()) {
             if (actor->thumb.isEmpty()) {
                 continue;

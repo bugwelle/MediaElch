@@ -21,6 +21,7 @@ Manager::Manager(QObject* parent) :
     QObject(parent),
     m_settings(Settings::instance()),
     m_scraperManager(new mediaelch::ScraperManager(*m_settings, this)),
+    m_movieControllerConfiguration(new mediaelch::MovieControllerConfiguration(*m_settings)),
     m_movieModel(new MovieModel(MovieModelConfiguration{*m_settings}, this)),
     m_tvShowModel(new TvShowModel(this)),
     m_concertModel(new ConcertModel(this)),
@@ -245,4 +246,9 @@ ExportTemplateLoader* Manager::exportTemplateLoader()
         m_exportTemplateLoader = new ExportTemplateLoader(m_settings->exportTemplatesDir(), this);
     }
     return m_exportTemplateLoader;
+}
+
+const mediaelch::MovieControllerConfiguration& Manager::movieControllerConfiguration() const
+{
+    return *m_movieControllerConfiguration;
 }

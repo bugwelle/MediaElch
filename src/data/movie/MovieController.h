@@ -15,6 +15,7 @@ class MediaCenterInterface;
 class Movie;
 
 namespace mediaelch {
+class MovieControllerConfiguration;
 namespace scraper {
 class MovieScraper;
 class MovieScrapeJob;
@@ -30,20 +31,24 @@ public:
     /// \brief Saves the movies infos with the given MediaCenterInterface
     /// \param mediaCenterInterface MediaCenterInterface to use for saving
     /// \return Saving was successful or not
-    bool saveData(MediaCenterInterface* mediaCenterInterface);
+    bool saveData(const mediaelch::MovieControllerConfiguration& config, MediaCenterInterface* mediaCenterInterface);
 
     /// \brief Loads the movies infos with the given MediaCenterInterface
     /// \param mediaCenterInterface MediaCenterInterface to use for loading
     /// \param force Force the loading. If set to false and infos were already loaded this function just returns
     /// \return Loading was successful or not
-    bool loadData(MediaCenterInterface* mediaCenterInterface, bool force = false, bool reloadFromNfo = true);
+    bool loadData(const mediaelch::MovieControllerConfiguration& config,
+        MediaCenterInterface* mediaCenterInterface,
+        bool force = false,
+        bool reloadFromNfo = true);
 
     /// \brief Loads the movies info from a scraper. If ids has more than one entry, the custom movie scraper is used.
-    void loadData(QHash<mediaelch::scraper::MovieScraper*, mediaelch::scraper::MovieIdentifier> ids,
+    void loadData(const mediaelch::MovieControllerConfiguration& config,
+        QHash<mediaelch::scraper::MovieScraper*, mediaelch::scraper::MovieIdentifier> ids,
         const mediaelch::Locale& locale,
         const QSet<MovieScraperInfo>& details);
 
-    ELCH_NODISCARD bool loadStreamDetailsFromFile();
+    ELCH_NODISCARD bool loadStreamDetailsFromFile(const mediaelch::MovieControllerConfiguration& config);
 
     /// \brief Called when a ScraperInterface has finished loading
     ///        Emits the loaded signal
@@ -89,6 +94,7 @@ private:
     QSet<MovieScraperInfo> m_infosToLoad;
     DownloadManager* m_downloadManager;
     int m_downloadsSize = 0;
+    bool m_downloadActorImages = false;
     QVector<ScraperData> m_loadsLeft;
     bool m_forceFanartBackdrop;
     bool m_forceFanartPoster;

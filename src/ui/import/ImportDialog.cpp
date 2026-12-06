@@ -295,7 +295,8 @@ void ImportDialog::onMovieChosen()
     MovieScraper* scraper = Manager::instance()->scrapers().movieScraper(ui->movieSearchWidget->scraperId());
     MediaElch_Assert(scraper != nullptr);
     QHash<MovieScraper*, MovieIdentifier> ids{{scraper, id}};
-    m_movie->controller()->loadData(ids, ui->movieSearchWidget->scraperLocale(), infosToLoad);
+    m_movie->controller()->loadData(
+        Manager::instance()->movieControllerConfiguration(), ids, ui->movieSearchWidget->scraperLocale(), infosToLoad);
 
     connect(m_movie->controller(),
         &MovieController::sigInfoLoadDone,
@@ -648,9 +649,11 @@ void ImportDialog::onMovingFilesFinished()
         if (!m_newFiles.isEmpty()) {
             m_movie->setFileLastModified(QFileInfo(m_newFiles.first()).lastModified());
         }
-        Q_UNUSED(m_movie->controller()->loadStreamDetailsFromFile());
-        m_movie->controller()->saveData(Manager::instance()->mediaCenterInterface());
-        m_movie->controller()->loadData(Manager::instance()->mediaCenterInterface());
+        Q_UNUSED(m_movie->controller()->loadStreamDetailsFromFile(Manager::instance()->movieControllerConfiguration()));
+        m_movie->controller()->saveData(
+            Manager::instance()->movieControllerConfiguration(), Manager::instance()->mediaCenterInterface());
+        m_movie->controller()->loadData(
+            Manager::instance()->movieControllerConfiguration(), Manager::instance()->mediaCenterInterface());
 
         mediaelch::MoviePersistence persistence{*Manager::instance()->database()};
         persistence.addMovie(m_movie, mediaelch::DirectoryPath(importDir()));

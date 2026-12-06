@@ -1,6 +1,7 @@
 add_library(
   mediaelch_settings OBJECT
   ImportSettings.cpp
+  MediaControllerConfiguration.cpp
   DataFile.cpp
   AdvancedSettings.cpp
   DirectorySettings.cpp

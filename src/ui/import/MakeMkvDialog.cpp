@@ -264,7 +264,10 @@ void MakeMkvDialog::onMovieChosen()
     MediaElch_Assert(scraper != nullptr);
     auto scrapers = QHash<MovieScraper*, MovieIdentifier>{{scraper, id}};
 
-    m_movie->controller()->loadData(scrapers, ui->movieSearchWidget->scraperLocale(), infosToLoad);
+    m_movie->controller()->loadData(Manager::instance()->movieControllerConfiguration(),
+        scrapers,
+        ui->movieSearchWidget->scraperLocale(),
+        infosToLoad);
     connect(
         m_movie->controller(), &MovieController::sigLoadDone, this, &MakeMkvDialog::onLoadDone, Qt::UniqueConnection);
 }
@@ -379,9 +382,11 @@ void MakeMkvDialog::importFinished()
     if (!m_movie->files().isEmpty()) {
         m_movie->setFileLastModified(QFileInfo(m_movie->files().first().toString()).lastModified());
     }
-    Q_UNUSED(m_movie->controller()->loadStreamDetailsFromFile());
-    m_movie->controller()->saveData(Manager::instance()->mediaCenterInterface());
-    m_movie->controller()->loadData(Manager::instance()->mediaCenterInterface());
+    Q_UNUSED(m_movie->controller()->loadStreamDetailsFromFile(Manager::instance()->movieControllerConfiguration()));
+    m_movie->controller()->saveData(
+        Manager::instance()->movieControllerConfiguration(), Manager::instance()->mediaCenterInterface());
+    m_movie->controller()->loadData(
+        Manager::instance()->movieControllerConfiguration(), Manager::instance()->mediaCenterInterface());
     mediaelch::MoviePersistence persistence{*Manager::instance()->database()};
     persistence.addMovie(m_movie, mediaelch::DirectoryPath(ui->comboImportDir->currentText()));
     Manager::instance()->database()->db().commit();

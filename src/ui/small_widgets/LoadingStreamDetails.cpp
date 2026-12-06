@@ -1,4 +1,6 @@
 #include "LoadingStreamDetails.h"
+
+#include "globals/Manager.h"
 #include "ui_LoadingStreamDetails.h"
 
 #include "data/concert/Concert.h"
@@ -38,7 +40,8 @@ void LoadingStreamDetails::loadMovies(QVector<Movie*> movies)
     show();
     for (Movie* movie : movies) {
         movie->blockSignals(true);
-        const bool success = movie->controller()->loadStreamDetailsFromFile();
+        const bool success =
+            movie->controller()->loadStreamDetailsFromFile(Manager::instance()->movieControllerConfiguration());
         if (success) {
             movie->setChanged(true);
         }

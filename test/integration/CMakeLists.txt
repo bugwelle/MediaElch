@@ -4,6 +4,7 @@ target_sources(
   mediaelch_test_integration
   PRIVATE
     main.cpp
+    data/testControllers.cpp
     database/testDatabase.cpp
     database/testMediaPersistence.cpp
     database/testMusicPersistence.cpp

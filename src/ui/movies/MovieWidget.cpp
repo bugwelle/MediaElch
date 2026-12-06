@@ -361,10 +361,12 @@ void MovieWidget::setMovie(Movie* movie)
 {
     using namespace std::chrono;
     qCDebug(generic) << "[MovieWidget] Changing movie to:" << movie->title();
-    movie->controller()->loadData(Manager::instance()->mediaCenterInterface());
+    movie->controller()->loadData(
+        Manager::instance()->movieControllerConfiguration(), Manager::instance()->mediaCenterInterface());
     if (!movie->streamDetailsLoaded() && Settings::instance()->autoLoadStreamDetails()) {
         // TODO: Load asynchronously
-        const bool success = movie->controller()->loadStreamDetailsFromFile();
+        const bool success =
+            movie->controller()->loadStreamDetailsFromFile(Manager::instance()->movieControllerConfiguration());
         if (success) {
             const seconds durationInSeconds = seconds(
                 movie->streamDetails()->videoDetails().value(StreamDetails::VideoDetails::DurationInSeconds).toInt());
@@ -451,7 +453,8 @@ void MovieWidget::startScraperSearch()
         auto id = MovieIdentifier(searchWidget->scraperMovieId());
         ids.insert(scraper, id);
     }
-    m_movie->controller()->loadData(ids, searchWidget->scraperLocale(), infosToLoad);
+    m_movie->controller()->loadData(
+        Manager::instance()->movieControllerConfiguration(), ids, searchWidget->scraperLocale(), infosToLoad);
     searchWidget->deleteLater();
 }
 
@@ -862,7 +865,8 @@ void MovieWidget::updateStreamDetails(bool reloadedFromFile)
 
 void MovieWidget::onClickReloadStreamDetails()
 {
-    const bool success = m_movie->controller()->loadStreamDetailsFromFile();
+    const bool success =
+        m_movie->controller()->loadStreamDetailsFromFile(Manager::instance()->movieControllerConfiguration());
     ui->lblReloadStreamDetailsError->setVisible(!success);
     if (success) {
         ui->lblReloadStreamDetailsError->clear();
@@ -930,11 +934,14 @@ void MovieWidget::saveInformation()
                 NotificationBox::instance()->progressBarProgress(
                     counter, moviesToSave, Constants::MovieWidgetProgressMessageId);
                 QApplication::processEvents();
-                if (!movie->controller()->saveData(Manager::instance()->mediaCenterInterface())) {
+                if (!movie->controller()->saveData(Manager::instance()->movieControllerConfiguration(),
+                        Manager::instance()->mediaCenterInterface())) {
                     allSaved = false;
                     continue;
                 }
-                movie->controller()->loadData(Manager::instance()->mediaCenterInterface(), true);
+                movie->controller()->loadData(Manager::instance()->movieControllerConfiguration(),
+                    Manager::instance()->mediaCenterInterface(),
+                    true);
                 if (m_movie == movie) {
                     updateMovieInfo();
                 }
@@ -948,10 +955,12 @@ void MovieWidget::saveInformation()
         }
     } else {
         const int id = NotificationBox::instance()->showMessage(tr("Saving movie..."));
-        const bool saved = m_movie->controller()->saveData(Manager::instance()->mediaCenterInterface());
+        const bool saved = m_movie->controller()->saveData(
+            Manager::instance()->movieControllerConfiguration(), Manager::instance()->mediaCenterInterface());
         NotificationBox::instance()->removeMessage(id);
         if (saved) {
-            m_movie->controller()->loadData(Manager::instance()->mediaCenterInterface(), true);
+            m_movie->controller()->loadData(
+                Manager::instance()->movieControllerConfiguration(), Manager::instance()->mediaCenterInterface(), true);
             updateMovieInfo();
             NotificationBox::instance()->showSuccess(tr("<b>\"%1\"</b> Saved").arg(m_movie->title()));
         } else {
@@ -992,11 +1001,13 @@ void MovieWidget::saveAll()
             NotificationBox::instance()->progressBarProgress(
                 counter, moviesToSave, Constants::MovieWidgetProgressMessageId);
             QApplication::processEvents();
-            if (!movie->controller()->saveData(Manager::instance()->mediaCenterInterface())) {
+            if (!movie->controller()->saveData(
+                    Manager::instance()->movieControllerConfiguration(), Manager::instance()->mediaCenterInterface())) {
                 allSaved = false;
                 continue;
             }
-            movie->controller()->loadData(Manager::instance()->mediaCenterInterface(), true);
+            movie->controller()->loadData(
+                Manager::instance()->movieControllerConfiguration(), Manager::instance()->mediaCenterInterface(), true);
             if (m_movie == movie) {
                 updateMovieInfo();
             }
@@ -1020,7 +1031,8 @@ void MovieWidget::onRevertChanges()
         return;
     }
     m_movie->clearImages();
-    m_movie->controller()->loadData(Manager::instance()->mediaCenterInterface(), true);
+    m_movie->controller()->loadData(
+        Manager::instance()->movieControllerConfiguration(), Manager::instance()->mediaCenterInterface(), true);
     updateMovieInfo();
 }
 

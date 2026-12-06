@@ -2,6 +2,7 @@ add_executable(
   mediaelch_test_ui
   main.cpp
   testAlbumBooklet.cpp
+  testControllers.cpp
   testEpisodeRenamer.cpp
   testFileSearchers.cpp
   testLibraryWorkflows.cpp

@@ -238,7 +238,8 @@ void MovieFilesWidget::loadStreamDetails()
         movies.append(movie);
     }
     if (movies.count() == 1) {
-        Q_UNUSED(movies.at(0)->controller()->loadStreamDetailsFromFile());
+        Q_UNUSED(
+            movies.at(0)->controller()->loadStreamDetailsFromFile(Manager::instance()->movieControllerConfiguration()));
         movies.at(0)->setChanged(true);
     } else {
         // TODO: Check if MediaInfo is available
