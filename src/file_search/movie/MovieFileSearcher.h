@@ -1,6 +1,7 @@
 #pragma once
 
 #include "database/MoviePersistence.h"
+#include "file_search/movie/MovieSearchConfig.h"
 #include "globals/MediaDirectory.h"
 
 #include <QDir>
@@ -25,7 +26,7 @@ class MovieLoaderStore;
 ///
 /// \details Example
 /// \code{cpp}
-///   MovieFileSearcher searcher;
+///   MovieFileSearcher searcher(persistence, config);
 ///   searcher.setMovieDirectories(directories);
 ///   searcher.reload(true);
 /// \endcode
@@ -33,7 +34,9 @@ class MovieFileSearcher : public QObject
 {
     Q_OBJECT
 public:
-    explicit MovieFileSearcher(mediaelch::MoviePersistence& persistence, QObject* parent = nullptr);
+    explicit MovieFileSearcher(mediaelch::MoviePersistence& persistence,
+        MovieSearchConfig config,
+        QObject* parent = nullptr);
     ~MovieFileSearcher() override;
 
     /// \brief Sets the directories to scan for movies. Not readable directories are skipped.
@@ -73,6 +76,7 @@ private:
     bool m_running = false;
     bool m_aborted = false;
     mediaelch::MoviePersistence& m_persistence;
+    MovieSearchConfig m_config;
 };
 
 } // namespace mediaelch

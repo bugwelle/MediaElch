@@ -6,7 +6,6 @@
 #include "globals/MediaDirectory.h"
 #include "log/Log.h"
 #include "media/FilenameUtils.h"
-#include "settings/Settings.h"
 
 
 #include <QMutexLocker>
@@ -70,12 +69,12 @@ void MovieLoaderStore::clear()
 
 MovieDiskLoader::MovieDiskLoader(mediaelch::MediaDirectory dir,
     MovieLoaderStore& store,
-    FileFilter filter,
+    MovieSearchConfig config,
     const QString& databaseName,
     QObject* parent) :
     MovieLoader(&store, parent),
     m_dir{std::move(dir)},
-    m_filter{std::move(filter)},
+    m_config{std::move(config)},
     m_db{Database::newConnection(databaseName, this)}
 {
 }
@@ -92,7 +91,7 @@ void MovieDiskLoader::doStart()
     qCInfo(c_movie) << "[Movie] Scanning directory:" << QDir::toNativeSeparators(m_dir.path.path());
 
     // No filter, no media files...
-    if (!m_filter.hasValidFilters()) {
+    if (!m_config.movieFilter.hasValidFilters()) {
         qCCritical(c_movie) << "[Movie] Can't scan for movies because there is no valid movie file filter!";
         if (!isAborted()) {
             emitFinished();
@@ -145,7 +144,7 @@ void MovieDiskLoader::loadMovieContents()
     while (!dirs.isEmpty()) {
         QString dir(dirs.dequeue());
 
-        QDirIterator it(dir, m_filter.fileGlob, QDir::NoDotAndDotDot | QDir::AllDirs | QDir::Files);
+        QDirIterator it(dir, m_config.movieFilter.fileGlob, QDir::NoDotAndDotDot | QDir::AllDirs | QDir::Files);
 
         while (it.hasNext()) {
             if (isAborted()) {
@@ -160,11 +159,12 @@ void MovieDiskLoader::loadMovieContents()
             const bool isDir = it.fileInfo().isDir();
             bool isSpecialDir = false; // set to true for DVD or BluRay Structure
 
-            if (isFile && m_filter.isFileExcluded(fileName)) {
+            if (isFile && m_config.movieFilter.isFileExcluded(fileName)) {
                 continue;
             }
 
-            if ((isDir && m_filter.isFolderExcluded(fileName)) || m_filter.isFolderExcluded(dirName)) {
+            if ((isDir && m_config.movieFilter.isFolderExcluded(fileName))
+                || m_config.movieFilter.isFolderExcluded(dirName)) {
                 continue;
             }
 
@@ -289,8 +289,7 @@ void MovieDiskLoader::createMovie(QStringList files)
         if (discType == DiscType::Single) {
             QFileInfo mFi(files.first());
 
-            // Get subtitle filters from AdvancedSettings
-            const mediaelch::FileFilter& subtitleFilters = Settings::instance()->advanced()->subtitleFilters();
+            const mediaelch::FileFilter& subtitleFilters = m_config.subtitleFilter;
 
             // Build list of subtitle extensions from the filters
             QStringList subtitleExtensions;

@@ -1,7 +1,7 @@
 #pragma once
 
+#include "file_search/movie/MovieSearchConfig.h"
 #include "globals/MediaDirectory.h"
-#include "media/FileFilter.h"
 #include "workers/Job.h"
 
 #include <QMap>
@@ -73,7 +73,7 @@ class MovieDiskLoader final : public MovieLoader
 public:
     MovieDiskLoader(mediaelch::MediaDirectory dir,
         MovieLoaderStore& store,
-        FileFilter filter,
+        MovieSearchConfig config,
         const QString& databaseName,
         QObject* parent = nullptr);
     ~MovieDiskLoader() override;
@@ -93,7 +93,7 @@ private:
 
 private:
     mediaelch::MediaDirectory m_dir;
-    FileFilter m_filter;
+    MovieSearchConfig m_config;
     Database* m_db = nullptr;
     QMutex m_mutex;
     QVector<Movie*> m_movies;

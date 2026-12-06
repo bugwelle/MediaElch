@@ -38,7 +38,8 @@ Manager::Manager(QObject* parent) :
     m_concertPersistence = std::make_unique<mediaelch::ConcertPersistence>(*m_database);
     m_musicPersistence = std::make_unique<mediaelch::MusicPersistence>(*m_database);
     m_musicFileSearcher = new MusicFileSearcher(*m_musicPersistence, this);
-    m_movieFileSearcher = new mediaelch::MovieFileSearcher(*m_moviePersistence, this);
+    m_movieFileSearcher = new mediaelch::MovieFileSearcher(
+        *m_moviePersistence, {m_settings->advanced()->movieFilters(), m_settings->advanced()->subtitleFilters()}, this);
     m_tvShowFileSearcher = new TvShowFileSearcher(*m_tvShowPersistence, this);
     m_concertFileSearcher = new ConcertFileSearcher(*m_concertPersistence, this);
 

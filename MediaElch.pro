@@ -602,6 +602,7 @@ HEADERS += Version.h \
     src/file_search/movie/MovieDirectorySearcher.h \
     src/file_search/movie/MovieDirScan.h \
     src/file_search/movie/MovieFileSearcher.h \
+    src/file_search/movie/MovieSearchConfig.h \
     src/file_search/MusicFileSearcher.h \
     src/file_search/TvShowFileSearcher.h \
     src/globals/Globals.h \

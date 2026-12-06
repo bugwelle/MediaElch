@@ -13,8 +13,10 @@
 
 namespace mediaelch {
 
-MovieFileSearcher::MovieFileSearcher(mediaelch::MoviePersistence& persistence, QObject* parent) :
-    QObject(parent), m_store{new MovieLoaderStore(this)}, m_persistence{persistence}
+MovieFileSearcher::MovieFileSearcher(mediaelch::MoviePersistence& persistence,
+    MovieSearchConfig config,
+    QObject* parent) :
+    QObject(parent), m_store{new MovieLoaderStore(this)}, m_persistence{persistence}, m_config{std::move(config)}
 {
     connect(this, &MovieFileSearcher::started, this, [this]() { m_reloadTimer.start(); });
     connect(this, &MovieFileSearcher::finished, this, [this]() {
@@ -32,7 +34,7 @@ MovieFileSearcher::~MovieFileSearcher()
 void MovieFileSearcher::setMovieDirectories(const QVector<mediaelch::MediaDirectory>& directories)
 {
     abort(true);
-    const auto& filter = Settings::instance()->advanced()->movieFilters();
+    const auto& filter = m_config.movieFilter;
     m_directories.clear();
     for (const auto& dir : directories) {
         if (filter.isFolderExcluded(dir.path.dirName())) {
@@ -178,11 +180,7 @@ void MovieFileSearcher::loadNext()
 
     MovieLoader* loader = nullptr;
     if (dir.autoReload) {
-        loader = new MovieDiskLoader(dir,
-            *m_store,
-            Settings::instance()->advanced()->movieFilters(),
-            m_persistence.db().databaseName(),
-            nullptr);
+        loader = new MovieDiskLoader(dir, *m_store, m_config, m_persistence.db().databaseName(), nullptr);
     } else {
         loader = new MovieDatabaseLoader(dir, *m_store, m_persistence.db().databaseName(), nullptr);
     }

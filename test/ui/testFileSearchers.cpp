@@ -1,0 +1,146 @@
+#include "test/test_helpers.h"
+
+#include "file_search/movie/MovieFileSearcher.h"
+#include "globals/Manager.h"
+
+#include <QFile>
+#include <QFileInfo>
+#include <QNetworkProxy>
+#include <QPointer>
+#include <QProcess>
+#include <QProcessEnvironment>
+#include <QSettings>
+#include <QTemporaryDir>
+#include <QTest>
+#include <QThread>
+
+namespace {
+
+constexpr char worker[] = "File searchers in an isolated profile";
+
+void writeFile(const QDir& library, const QString& name)
+{
+    const QString path = library.filePath(name);
+    REQUIRE(QDir().mkpath(QFileInfo(path).absolutePath()));
+    QFile file(path);
+    REQUIRE(file.open(QIODevice::WriteOnly));
+}
+
+void configureProfile(const QString& profile)
+{
+    REQUIRE_FALSE(profile.isEmpty());
+    QCoreApplication::setOrganizationName("MediaElch");
+    QCoreApplication::setApplicationName("MediaElch File Search Test");
+    QSettings::setDefaultFormat(QSettings::IniFormat);
+    QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, profile + "/config");
+    QSettings::setPath(QSettings::IniFormat, QSettings::SystemScope, profile + "/system-config");
+    REQUIRE_FALSE(QFile::exists(Settings::applicationDir() + "/advancedsettings.xml"));
+    Settings* settings = Settings::instance();
+    REQUIRE(settings->settings()->fileName().startsWith(profile + '/'));
+    REQUIRE(settings->databaseDir().toString().startsWith(profile + '/'));
+    settings->loadSettings();
+    settings->setAutoLoadStreamDetails(false);
+    settings->setDownloadActorImages(false);
+    QNetworkProxy::setApplicationProxy(QNetworkProxy(QNetworkProxy::HttpProxy, "127.0.0.1", 1));
+}
+
+void scanMovies(mediaelch::MovieFileSearcher& searcher)
+{
+    bool finished = false;
+    const QMetaObject::Connection connection = QObject::connect(
+        &searcher, &mediaelch::MovieFileSearcher::finished, &searcher, [&finished]() { finished = true; });
+
+    searcher.reload(true);
+    const bool completed = QTest::qWaitFor([&finished]() { return finished; }, 10000);
+    QObject::disconnect(connection);
+    if (!completed) {
+        searcher.abort();
+    }
+    const QList<QThread*> threads = searcher.findChildren<QThread*>();
+    for (QThread* thread : threads) {
+        const QPointer<QThread> runningThread(thread);
+        REQUIRE(
+            QTest::qWaitFor([runningThread]() { return runningThread.isNull() || !runningThread->isRunning(); }, 3000));
+    }
+    REQUIRE(completed);
+}
+
+void checkMovieFilters(const QDir& library)
+{
+    writeFile(library, "allowed/Keep.scanmovie");
+    writeFile(library, "allowed/skip.scanmovie");
+    writeFile(library, "allowed/default.mkv");
+    writeFile(library, "allowed/blocked-child/Hidden.scanmovie");
+    writeFile(library, "blocked-root/Hidden.scanmovie");
+    writeFile(library, "allowed/Keep.en.scansub");
+    writeFile(library, "allowed/Keep.fr.srt");
+
+    mediaelch::MovieSearchConfig config;
+    config.movieFilter.fileGlob = {"*.scanmovie"};
+    config.movieFilter.fileExcludes = {QRegularExpression("^skip")};
+    config.movieFilter.folderExcludes = {QRegularExpression("^blocked")};
+    config.subtitleFilter.fileGlob = {"*.scansub"};
+    mediaelch::MoviePersistence persistence(*Manager::instance()->database());
+    mediaelch::MovieFileSearcher searcher(persistence, config);
+    config.movieFilter.fileGlob = {"*.ignored"};
+    const mediaelch::MediaDirectory allowed{mediaelch::DirectoryPath(library.filePath("allowed")), false, true, false};
+    const mediaelch::MediaDirectory blocked{
+        mediaelch::DirectoryPath(library.filePath("blocked-root")), false, true, false};
+    searcher.setMovieDirectories({allowed, blocked});
+
+    scanMovies(searcher);
+
+    const QVector<Movie*> movies = Manager::instance()->movieModel()->movies();
+    REQUIRE(movies.size() == 1);
+    REQUIRE(movies.first()->files().size() == 1);
+    CHECK(movies.first()->files().first().toString() == library.filePath("allowed/Keep.scanmovie"));
+    REQUIRE(movies.first()->subtitles().size() == 1);
+    CHECK(movies.first()->subtitles().first()->files() == QStringList{"Keep.en.scansub"});
+}
+
+void runScenario(const char* scenario)
+{
+    QTemporaryDir directory;
+    REQUIRE(directory.isValid());
+    QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
+    environment.insert("MEDIAELCH_FILE_SEARCH_PROFILE", directory.path());
+    environment.insert("MEDIAELCH_FILE_SEARCH_SCENARIO", scenario);
+    environment.insert("XDG_DATA_HOME", directory.filePath("data"));
+    environment.insert("XDG_CACHE_HOME", directory.filePath("cache"));
+    environment.insert("XDG_CONFIG_HOME", directory.filePath("config"));
+
+    QProcess process;
+    process.setProcessEnvironment(environment);
+    process.setProcessChannelMode(QProcess::MergedChannels);
+    process.start(QCoreApplication::applicationFilePath(), {QLatin1String(worker), "--warn", "NoTests"});
+    REQUIRE(process.waitForStarted());
+    const bool finished = process.waitForFinished(30000);
+    if (!finished) {
+        process.kill();
+        process.waitForFinished();
+    }
+    INFO(process.readAll().toStdString());
+    REQUIRE(finished);
+    REQUIRE(process.exitStatus() == QProcess::NormalExit);
+    REQUIRE(process.exitCode() == 0);
+}
+
+} // namespace
+
+TEST_CASE("File searchers use injected filters", "[ui][file_search]")
+{
+    SECTION("movies and subtitles")
+    {
+        runScenario("movies");
+    }
+}
+
+TEST_CASE("File searchers in an isolated profile", "[.file_search_worker]")
+{
+    const QString profile = qEnvironmentVariable("MEDIAELCH_FILE_SEARCH_PROFILE");
+    configureProfile(profile);
+    const QDir library(profile + "/library");
+    const QString scenario = qEnvironmentVariable("MEDIAELCH_FILE_SEARCH_SCENARIO");
+    REQUIRE(scenario == "movies");
+    checkMovieFilters(library);
+}

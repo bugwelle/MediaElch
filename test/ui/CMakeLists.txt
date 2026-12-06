@@ -3,6 +3,7 @@ add_executable(
   main.cpp
   testAlbumBooklet.cpp
   testEpisodeRenamer.cpp
+  testFileSearchers.cpp
   testLibraryWorkflows.cpp
   testKodiSync.cpp
   testMovieRenamer.cpp

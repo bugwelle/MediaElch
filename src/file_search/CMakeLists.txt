@@ -6,6 +6,7 @@ add_library(
   MusicFileSearcher.cpp
   movie/MovieDirectorySearcher.cpp
   movie/MovieFileSearcher.cpp
+  movie/MovieSearchConfig.h
   movie/MovieDirScan.cpp
 )
 
