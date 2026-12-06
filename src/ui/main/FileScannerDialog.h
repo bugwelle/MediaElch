@@ -1,5 +1,7 @@
 #pragma once
 
+class DirectorySettings;
+
 #include "media/Path.h"
 
 #include <QDialog>
@@ -23,7 +25,7 @@ public:
         Music
     };
 
-    explicit FileScannerDialog(QWidget* parent = nullptr);
+    explicit FileScannerDialog(const DirectorySettings& directories, QWidget* parent = nullptr);
     ~FileScannerDialog() override;
     void setForceReload(bool force);
     void setReloadType(ReloadType type);
@@ -53,6 +55,7 @@ private slots:
     void onStartMusicScannerCache();
 
 private:
+    const DirectorySettings& m_directories;
     Ui::FileScannerDialog* ui;
 
     bool m_forceReload = false;

@@ -1,4 +1,5 @@
 #include "AboutDialog.h"
+#include "settings/ApplicationUiConfiguration.h"
 #include "ui_AboutDialog.h"
 
 #include "Version.h"
@@ -11,7 +12,8 @@
 #include <QLibraryInfo>
 #include <QStandardPaths>
 
-AboutDialog::AboutDialog(QWidget* parent) : QDialog(parent), ui(new Ui::AboutDialog)
+AboutDialog::AboutDialog(mediaelch::ApplicationUiConfiguration& config, QWidget* parent) :
+    QDialog(parent), m_config{config}, ui(new Ui::AboutDialog)
 {
     ui->setupUi(this);
 
@@ -70,12 +72,12 @@ void AboutDialog::setDeveloperDetails()
                << "<br><br>";
 
     // Directories
-    infoStream << "Application directory: " << QDir::toNativeSeparators(Settings::applicationDir()) << "<br>"
-               << "Settings file: " << Settings::instance()->settings()->fileName() << "<br>"
+    infoStream << "Application directory: " << QDir::toNativeSeparators(m_config.applicationDirectory()) << "<br>"
+               << "Settings file: " << m_config.settingsFileName() << "<br>"
                << "Data dir: "
                << QDir::toNativeSeparators(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation))
                << "<br>"
-               << "Image cache directory: " << Settings::instance()->imageCacheDir().toNativePathString() << "<br>"
+               << "Image cache directory: " << m_config.imageCacheDir().toNativePathString() << "<br>"
                << "Qt Translation Path: "
 
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
@@ -91,8 +93,7 @@ void AboutDialog::setDeveloperDetails()
     infoStream << "<br><br>";
     infoStream << "Default UI languages: " << QLocale().uiLanguages().join(", ");
     infoStream << "<br><br>";
-    infoStream << "Custom advancedsettings.xml: "
-               << (Settings::instance()->advanced()->isUserDefined() ? "true" : "false");
+    infoStream << "Custom advancedsettings.xml: " << (m_config.hasUserAdvancedSettings() ? "true" : "false");
     infoStream << "<br>";
 
     ui->txtDetails->setHtml(infos);

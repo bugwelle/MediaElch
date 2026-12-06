@@ -649,7 +649,7 @@ TEST_CASE("Library window in an isolated profile", "[.ui-worker]")
 
     MainWindowConfiguration config(*settings);
     config.init();
-    MainWindow window(config);
+    MainWindow window(*settings, config);
     window.resize(1100, 750);
     waitForLibraryScan(window);
 

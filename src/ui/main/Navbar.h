@@ -1,5 +1,9 @@
 #pragma once
 
+namespace mediaelch {
+class ApplicationUiConfiguration;
+}
+
 #include "data/Filter.h"
 #include "globals/Globals.h"
 
@@ -14,6 +18,7 @@ class Navbar : public QWidget
     Q_OBJECT
 
 public:
+    void setConfiguration(mediaelch::ApplicationUiConfiguration& config);
     explicit Navbar(QWidget* parent = nullptr);
     ~Navbar() override;
     void setActionSearchEnabled(bool enabled);

@@ -69,6 +69,7 @@ MainWindow* MainWindow::m_instance = nullptr;
 
 
 MainWindowConfiguration::MainWindowConfiguration(Settings& settings) :
+    applicationUi{settings},
     scrapeDialog{settings},
     renaming{settings},
     importUi{settings},
@@ -127,8 +128,8 @@ void MainWindowConfiguration::setMainSplitterState(QByteArray state)
     m_settings.setValue(KEY_MAIN_SPLITTER_STATE, state);
 }
 
-MainWindow::MainWindow(MainWindowConfiguration& settings, QWidget* parent) :
-    QMainWindow(parent), ui(new Ui::MainWindow), m_settings{settings}
+MainWindow::MainWindow(Settings& settingsBackend, MainWindowConfiguration& settings, QWidget* parent) :
+    QMainWindow(parent), m_settingsBackend{settingsBackend}, ui(new Ui::MainWindow), m_settings{settings}
 {
 #ifdef Q_OS_MACOS
     auto* macMenuBar = new QMenuBar();
@@ -156,6 +157,7 @@ MainWindow::MainWindow(MainWindowConfiguration& settings, QWidget* parent) :
 #endif
 
     ui->setupUi(this);
+    ui->navbar->setConfiguration(m_settings.applicationUi);
     ui->movieFilesWidget->setLibraryConfiguration(m_settings.libraryUi);
     ui->tvShowFilesWidget->setLibraryConfiguration(m_settings.libraryUi);
     ui->movieDuplicatesWidget->setLibraryConfiguration(m_settings.libraryUi);
@@ -256,9 +258,9 @@ MainWindow::MainWindow(MainWindowConfiguration& settings, QWidget* parent) :
     m_actions[MainWidgets::Concerts][MainActions::FilterWidget] = true;
     m_actions[MainWidgets::Music][MainActions::FilterWidget] = true;
 
-    m_supportDialog = new SupportDialog(this);
-    m_settingsWindow = new SettingsWindow(*Settings::instance(), this);
-    m_fileScannerDialog = new FileScannerDialog(this);
+    m_supportDialog = new SupportDialog(m_settings.applicationUi, this);
+    m_settingsWindow = new SettingsWindow(m_settingsBackend, this);
+    m_fileScannerDialog = new FileScannerDialog(m_settingsBackend.directorySettings(), this);
     m_xbmcSync = new KodiSync(*Manager::instance()->kodiSyncSettings(), this);
     m_movieRenamer = new MovieRenamerDialog(m_settings.renaming, this);
     m_concertRenamer = new ConcertRenamerDialog(m_settings.renaming, this);
@@ -385,13 +387,13 @@ MainWindow::MainWindow(MainWindowConfiguration& settings, QWidget* parent) :
     connect(ui->movieDuplicatesWidget, &MovieDuplicates::sigJumpToMovie,     this, &MainWindow::onJumpToMovie);
     // clang-format on
 
-    if (Settings::instance()->startupSection() == "tvshows") {
+    if (m_settings.applicationUi.startupSection() == "tvshows") {
         onMenu(ui->buttonTvshows);
-    } else if (Settings::instance()->startupSection() == "concerts") {
+    } else if (m_settings.applicationUi.startupSection() == "concerts") {
         onMenu(ui->buttonConcerts);
-    } else if (Settings::instance()->startupSection() == "music") {
+    } else if (m_settings.applicationUi.startupSection() == "music") {
         onMenu(ui->buttonMusic);
-    } else if (Settings::instance()->startupSection() == "import") {
+    } else if (m_settings.applicationUi.startupSection() == "import") {
         onMenu(ui->buttonDownloads);
     } else {
         onMenu(ui->buttonMovies);
@@ -404,9 +406,10 @@ MainWindow::MainWindow(MainWindowConfiguration& settings, QWidget* parent) :
     QTimer::singleShot(0, m_fileScannerDialog, &FileScannerDialog::exec);
 
 #ifdef MEDIAELCH_UPDATER
-    if (Settings::instance()->checkForUpdates()) {
+    if (m_settings.applicationUi.checkForUpdates()) {
         qCInfo(generic) << "Searching for updates";
-        Update::instance()->checkForUpdate();
+        auto* update = new Update(m_settings.applicationUi, this);
+        update->checkForUpdate();
     }
 #else
     qCInfo(generic) << "Updater is disabled; MediaElch will not check for updates!";
@@ -588,7 +591,7 @@ void MainWindow::onActionSave()
 
 void MainWindow::showAboutDialog()
 {
-    auto* aboutDialog = new AboutDialog(this);
+    auto* aboutDialog = new AboutDialog(m_settings.applicationUi, this);
     aboutDialog->open();
 }
 
@@ -911,7 +914,7 @@ void MainWindow::onCommandBarOpen()
 
 void MainWindow::onSettingsTableOpen()
 {
-    auto* window = new SettingsDebugTable(*Settings::instance());
+    auto* window = new SettingsDebugTable(m_settingsBackend);
     window->show();
 }
 

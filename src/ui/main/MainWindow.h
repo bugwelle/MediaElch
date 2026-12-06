@@ -3,6 +3,7 @@
 #include "data/Filter.h"
 #include "globals/Globals.h"
 #include "renamer/Renamer.h"
+#include "settings/ApplicationUiConfiguration.h"
 #include "settings/ImageDialogConfiguration.h"
 #include "settings/ImportUiConfiguration.h"
 #include "settings/LibraryUiConfiguration.h"
@@ -33,6 +34,7 @@ class MainWindowConfiguration
 public:
     explicit MainWindowConfiguration(Settings& settings);
 
+    mediaelch::ApplicationUiConfiguration applicationUi;
     mediaelch::ScrapeDialogConfiguration scrapeDialog;
     mediaelch::RenamingConfiguration renaming;
     mediaelch::ImportUiConfiguration importUi;
@@ -63,7 +65,7 @@ class MainWindow : public QMainWindow
     Q_OBJECT
 
 public:
-    explicit MainWindow(MainWindowConfiguration& settings, QWidget* parent = nullptr);
+    explicit MainWindow(Settings& settingsBackend, MainWindowConfiguration& settings, QWidget* parent = nullptr);
     ~MainWindow() override;
 
     static MainWindow* instance();
@@ -113,6 +115,7 @@ private:
     void setupToolbar();
 
 private:
+    Settings& m_settingsBackend;
     Ui::MainWindow* ui{nullptr};
     MainWindowConfiguration& m_settings;
     SettingsWindow* m_settingsWindow{nullptr};

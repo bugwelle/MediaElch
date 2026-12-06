@@ -1,4 +1,5 @@
 #include "Update.h"
+#include "settings/ApplicationUiConfiguration.h"
 
 #include <QCheckBox>
 #include <QMessageBox>
@@ -6,21 +7,11 @@
 
 #include "globals/Helper.h"
 #include "log/Log.h"
-#include "settings/Settings.h"
 #include "settings/UpdateCheck.h"
 
-Update::Update(QObject* parent) : QObject(parent)
+Update::Update(mediaelch::ApplicationUiConfiguration& config, QObject* parent) : QObject(parent), m_config{config}
 {
     connect(&m_updateCheck, &mediaelch::UpdateCheck::updateCheckFinished, this, &Update::onUpdateCheckFinished);
-}
-
-Update* Update::instance(QObject* parent)
-{
-    static Update* m_instance = nullptr;
-    if (m_instance == nullptr) {
-        m_instance = new Update(parent);
-    }
-    return m_instance;
 }
 
 void Update::checkForUpdate()
@@ -48,7 +39,6 @@ void Update::onUpdateCheckFinished(mediaelch::UpdateCheck::Result result)
     msgBox.addButton(&dontCheck, QMessageBox::ActionRole);
     msgBox.exec();
     if (dontCheck.checkState() == Qt::Checked) {
-        Settings::instance()->setCheckForUpdates(false);
-        Settings::instance()->saveSettings();
+        m_config.disableUpdateChecks();
     }
 }

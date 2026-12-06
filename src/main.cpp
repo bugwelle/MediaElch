@@ -198,7 +198,7 @@ int main(int argc, char* argv[])
     Manager::instance(); // initialize
     MainWindowConfiguration windowConfig(*Settings::instance());
     windowConfig.init();
-    MainWindow window(windowConfig);
+    MainWindow window(*Settings::instance(), windowConfig);
     window.show();
     int ret = QApplication::exec();
 

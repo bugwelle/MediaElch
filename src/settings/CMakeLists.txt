@@ -5,6 +5,7 @@ add_library(
   RenamingConfiguration.cpp
   ImportUiConfiguration.cpp
   LibraryUiConfiguration.cpp
+  ApplicationUiConfiguration.cpp
   ImportSettings.cpp
   MediaControllerConfiguration.cpp
   MediaEditorConfiguration.cpp

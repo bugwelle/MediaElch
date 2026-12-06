@@ -6,7 +6,7 @@
 
 #include "globals/Helper.h"
 #include "globals/Manager.h"
-#include "settings/Settings.h"
+#include "settings/ApplicationUiConfiguration.h"
 
 Navbar::Navbar(QWidget* parent) : QWidget(parent), ui(new Ui::Navbar)
 {
@@ -58,7 +58,6 @@ Navbar::Navbar(QWidget* parent) : QWidget(parent), ui(new Ui::Navbar)
 
     connect(ui->filterWidget, &FilterWidget::sigFilterChanged, this, &Navbar::sigFilterChanged);
 
-    connect(Settings::instance(), &Settings::sigDonated, this, &Navbar::onDonated);
 
     if (devicePixelRatio() == 1) {
         auto* effect = new QGraphicsDropShadowEffect(this);
@@ -67,8 +66,6 @@ Navbar::Navbar(QWidget* parent) : QWidget(parent), ui(new Ui::Navbar)
         effect->setBlurRadius(4);
         ui->btnDonate->setGraphicsEffect(effect);
     }
-
-    ui->btnDonate->setVisible(!Settings::instance()->donated());
 }
 
 Navbar::~Navbar()
@@ -119,4 +116,14 @@ void Navbar::setActiveWidget(MainWidgets widget)
 void Navbar::onDonated(bool donated)
 {
     ui->btnDonate->setVisible(!donated);
+}
+
+void Navbar::setConfiguration(mediaelch::ApplicationUiConfiguration& config)
+{
+    connect(&config,
+        &mediaelch::ApplicationUiConfiguration::donatedChanged,
+        this,
+        &Navbar::onDonated,
+        Qt::UniqueConnection);
+    onDonated(config.donated());
 }

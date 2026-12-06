@@ -1,12 +1,14 @@
 #include "FileScannerDialog.h"
 #include "globals/Manager.h"
+#include "settings/DirectorySettings.h"
 #include "ui_FileScannerDialog.h"
 
 #include <QTimer>
 
 #include "media/ImageCache.h"
 
-FileScannerDialog::FileScannerDialog(QWidget* parent) : QDialog(parent), ui(new Ui::FileScannerDialog)
+FileScannerDialog::FileScannerDialog(const DirectorySettings& directories, QWidget* parent) :
+    QDialog(parent), m_directories{directories}, ui(new Ui::FileScannerDialog)
 {
     using namespace mediaelch;
 
@@ -86,7 +88,7 @@ FileScannerDialog::~FileScannerDialog()
 int FileScannerDialog::exec()
 {
     auto* manager = Manager::instance();
-    const auto& dirSettings = Settings::instance()->directorySettings();
+    const DirectorySettings& dirSettings = m_directories;
 
     if (m_reloadType == ReloadType::All || m_reloadType == ReloadType::Movies) {
         manager->movieFileSearcher()->setMovieDirectories(dirSettings.movieDirectories());
