@@ -85,7 +85,7 @@ TEST_CASE("UniversalMusicScraper loads correct details", "[music][UniversalMusic
         UniversalMusicScraper& scraper = getUniversalMusicScraper();
         QEventLoop::connect(artist.controller(), &ArtistController::sigLoadDone, &loop, &QEventLoop::quit);
         MusicBrainzId metallica("65f4f0c5-ef9e-490c-aee3-909e7ae6b2ab");
-        artist.controller()->loadData(metallica, &scraper, noImages);
+        artist.controller()->loadData(ArtistController::ScrapeConfig{0}, metallica, &scraper, noImages);
         loop.exec();
 
         REQUIRE(artist.name() == "Metallica");
@@ -120,7 +120,7 @@ TEST_CASE("UniversalMusicScraper loads correct details", "[music][UniversalMusic
         UniversalMusicScraper& scraper = getUniversalMusicScraper();
         QEventLoop::connect(artist.controller(), &ArtistController::sigLoadDone, &loop, &QEventLoop::quit);
         MusicBrainzId badHabit("fe2897f1-a391-41d6-b0e2-f15261be0c69");
-        artist.controller()->loadData(badHabit, &scraper, noImages);
+        artist.controller()->loadData(ArtistController::ScrapeConfig{0}, badHabit, &scraper, noImages);
         loop.exec();
 
         test::scraper::compareAgainstReference(artist, "scrapers/universalmusicscraper/bad-habit");

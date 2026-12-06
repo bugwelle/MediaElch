@@ -1,5 +1,6 @@
 #pragma once
 
+#include "data/music/ArtistController.h"
 #include "database/ConcertPersistence.h"
 #include "database/Database.h"
 #include "database/MoviePersistence.h"
@@ -71,6 +72,7 @@ public:
     ELCH_NODISCARD TvShowModel* tvShowModel();
     ELCH_NODISCARD ConcertModel* concertModel();
     ELCH_NODISCARD MusicModel* musicModel();
+    ELCH_NODISCARD ArtistController::ScrapeConfig artistControllerConfiguration() const;
     ELCH_NODISCARD FileScannerDialog* fileScannerDialog();
     ELCH_NODISCARD mediaelch::scraper::FanartTv* fanartTv();
     ELCH_NODISCARD TvShowFilesWidget* tvShowFilesWidget();

@@ -220,7 +220,8 @@ void MusicWidgetArtist::onStartScraperSearch()
 
     if (searchWidget->result() == QDialog::Accepted) {
         onSetEnabled(false);
-        m_artist->controller()->loadData(MusicBrainzId(searchWidget->scraperId()),
+        m_artist->controller()->loadData(Manager::instance()->artistControllerConfiguration(),
+            MusicBrainzId(searchWidget->scraperId()),
             Manager::instance()->scrapers().musicScrapers().at(searchWidget->scraperNo()),
             searchWidget->infosToLoad());
         searchWidget->deleteLater();

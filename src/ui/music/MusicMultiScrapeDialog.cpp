@@ -265,7 +265,10 @@ void MusicMultiScrapeDialog::scrapeNext()
             Qt::UniqueConnection);
 
         if (m_currentArtist->mbId().isValid()) {
-            m_currentArtist->controller()->loadData(m_currentArtist->mbId(), m_scraperInterface, m_artistInfosToLoad);
+            m_currentArtist->controller()->loadData(Manager::instance()->artistControllerConfiguration(),
+                m_currentArtist->mbId(),
+                m_scraperInterface,
+                m_artistInfosToLoad);
 
         } else {
             mediaelch::scraper::ArtistSearchJob::Config config;
@@ -318,8 +321,10 @@ void MusicMultiScrapeDialog::onArtistSearchFinished(mediaelch::scraper::ArtistSe
     MediaElch_Debug_Expects(m_currentArtist != nullptr);
     MediaElch_Debug_Expects(m_currentAlbum == nullptr);
 
-    m_currentArtist->controller()->loadData(
-        MusicBrainzId(results.first().identifier), m_scraperInterface, m_artistInfosToLoad);
+    m_currentArtist->controller()->loadData(Manager::instance()->artistControllerConfiguration(),
+        MusicBrainzId(results.first().identifier),
+        m_scraperInterface,
+        m_artistInfosToLoad);
 }
 
 void MusicMultiScrapeDialog::onArtistProgress(Artist* artist, int current, int maximum)

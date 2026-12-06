@@ -24,12 +24,20 @@ class ArtistController : public QObject
 {
     Q_OBJECT
 public:
+    struct ScrapeConfig
+    {
+        int extraFanartLimit = 0;
+    };
+
     explicit ArtistController(Artist* parent = nullptr);
     ~ArtistController() override = default;
 
     bool saveData(MediaCenterInterface* mediaCenterInterface);
     bool loadData(MediaCenterInterface* mediaCenterInterface, bool force = false, bool reloadFromNfo = true);
-    void loadData(MusicBrainzId id, mediaelch::scraper::MusicScraper* scraperInterface, QSet<MusicScraperInfo> infos);
+    void loadData(ScrapeConfig config,
+        MusicBrainzId id,
+        mediaelch::scraper::MusicScraper* scraperInterface,
+        QSet<MusicScraperInfo> infos);
 
     bool infoLoaded() const;
     void setInfoLoaded(bool infoLoaded);
@@ -65,6 +73,7 @@ private:
     DownloadManager* m_downloadManager;
     bool m_downloadsInProgress = false;
     int m_downloadsSize = 0;
+    int m_extraFanartLimit = 0;
     int m_downloadsLeft = 0;
     QSet<MusicScraperInfo> m_infosToLoad;
 };

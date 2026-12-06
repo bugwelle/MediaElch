@@ -152,11 +152,13 @@ bool ArtistController::downloadsInProgress() const
     return m_downloadsInProgress;
 }
 
-void ArtistController::loadData(MusicBrainzId id,
+void ArtistController::loadData(ScrapeConfig options,
+    MusicBrainzId id,
     mediaelch::scraper::MusicScraper* scraperInterface,
     QSet<MusicScraperInfo> infos)
 {
     m_infosToLoad = infos;
+    m_extraFanartLimit = options.extraFanartLimit;
 
     mediaelch::scraper::ArtistScrapeJob::Config config;
     config.identifier = id.toString();
@@ -226,9 +228,7 @@ void ArtistController::onFanartLoadDone(Artist* artist, QMap<ImageType, QVector<
         }
 
         if (it.key() == ImageType::ArtistExtraFanart) {
-            for (elch_ssize_t i = 0, n = it.value().length();
-                i < n && i < Settings::instance()->extraFanartsMusicArtists();
-                ++i) {
+            for (elch_ssize_t i = 0, n = it.value().length(); i < n && i < m_extraFanartLimit; ++i) {
                 DownloadManagerElement d;
                 d.imageType = it.key();
                 d.url = it.value().at(i).originalUrl;

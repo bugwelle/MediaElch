@@ -258,3 +258,8 @@ const mediaelch::MediaControllerConfiguration& Manager::concertControllerConfigu
 {
     return *m_concertControllerConfiguration;
 }
+
+ArtistController::ScrapeConfig Manager::artistControllerConfiguration() const
+{
+    return {m_settings->extraFanartsMusicArtists()};
+}

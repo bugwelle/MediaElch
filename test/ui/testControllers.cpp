@@ -1,10 +1,13 @@
 #include "test/test_helpers.h"
 
+#include "data/music/Artist.h"
 #include "globals/Manager.h"
 #include "scrapers/movie/MovieScraper.h"
+#include "scrapers/music/MusicScraper.h"
 
 #include <QFile>
 #include <QImage>
+#include <QMetaMethod>
 #include <QNetworkProxy>
 #include <QProcess>
 #include <QProcessEnvironment>
@@ -62,6 +65,42 @@ private:
     ScraperMeta m_meta;
 };
 
+class PendingArtistJob : public mediaelch::scraper::ArtistScrapeJob
+{
+public:
+    using ArtistScrapeJob::ArtistScrapeJob;
+
+private:
+    void doStart() override {}
+};
+
+class PendingMusicScraper : public mediaelch::scraper::MusicScraper
+{
+public:
+    const ScraperMeta& meta() const override { return m_meta; }
+    void initialize() override {}
+    bool isInitialized() const override { return true; }
+    mediaelch::scraper::ArtistSearchJob* searchArtist(mediaelch::scraper::ArtistSearchJob::Config) override
+    {
+        return nullptr;
+    }
+    mediaelch::scraper::AlbumSearchJob* searchAlbum(mediaelch::scraper::AlbumSearchJob::Config) override
+    {
+        return nullptr;
+    }
+    mediaelch::scraper::ArtistScrapeJob* loadArtist(mediaelch::scraper::ArtistScrapeJob::Config config) override
+    {
+        return new PendingArtistJob(std::move(config), this);
+    }
+    mediaelch::scraper::AlbumScrapeJob* loadAlbum(mediaelch::scraper::AlbumScrapeJob::Config) override
+    {
+        return nullptr;
+    }
+
+private:
+    ScraperMeta m_meta;
+};
+
 void configureProfile(const QString& profile)
 {
     REQUIRE_FALSE(profile.isEmpty());
@@ -112,6 +151,47 @@ void checkMovieOptions(const QString& profile)
     CHECK(actor->image.isEmpty());
 }
 
+void checkArtistOptions(const QString& profile)
+{
+    Settings* settings = Settings::instance();
+    QImage image(8, 8, QImage::Format_RGB32);
+    image.fill(Qt::red);
+    const QString path = profile + "/fanart.png";
+    REQUIRE(image.save(path));
+    Poster poster;
+    poster.originalUrl = QUrl::fromLocalFile(path);
+    const QMap<ImageType, QVector<Poster>> posters{{ImageType::ArtistExtraFanart, {poster, poster, poster}}};
+
+    for (const int limit : {0, 1, 2}) {
+        CAPTURE(limit);
+        settings->setExtraFanartsMusicArtists(limit);
+        Artist artist{mediaelch::DirectoryPath(profile + "/artist")};
+        PendingMusicScraper scraper;
+        QSignalSpy finished(artist.controller(), &ArtistController::sigLoadDone);
+
+        artist.controller()->loadData(Manager::instance()->artistControllerConfiguration(),
+            MusicBrainzId::NoId,
+            &scraper,
+            {MusicScraperInfo::ExtraFanarts});
+        settings->setExtraFanartsMusicArtists(3);
+        // Deliver a provider result without contacting Fanart.tv.
+        const QByteArray signature =
+            QMetaObject::normalizedSignature("onFanartLoadDone(Artist*,QMap<ImageType,QVector<Poster>>)");
+        const int index = artist.controller()->metaObject()->indexOfSlot(signature.constData());
+        REQUIRE(index >= 0);
+        const QMetaMethod callback = artist.controller()->metaObject()->method(index);
+        const QByteArray postersType = callback.parameterTypes().at(1);
+        Artist* target = &artist;
+        REQUIRE(callback.invoke(artist.controller(),
+            Qt::DirectConnection,
+            QGenericArgument("Artist*", &target),
+            QGenericArgument(postersType.constData(), &posters)));
+        REQUIRE(QTest::qWaitFor([&finished]() { return !finished.isEmpty(); }, 3000));
+
+        CHECK(artist.extraFanartImagesToAdd().size() == limit);
+    }
+}
+
 void runScenario(const char* scenario)
 {
     QTemporaryDir directory;
@@ -145,11 +225,21 @@ TEST_CASE("Movie controllers retain scrape options until completion", "[ui][cont
     runScenario("movie");
 }
 
+TEST_CASE("Artist controllers retain the injected extra-fanart limit", "[ui][controllers]")
+{
+    runScenario("artist");
+}
+
 TEST_CASE("Controllers in an isolated profile", "[.controller_worker]")
 {
     const QString profile = qEnvironmentVariable("MEDIAELCH_CONTROLLER_PROFILE");
     configureProfile(profile);
     const QString scenario = qEnvironmentVariable("MEDIAELCH_CONTROLLER_SCENARIO");
-    REQUIRE(scenario == "movie");
-    checkMovieOptions(profile);
+    if (scenario == "movie") {
+        checkMovieOptions(profile);
+    } else if (scenario == "artist") {
+        checkArtistOptions(profile);
+    } else {
+        FAIL("Unknown controller scenario: " << scenario.toStdString());
+    }
 }
