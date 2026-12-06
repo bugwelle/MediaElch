@@ -620,3 +620,9 @@ void MusicWidgetAlbum::onBookletsDropped(QVector<QUrl> urls)
     m_album->controller()->loadImages(ImageType::AlbumBooklet, urls);
     ui->buttonRevert->setVisible(true);
 }
+
+void MusicWidgetAlbum::setImageConfiguration(ImageDialogConfiguration& config)
+{
+    m_imageConfiguration = &config;
+    mediaelch::ui::configureImageWidgets(*this, config);
+}

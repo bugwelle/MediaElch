@@ -631,3 +631,9 @@ void SetsWidget::onJumpToMovie(QTableWidgetItem* item)
     auto* movie = item->data(Qt::UserRole).value<Movie*>();
     emit sigJumpToMovie(movie);
 }
+
+void SetsWidget::setImageConfiguration(ImageDialogConfiguration& config)
+{
+    m_imageConfiguration = &config;
+    mediaelch::ui::configureImageWidgets(*this, config);
+}

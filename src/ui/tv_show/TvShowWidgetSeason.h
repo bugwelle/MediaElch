@@ -20,7 +20,7 @@ class TvShowWidgetSeason : public QWidget
     Q_OBJECT
 
 public:
-    void setImageConfiguration(ImageDialogConfiguration& config) { m_imageConfiguration = &config; }
+    void setImageConfiguration(ImageDialogConfiguration& config);
     explicit TvShowWidgetSeason(QWidget* parent = nullptr);
     ~TvShowWidgetSeason() override;
     void setSeason(TvShow* show, SeasonNumber season);

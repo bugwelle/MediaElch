@@ -115,6 +115,9 @@ void ImageGallery::setImages(QVector<ExtraFanart> images)
     clear();
     for (const ExtraFanart& fanart : images) {
         auto* label = new ClosableImage(m_imagesWidget);
+        if (m_imageConfiguration != nullptr) {
+            label->setImageConfiguration(*m_imageConfiguration);
+        }
         label->hide();
         label->setShowZoomAndResolution(m_showZoomAndResolution);
         if (m_alignment == Qt::Vertical) {
@@ -140,6 +143,9 @@ void ImageGallery::setImages(QList<Image*> images)
     clear();
     for (const Image* image : images) {
         auto* label = new ClosableImage(m_imagesWidget);
+        if (m_imageConfiguration != nullptr) {
+            label->setImageConfiguration(*m_imageConfiguration);
+        }
         label->hide();
         label->setShowZoomAndResolution(m_showZoomAndResolution);
         if (m_alignment == Qt::Vertical) {
@@ -163,6 +169,9 @@ void ImageGallery::setImages(QList<Image*> images)
 void ImageGallery::addImage(const QByteArray& img, const QString& url)
 {
     auto* label = new ClosableImage(m_imagesWidget);
+    if (m_imageConfiguration != nullptr) {
+        label->setImageConfiguration(*m_imageConfiguration);
+    }
     label->hide();
     label->setShowZoomAndResolution(m_showZoomAndResolution);
     if (m_alignment == Qt::Vertical) {
@@ -383,5 +392,13 @@ void ImageGallery::dropEvent(QDropEvent* event)
     }
     if (!imageUrls.isEmpty()) {
         emit sigImagesDropped(imageUrls);
+    }
+}
+
+void ImageGallery::setImageConfiguration(ImageDialogConfiguration& config)
+{
+    m_imageConfiguration = &config;
+    for (ClosableImage* label : m_imageLabels) {
+        label->setImageConfiguration(config);
     }
 }

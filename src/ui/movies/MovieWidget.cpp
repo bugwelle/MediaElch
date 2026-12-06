@@ -1632,3 +1632,9 @@ void MovieWidget::onDeleteImage()
     updateImages({image->imageType()});
     ui->buttonRevert->setVisible(true);
 }
+
+void MovieWidget::setImageConfiguration(ImageDialogConfiguration& config)
+{
+    m_imageConfiguration = &config;
+    mediaelch::ui::configureImageWidgets(*this, config);
+}

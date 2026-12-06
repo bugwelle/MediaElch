@@ -27,7 +27,7 @@ class SetsWidget : public QWidget
     Q_OBJECT
 
 public:
-    void setImageConfiguration(ImageDialogConfiguration& config) { m_imageConfiguration = &config; }
+    void setImageConfiguration(ImageDialogConfiguration& config);
     explicit SetsWidget(QWidget* parent = nullptr);
     ~SetsWidget() override;
 

@@ -2,6 +2,8 @@
 
 #include <QPushButton>
 
+class ImageDialogConfiguration;
+
 namespace mediaelch {
 namespace ui {
 
@@ -13,6 +15,8 @@ enum class ButtonStyle
     Success,
     Warning
 };
+
+void configureImageWidgets(QWidget& owner, ImageDialogConfiguration& config);
 
 void setButtonStyle(QPushButton* button, ButtonStyle style);
 

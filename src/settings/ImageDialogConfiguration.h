@@ -13,6 +13,8 @@ public:
     explicit ImageDialogConfiguration(Settings& settings);
 
     void init();
+    ELCH_NODISCARD bool dontShowDeleteImageConfirm() const;
+    void setDontShowDeleteImageConfirm(bool skip);
 
     ELCH_NODISCARD QSize dialogSize();
     void setDialogSize(QSize size);

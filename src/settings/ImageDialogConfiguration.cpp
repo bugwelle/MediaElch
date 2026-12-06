@@ -75,3 +75,13 @@ QString ImageDialogConfiguration::formatSearchText(QString text)
     text.replace("-", " ");
     return NameFormatter(m_settings.excludeWords()).formattedName(text);
 }
+
+bool ImageDialogConfiguration::dontShowDeleteImageConfirm() const
+{
+    return m_settings.dontShowDeleteImageConfirm();
+}
+
+void ImageDialogConfiguration::setDontShowDeleteImageConfirm(bool skip)
+{
+    m_settings.setDontShowDeleteImageConfirm(skip);
+}

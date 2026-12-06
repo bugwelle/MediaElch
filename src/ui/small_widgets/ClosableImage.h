@@ -1,5 +1,7 @@
 #pragma once
 
+class ImageDialogConfiguration;
+
 #include "globals/Globals.h"
 #include "media/ImageCache.h"
 #include "media/Path.h"
@@ -19,6 +21,7 @@ class ClosableImage final : public QLabel
     Q_PROPERTY(int myFixedHeight READ myFixedHeight WRITE setMyFixedHeight DESIGNABLE true)
 
 public:
+    void setImageConfiguration(ImageDialogConfiguration& config) { m_imageConfiguration = &config; }
     explicit ClosableImage(QWidget* parent = nullptr);
     void setMyData(const QVariant& myData);
     ELCH_NODISCARD QVariant myData() const;
@@ -62,6 +65,7 @@ private slots:
     void onCloseImageRequest();
 
 private:
+    ImageDialogConfiguration* m_imageConfiguration{nullptr};
     void updateSize(int imageWidth, int imageHeight);
     ELCH_NODISCARD int imageWith() const;
     ELCH_NODISCARD QRect imgRect();

@@ -1,4 +1,5 @@
 #include "ImageDialog.h"
+#include "ui/UiUtils.h"
 #include "ui_ImageDialog.h"
 
 #include "data/concert/Concert.h"
@@ -28,6 +29,7 @@ ImageDialog::ImageDialog(ImageDialogConfiguration& config, QWidget* parent) :
     using namespace mediaelch::scraper;
 
     ui->setupUi(this);
+    mediaelch::ui::configureImageWidgets(*this, config);
     m_config.init();
     ui->searchTerm->setType(MyLineEdit::TypeLoading);
     ui->results->verticalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);

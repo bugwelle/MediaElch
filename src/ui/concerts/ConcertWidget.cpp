@@ -699,3 +699,9 @@ void ConcertWidget::onImageDropped(ImageType imageType, QUrl imageUrl)
     m_concert->controller()->loadImage(imageType, imageUrl);
     onInfoChanged();
 }
+
+void ConcertWidget::setImageConfiguration(ImageDialogConfiguration& config)
+{
+    m_imageConfiguration = &config;
+    mediaelch::ui::configureImageWidgets(*this, config);
+}

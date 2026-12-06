@@ -23,7 +23,7 @@ class MusicWidgetAlbum : public QWidget
 
 public:
     void setScrapeConfiguration(mediaelch::ScrapeDialogConfiguration& config) { m_scrapeConfiguration = &config; }
-    void setImageConfiguration(ImageDialogConfiguration& config) { m_imageConfiguration = &config; }
+    void setImageConfiguration(ImageDialogConfiguration& config);
     explicit MusicWidgetAlbum(QWidget* parent = nullptr);
     ~MusicWidgetAlbum() override;
     void setAlbum(Album* album);

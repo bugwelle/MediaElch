@@ -4,7 +4,14 @@
 #include "settings/ImageDialogConfiguration.h"
 #include "settings/ImportUiConfiguration.h"
 #include "settings/Settings.h"
+#include "ui/small_widgets/ImageGallery.h"
 #include "ui/small_widgets/MyTableWidgetItem.h"
+#include <QApplication>
+#include <QBuffer>
+#include <QImage>
+#include <QMessageBox>
+#include <QSignalSpy>
+#include <QTimer>
 
 namespace {
 
@@ -92,4 +99,40 @@ TEST_CASE("File size table items use an explicit locale and retain numeric sorti
     CHECK(german.data(Qt::ToolTipRole).toString() == "1,43 MiB");
     CHECK(english < larger);
     CHECK(german < larger);
+}
+
+TEST_CASE("Image galleries configure existing and newly added images", "[ui][configuration]")
+{
+    UiSettings settings;
+    settings.setDontShowDeleteImageConfirm(true);
+    ImageDialogConfiguration config{settings};
+    QImage imageData{16, 16, QImage::Format_RGB32};
+    imageData.fill(Qt::red);
+    QByteArray png;
+    QBuffer buffer{&png};
+    REQUIRE(buffer.open(QIODevice::WriteOnly));
+    REQUIRE(imageData.save(&buffer, "PNG"));
+
+    ImageGallery gallery;
+    gallery.addImage(png, "existing");
+    gallery.setImageConfiguration(config);
+    gallery.addImage(png, "new");
+    QSignalSpy removed{&gallery, static_cast<void (ImageGallery::*)(QString)>(&ImageGallery::sigRemoveImage)};
+    bool prompted = false;
+
+    const auto images = gallery.findChildren<ClosableImage*>();
+    REQUIRE(images.size() == 2);
+    for (ClosableImage* image : images) {
+        QTimer::singleShot(0, &gallery, [&prompted]() {
+            if (auto* message = qobject_cast<QMessageBox*>(QApplication::activeModalWidget())) {
+                prompted = true;
+                message->done(QMessageBox::No);
+            }
+        });
+        REQUIRE(QMetaObject::invokeMethod(image, "onCloseImageRequest", Qt::DirectConnection));
+    }
+    while (removed.count() < 2 && removed.wait(1000)) {}
+
+    CHECK_FALSE(prompted);
+    CHECK(removed.count() == 2);
 }

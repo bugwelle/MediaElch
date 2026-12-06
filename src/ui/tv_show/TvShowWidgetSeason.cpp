@@ -326,3 +326,9 @@ void TvShowWidgetSeason::onImageDropped(ImageType imageType, QUrl imageUrl)
     m_downloadManager->addDownload(d);
     image->setLoading(true);
 }
+
+void TvShowWidgetSeason::setImageConfiguration(ImageDialogConfiguration& config)
+{
+    m_imageConfiguration = &config;
+    mediaelch::ui::configureImageWidgets(*this, config);
+}

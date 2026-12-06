@@ -30,7 +30,7 @@ class TvShowWidgetTvShow : public QWidget
 public:
     void setScrapeConfiguration(mediaelch::ScrapeDialogConfiguration& config) { m_scrapeConfiguration = &config; }
     void setEditorConfiguration(mediaelch::MediaEditorConfiguration& config) { m_editorConfiguration = &config; }
-    void setImageConfiguration(ImageDialogConfiguration& config) { m_imageConfiguration = &config; }
+    void setImageConfiguration(ImageDialogConfiguration& config);
     explicit TvShowWidgetTvShow(QWidget* parent = nullptr);
     ~TvShowWidgetTvShow() override;
     void setTvShow(TvShow* show);

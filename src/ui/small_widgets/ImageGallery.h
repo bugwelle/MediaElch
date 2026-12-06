@@ -14,6 +14,7 @@ class ImageGallery : public QWidget
 {
     Q_OBJECT
 public:
+    void setImageConfiguration(ImageDialogConfiguration& config);
     explicit ImageGallery(QWidget* parent = nullptr);
     void clear();
     void setImages(QVector<ExtraFanart> images);
@@ -46,6 +47,7 @@ private slots:
     void dropEvent(QDropEvent* event) override;
 
 private:
+    ImageDialogConfiguration* m_imageConfiguration{nullptr};
     QLabel* m_loadingLabel;
     QVector<ClosableImage*> m_imageLabels;
     QWidget* m_imagesWidget;

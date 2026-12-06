@@ -26,7 +26,7 @@ class MusicWidgetArtist : public QWidget
 
 public:
     void setScrapeConfiguration(mediaelch::ScrapeDialogConfiguration& config) { m_scrapeConfiguration = &config; }
-    void setImageConfiguration(ImageDialogConfiguration& config) { m_imageConfiguration = &config; }
+    void setImageConfiguration(ImageDialogConfiguration& config);
     explicit MusicWidgetArtist(QWidget* parent = nullptr);
     ~MusicWidgetArtist() override;
     void setArtist(Artist* artist);

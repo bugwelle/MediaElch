@@ -1,7 +1,7 @@
 #include "ui/small_widgets/ClosableImage.h"
 
 #include "globals/Manager.h"
-#include "settings/Settings.h"
+#include "settings/ImageDialogConfiguration.h"
 #include "ui/image/ImagePreviewDialog.h"
 #include "ui/main/MainWindow.h"
 
@@ -400,7 +400,7 @@ void ClosableImage::setShowCapture(bool showCapture)
 
 bool ClosableImage::confirmDeleteImage()
 {
-    if (Settings::instance()->dontShowDeleteImageConfirm()) {
+    if (m_imageConfiguration != nullptr && m_imageConfiguration->dontShowDeleteImageConfirm()) {
         return true;
     }
 
@@ -413,8 +413,8 @@ bool ClosableImage::confirmDeleteImage()
     dontPrompt.blockSignals(true);
     msgBox.addButton(&dontPrompt, QMessageBox::ActionRole);
     int ret = msgBox.exec();
-    if (dontPrompt.checkState() == Qt::Checked && ret == QMessageBox::Yes) {
-        Settings::instance()->setDontShowDeleteImageConfirm(true);
+    if (m_imageConfiguration != nullptr && dontPrompt.checkState() == Qt::Checked && ret == QMessageBox::Yes) {
+        m_imageConfiguration->setDontShowDeleteImageConfirm(true);
     }
     return (ret == QMessageBox::Yes);
 }

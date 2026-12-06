@@ -630,3 +630,9 @@ void MusicWidgetArtist::onAlbumEdited(QTableWidgetItem* item)
     m_artist->setHasChanged(true);
     ui->buttonRevert->setVisible(true);
 }
+
+void MusicWidgetArtist::setImageConfiguration(ImageDialogConfiguration& config)
+{
+    m_imageConfiguration = &config;
+    mediaelch::ui::configureImageWidgets(*this, config);
+}

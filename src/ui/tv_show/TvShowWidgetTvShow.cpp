@@ -1374,3 +1374,9 @@ void TvShowWidgetTvShow::onTvMazeIdOpen()
     QString url = QStringLiteral("https://www.tvmaze.com/shows/%1").arg(m_show->tvmazeId().toString());
     QDesktopServices::openUrl(QUrl(url, QUrl::StrictMode));
 }
+
+void TvShowWidgetTvShow::setImageConfiguration(ImageDialogConfiguration& config)
+{
+    m_imageConfiguration = &config;
+    mediaelch::ui::configureImageWidgets(*this, config);
+}
