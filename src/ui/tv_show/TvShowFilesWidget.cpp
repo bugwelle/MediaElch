@@ -303,7 +303,7 @@ void TvShowFilesWidget::loadStreamDetails()
     if (episodes.count() == 1) {
         // Load stream details, but ignore if failed
         // TODO: Let user know
-        Q_UNUSED(episodes.at(0)->loadStreamDetailsFromFile());
+        Q_UNUSED(episodes.at(0)->loadStreamDetailsFromFile(Manager::instance()->tvControllerConfiguration()));
         episodes.at(0)->setChanged(true);
 
     } else {

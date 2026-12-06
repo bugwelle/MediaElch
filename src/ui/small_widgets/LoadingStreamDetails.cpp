@@ -81,7 +81,7 @@ void LoadingStreamDetails::loadTvShowEpisodes(QVector<TvShowEpisode*> episodes)
     adjustSize();
     show();
     for (TvShowEpisode* episode : episodes) {
-        const bool success = episode->loadStreamDetailsFromFile();
+        const bool success = episode->loadStreamDetailsFromFile(Manager::instance()->tvControllerConfiguration());
         if (success) {
             episode->setChanged(true);
         }

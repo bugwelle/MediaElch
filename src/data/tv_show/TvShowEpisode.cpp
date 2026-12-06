@@ -10,7 +10,7 @@
 #include "model/tv_show/TvShowUtils.h"
 #include "scrapers/tv_show/ShowMerger.h"
 #include "scrapers/tv_show/TvScraper.h"
-#include "settings/Settings.h"
+#include "settings/MediaControllerConfiguration.h"
 
 #include <QApplication>
 #include <QDir>
@@ -201,10 +201,9 @@ bool TvShowEpisode::loadData(MediaCenterInterface* mediaCenterInterface, bool re
     return infoLoaded;
 }
 
-bool TvShowEpisode::loadStreamDetailsFromFile()
+bool TvShowEpisode::loadStreamDetailsFromFile(const mediaelch::MediaControllerConfiguration& config)
 {
-    const AdvancedSettings& advanced = *Settings::instance()->advanced();
-    const mediaelch::MediaInfoConfig mediaInfoConfig{advanced.audioCodecMappings(), advanced.videoCodecMappings()};
+    const mediaelch::MediaInfoConfig mediaInfoConfig = config.mediaInfo();
     const bool success = m_streamDetails->loadStreamDetails(mediaInfoConfig);
     if (success) {
         setChanged(true);
@@ -217,10 +216,11 @@ bool TvShowEpisode::loadStreamDetailsFromFile()
  * \param mediaCenterInterface MediaCenterInterface to use
  * \return Saving was successful
  */
-bool TvShowEpisode::saveData(MediaCenterInterface* mediaCenterInterface)
+bool TvShowEpisode::saveData(const mediaelch::MediaControllerConfiguration& config,
+    MediaCenterInterface* mediaCenterInterface)
 {
-    if (!streamDetailsLoaded() && Settings::instance()->autoLoadStreamDetails()) {
-        const bool success = loadStreamDetailsFromFile();
+    if (!streamDetailsLoaded() && config.autoLoadStreamDetails()) {
+        const bool success = loadStreamDetailsFromFile(config);
         if (!success) {
             // TODO: Tell the user that it failed
             qCDebug(generic) << "[TvShowEpisode] Could not load stream details for episode with ID=" << m_episodeId;

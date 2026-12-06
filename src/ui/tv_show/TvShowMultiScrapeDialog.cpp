@@ -446,7 +446,8 @@ void TvShowMultiScrapeDialog::saveCurrentItem()
     }
 
     if (m_currentEpisode != nullptr) {
-        m_currentEpisode->saveData(Manager::instance()->mediaCenterInterfaceTvShow());
+        m_currentEpisode->saveData(
+            Manager::instance()->tvControllerConfiguration(), Manager::instance()->mediaCenterInterfaceTvShow());
     }
 }
 

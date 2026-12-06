@@ -28,7 +28,8 @@ public:
     {
         setAutoLoadStreamDetails(false);
         setDataFiles({DataFile(DataFileType::MovieNfo, "<baseFileName>.nfo", 0),
-            DataFile(DataFileType::ConcertNfo, "<baseFileName>.nfo", 0)});
+            DataFile(DataFileType::ConcertNfo, "<baseFileName>.nfo", 0),
+            DataFile(DataFileType::TvShowEpisodeNfo, "<baseFileName>.nfo", 0)});
         *advanced() = AdvancedSettingsXmlReader::loadFromXml("<advancedsettings/>").first;
     }
 };
@@ -185,4 +186,38 @@ TEST_CASE("TV fallback titles use injected formatting preferences", "[controller
     CHECK_FALSE(show.loadData(config, fixture.center.get(), true, true));
 
     CHECK(show.title() == "Show LOCALDROP");
+}
+
+TEST_CASE("Episode saving uses injected stream-loading preferences", "[controllers][tv]")
+{
+    REQUIRE(MediaInfoFile::hasMediaInfo());
+    ControllerFixture fixture;
+    mediaelch::MediaControllerConfiguration config(fixture.settings);
+    QTemporaryDir directory;
+    REQUIRE(directory.isValid());
+    const QString path = directory.filePath("Show.S01E01.mkv");
+    REQUIRE(QFile::copy(test::resourceDir().filePath("media/streams.mkv"), path));
+    *fixture.settings.advanced() = AdvancedSettingsXmlReader::loadFromXml(
+        "<advancedsettings><videoCodecs><map from=\"mpeg2\" to=\"episode-video\"/></videoCodecs>"
+        "<audioCodecs><map from=\"ac3\" to=\"episode-audio\"/></audioCodecs></advancedsettings>")
+                                       .first;
+    const mediaelch::DirectoryPath location(directory.path());
+    TvShow show(location);
+    TvShowEpisode episode(mediaelch::FileList{mediaelch::FilePath(path)}, &show);
+    episode.setSeason(SeasonNumber(1));
+    episode.setEpisode(EpisodeNumber(1));
+    episode.setTitle("Stream settings");
+    fixture.shows.add(&show, location);
+    fixture.shows.add(&episode, location, show.databaseId());
+
+    REQUIRE(episode.saveData(config, fixture.center.get()));
+    CHECK_FALSE(episode.streamDetailsLoaded());
+
+    fixture.settings.setAutoLoadStreamDetails(true);
+    REQUIRE(episode.saveData(config, fixture.center.get()));
+
+    CHECK(episode.streamDetailsLoaded());
+    CHECK(episode.streamDetails()->videoCodec() == "episode-video");
+    REQUIRE(episode.streamDetails()->audioDetails().size() == 2);
+    CHECK(episode.streamDetails()->audioDetails().at(0).value(StreamDetails::AudioDetails::Codec) == "episode-audio");
 }

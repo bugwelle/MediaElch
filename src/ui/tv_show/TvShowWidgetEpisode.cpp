@@ -361,7 +361,7 @@ void TvShowWidgetEpisode::setEpisode(TvShowEpisode* episode)
         // Loading stream details als marks the episode as changed...
         // TODO: Refactor the "hasChanged" stuff...
         const bool prevState = episode->hasChanged();
-        Q_UNUSED(episode->loadStreamDetailsFromFile());
+        Q_UNUSED(episode->loadStreamDetailsFromFile(Manager::instance()->tvControllerConfiguration()));
         episode->setChanged(prevState);
     }
     ui->missingLabel->setVisible(episode->isDummy());
@@ -623,7 +623,7 @@ void TvShowWidgetEpisode::updateStreamDetails(bool reloadedFromFile)
 
 void TvShowWidgetEpisode::onReloadStreamDetails()
 {
-    const bool success = m_episode->loadStreamDetailsFromFile();
+    const bool success = m_episode->loadStreamDetailsFromFile(Manager::instance()->tvControllerConfiguration());
     ui->lblReloadStreamDetailsError->setVisible(!success);
     if (success) {
         ui->lblReloadStreamDetailsError->clear();
@@ -656,7 +656,8 @@ void TvShowWidgetEpisode::onSaveInformation()
 
     onSetEnabled(false);
     m_savingWidget->show();
-    const bool success = m_episode->saveData(Manager::instance()->mediaCenterInterfaceTvShow());
+    const bool success = m_episode->saveData(
+        Manager::instance()->tvControllerConfiguration(), Manager::instance()->mediaCenterInterfaceTvShow());
     onSetEnabled(true);
     m_savingWidget->hide();
     ui->buttonRevert->setVisible(false);

@@ -175,7 +175,8 @@ void TvShowWidget::onSaveInformation()
         itemsSaved++;
         auto* episode = episodes.at(i);
         if (episode->hasChanged()) {
-            const bool success = episode->saveData(Manager::instance()->mediaCenterInterfaceTvShow());
+            const bool success = episode->saveData(
+                Manager::instance()->tvControllerConfiguration(), Manager::instance()->mediaCenterInterfaceTvShow());
             if (!success) {
                 const QString errorMessage = tr("Could not save episode S%1E%2 of show \"%3\"")
                                                  .arg(episode->seasonNumber().toPaddedString(),
@@ -228,7 +229,8 @@ void TvShowWidget::onSaveAll()
         }
         for (int x = 0, y = qsizetype_to_int(shows[i]->episodes().count()); x < y; ++x) {
             if (shows[i]->episodes().at(x)->hasChanged()) {
-                shows[i]->episodes().at(x)->saveData(Manager::instance()->mediaCenterInterfaceTvShow());
+                shows[i]->episodes().at(x)->saveData(Manager::instance()->tvControllerConfiguration(),
+                    Manager::instance()->mediaCenterInterfaceTvShow());
                 NotificationBox::instance()->progressBarProgress(
                     ++episodesSaved, episodesToSave, Constants::TvShowWidgetSaveProgressMessageId);
                 QApplication::processEvents(QEventLoop::ExcludeUserInputEvents);

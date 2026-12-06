@@ -31,6 +31,7 @@ class TvShow;
 class EpisodeModelItem;
 
 namespace mediaelch {
+class MediaControllerConfiguration;
 namespace scraper {
 class TvScraper;
 }
@@ -143,7 +144,7 @@ public:
     void removeActor(Actor* actor);
 
     bool loadData(MediaCenterInterface* mediaCenterInterface, bool reloadFromNfo, bool forceReload);
-    bool saveData(MediaCenterInterface* mediaCenterInterface);
+    bool saveData(const mediaelch::MediaControllerConfiguration& config, MediaCenterInterface* mediaCenterInterface);
     void scrapeData(mediaelch::scraper::TvScraper* scraper,
         mediaelch::Locale locale,
         const mediaelch::scraper::ShowIdentifier& showIdentifier,
@@ -151,7 +152,7 @@ public:
         const QSet<EpisodeScraperInfo>& infosToLoad);
 
     /// \brief Tries to load streamdetails from the file
-    ELCH_NODISCARD bool loadStreamDetailsFromFile();
+    ELCH_NODISCARD bool loadStreamDetailsFromFile(const mediaelch::MediaControllerConfiguration& config);
 
     void clearImages();
     QSet<EpisodeScraperInfo> infosToLoad();

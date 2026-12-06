@@ -667,9 +667,10 @@ void ImportDialog::onMovingFilesFinished()
         }
 
         m_episode->setFiles(m_newFiles);
-        Q_UNUSED(m_episode->loadStreamDetailsFromFile());
+        Q_UNUSED(m_episode->loadStreamDetailsFromFile(Manager::instance()->tvControllerConfiguration()));
         m_show->addEpisode(m_episode);
-        m_episode->saveData(Manager::instance()->mediaCenterInterfaceTvShow());
+        m_episode->saveData(
+            Manager::instance()->tvControllerConfiguration(), Manager::instance()->mediaCenterInterfaceTvShow());
         m_episode->loadData(Manager::instance()->mediaCenterInterfaceTvShow(), true, false);
         mediaelch::TvShowPersistence persistence{*Manager::instance()->database()};
         persistence.add(m_episode, mediaelch::DirectoryPath(importDir()), m_show->databaseId());
