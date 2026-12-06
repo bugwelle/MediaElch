@@ -2,15 +2,21 @@
 
 #include "data/movie/Movie.h"
 #include "scrapers/movie/aebn/AebnApi.h"
-#include "settings/Settings.h"
 
 #include <QRegularExpression>
 
 namespace mediaelch {
 namespace scraper {
 
-AebnScrapeJob::AebnScrapeJob(AebnApi& api, MovieScrapeJob::Config _config, QString genre, QObject* parent) :
-    MovieScrapeJob(std::move(_config), parent), m_api{api}, m_genre{std::move(genre)}
+AebnScrapeJob::AebnScrapeJob(AebnApi& api,
+    MovieScrapeJob::Config _config,
+    QString genre,
+    bool downloadActorImages,
+    QObject* parent) :
+    MovieScrapeJob(std::move(_config), parent),
+    m_api{api},
+    m_genre{std::move(genre)},
+    m_downloadActorImages{downloadActorImages}
 {
 }
 
@@ -161,7 +167,7 @@ void AebnScrapeJob::parseAndAssignInfos(const QString& html, QStringList& actorI
             a.name = match.captured(5);
             a.id = match.captured(2);
             m_movie->addActor(a);
-            if (Settings::instance()->downloadActorImages() && !actorIds.contains(match.captured(2))) {
+            if (m_downloadActorImages && !actorIds.contains(match.captured(2))) {
                 actorIds.append(match.captured(2));
             }
         }

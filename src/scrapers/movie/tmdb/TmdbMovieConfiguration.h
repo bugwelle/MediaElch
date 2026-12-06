@@ -16,6 +16,7 @@ public:
     virtual ~TmdbMovieConfiguration() = default;
 
     void init() override;
+    ELCH_NODISCARD bool includeAdult();
 
     ELCH_NODISCARD static mediaelch::Locale defaultLocale();
     ELCH_NODISCARD static QVector<Locale> supportedLanguages();

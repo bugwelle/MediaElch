@@ -68,7 +68,7 @@ MovieScrapeJob* AEBN::loadMovie(MovieScrapeJob::Config config)
     if (config.locale == Locale::NoLocale) {
         config.locale = meta().defaultLocale;
     }
-    return new AebnScrapeJob(m_api, std::move(config), m_settings.genreId(), this);
+    return new AebnScrapeJob(m_api, std::move(config), m_settings.genreId(), m_settings.downloadActorImages(), this);
 }
 
 void AEBN::changeLanguage(mediaelch::Locale locale)

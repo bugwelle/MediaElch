@@ -35,7 +35,7 @@ static auto makeScrapeJob(QString id, QString genre)
 {
     // 101 -> straight
     // 102 -> gay
-    return std::make_unique<AebnScrapeJob>(getAebnApi(), makeAebnConfig(std::move(id)), std::move(genre));
+    return std::make_unique<AebnScrapeJob>(getAebnApi(), makeAebnConfig(std::move(id)), std::move(genre), true);
 }
 
 TEST_CASE("AEBN returns valid search results", "[movie][AEBN][search]")

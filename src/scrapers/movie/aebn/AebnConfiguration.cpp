@@ -22,6 +22,11 @@ AebnConfiguration::AebnConfiguration(Settings& settings, QObject* parent) :
     settings.onSettingChanged(KEY_SCRAPERS_GENRE, this, [this]() { emit genreIdChanged(genreId()); });
 }
 
+bool AebnConfiguration::downloadActorImages()
+{
+    return settings().downloadActorImages();
+}
+
 void AebnConfiguration::init()
 {
     settings().setDefaultValue(KEY_SCRAPERS_LANGUAGE, defaultLocale().toString());

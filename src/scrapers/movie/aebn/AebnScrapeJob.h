@@ -15,7 +15,7 @@ class AebnScrapeJob : public MovieScrapeJob
     Q_OBJECT
 
 public:
-    AebnScrapeJob(AebnApi& api, Config _config, QString genre, QObject* parent = nullptr);
+    AebnScrapeJob(AebnApi& api, Config _config, QString genre, bool downloadActorImages, QObject* parent = nullptr);
     ~AebnScrapeJob() override = default;
     void doStart() override;
 
@@ -27,6 +27,7 @@ private:
 private:
     AebnApi& m_api;
     QString m_genre;
+    const bool m_downloadActorImages;
 };
 
 } // namespace scraper

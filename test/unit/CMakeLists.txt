@@ -55,6 +55,7 @@ target_sources(
     scrapers/testMovieMerger.cpp
     scrapers/testScraperUtils.cpp
     settings/testAdvancedSettings.cpp
+    settings/testScraperConfiguration.cpp
     tv_shows/testEpisodeNumberExtraction.cpp
     tv_shows/testSeasonNumberExtraction.cpp
     tv_shows/testTvDbId.cpp

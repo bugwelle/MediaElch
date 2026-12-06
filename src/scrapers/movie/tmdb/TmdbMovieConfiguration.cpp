@@ -22,6 +22,11 @@ TmdbMovieConfiguration::TmdbMovieConfiguration(Settings& settings, QObject* pare
     });
 }
 
+bool TmdbMovieConfiguration::includeAdult()
+{
+    return settings().showAdultScrapers();
+}
+
 void TmdbMovieConfiguration::init()
 {
     settings().setDefaultValue(KEY_SCRAPERS_LANGUAGE, defaultLocale().toString());

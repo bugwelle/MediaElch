@@ -16,6 +16,7 @@ public:
     virtual ~AebnConfiguration() = default;
 
     void init() override;
+    ELCH_NODISCARD bool downloadActorImages();
 
     ELCH_NODISCARD static QVector<Locale> supportedLanguages();
     ELCH_NODISCARD static QString defaultGenre();

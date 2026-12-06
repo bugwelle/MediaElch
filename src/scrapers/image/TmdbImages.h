@@ -15,7 +15,7 @@ public:
     static const QString ID;
 
 public:
-    explicit TmdbImages(QObject* parent = nullptr);
+    explicit TmdbImages(TmdbMovieConfiguration& config, QObject* parent = nullptr);
     ~TmdbImages() override;
 
     const ScraperMeta& meta() const override;

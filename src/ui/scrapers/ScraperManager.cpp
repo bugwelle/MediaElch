@@ -489,9 +489,9 @@ void ScraperManager::initImageProviders()
     }
     {
         ManagedImageProvider provider;
-        auto providerConfig = std::make_unique<ScraperConfigurationStub>(TmdbImages::ID, m_settings);
+        auto providerConfig = std::make_unique<TmdbMovieConfiguration>(m_settings);
         providerConfig->init();
-        provider.m_scraper = std::make_unique<TmdbImages>(nullptr);
+        provider.m_scraper = std::make_unique<TmdbImages>(*providerConfig, nullptr);
         provider.m_config = std::move(providerConfig);
 
         m_imageProviders.push_back(std::move(provider));

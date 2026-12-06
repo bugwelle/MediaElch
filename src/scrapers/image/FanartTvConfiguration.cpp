@@ -16,7 +16,8 @@ namespace mediaelch {
 namespace scraper {
 
 
-FanartTvConfiguration::FanartTvConfiguration(Settings& settings) : ScraperConfiguration(FanartTv::ID, settings)
+FanartTvConfiguration::FanartTvConfiguration(Settings& settings) :
+    ScraperConfiguration(FanartTv::ID, settings), m_movieSearchConfiguration(settings)
 {
     settings.onSettingChanged(KEY_SCRAPERS_LANGUAGE, this, [this]() { emit languageChanged(language()); });
     settings.onSettingChanged(

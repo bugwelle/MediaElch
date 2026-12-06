@@ -2,6 +2,7 @@
 
 #include "data/Locale.h"
 #include "scrapers/ScraperConfiguration.h"
+#include "scrapers/movie/tmdb/TmdbMovieConfiguration.h"
 #include "settings/Settings.h"
 #include "utils/Meta.h"
 
@@ -18,9 +19,13 @@ public:
     ~FanartTvConfiguration() override = default;
 
     void init() override;
+    ELCH_NODISCARD TmdbMovieConfiguration& movieSearchConfiguration() { return m_movieSearchConfiguration; }
 
     ELCH_NODISCARD static mediaelch::Locale defaultLocale();
     ELCH_NODISCARD static QVector<Locale> supportedLanguages();
+
+private:
+    TmdbMovieConfiguration m_movieSearchConfiguration;
 
 signals:
     void languageChanged(Locale language);

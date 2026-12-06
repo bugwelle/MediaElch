@@ -23,7 +23,7 @@ FanartTv::FanartTv(FanartTvConfiguration& settings, QObject* parent) :
     ImageProvider(parent),
     m_settings{settings},
     m_apiKey("842f7a5d1cc7396f142b8dd47c4ba42b"),
-    m_tmdbConfig(std::make_unique<TmdbMovieConfiguration>(*Settings::instance())),
+    m_tmdbConfig(&settings.movieSearchConfiguration()),
     m_tmdb(new TmdbMovie(*m_tmdbConfig, this))
 {
     m_meta.identifier = ID;
@@ -61,7 +61,6 @@ FanartTv::FanartTv(FanartTvConfiguration& settings, QObject* parent) :
 
     m_meta.languagePriority =
         QVector<QString>({settings.language().language(), FanartTvConfiguration::defaultLocale().language()});
-
 }
 
 const ImageProvider::ScraperMeta& FanartTv::meta() const
@@ -91,7 +90,7 @@ void FanartTv::searchMovie(QString searchStr, int limit)
     mediaelch::scraper::MovieSearchJob::Config config;
     config.query = std::move(searchStr);
     config.locale = m_tmdbConfig->language();
-    config.includeAdult = Settings::instance()->showAdultScrapers();
+    config.includeAdult = m_tmdbConfig->includeAdult();
 
     auto* searchJob = m_tmdb->search(config);
     connect(searchJob, &mediaelch::scraper::MovieSearchJob::searchFinished, this, &FanartTv::onSearchMovieFinished);

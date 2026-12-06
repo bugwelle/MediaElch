@@ -2,14 +2,13 @@
 
 #include "scrapers/movie/MovieMerger.h"
 #include "scrapers/movie/tmdb/TmdbMovie.h"
-#include "settings/Settings.h"
 
 namespace mediaelch {
 namespace scraper {
 
 const QString TmdbImages::ID = "images.tmdb";
 
-TmdbImages::TmdbImages(QObject* parent) : ImageProvider(parent)
+TmdbImages::TmdbImages(TmdbMovieConfiguration& config, QObject* parent) : ImageProvider(parent), m_tmdbConfig(&config)
 {
     m_meta.identifier = ID;
     m_meta.name = "TMDB Images";
@@ -37,7 +36,6 @@ TmdbImages::TmdbImages(QObject* parent) : ImageProvider(parent)
 
     m_searchResultLimit = 0;
 
-    m_tmdbConfig = new mediaelch::scraper::TmdbMovieConfiguration(*Settings::instance(), this);
     m_tmdb = new mediaelch::scraper::TmdbMovie(*m_tmdbConfig, this);
 }
 
@@ -61,7 +59,7 @@ void TmdbImages::searchMovie(QString searchStr, int limit)
 
     MovieSearchJob::Config config;
     config.locale = m_tmdbConfig->language();
-    config.includeAdult = Settings::instance()->showAdultScrapers();
+    config.includeAdult = m_tmdbConfig->includeAdult();
     config.query = searchStr.trimmed();
     auto* searchJob = m_tmdb->search(config);
 

@@ -116,7 +116,7 @@ private:
     int m_searchResultLimit = 0;
     mediaelch::scraper::TheTvDb* m_tvdb = nullptr;
     mediaelch::scraper::ShowSearchJob* m_currentSearchJob = nullptr;
-    std::unique_ptr<mediaelch::scraper::TmdbMovieConfiguration> m_tmdbConfig;
+    mediaelch::scraper::TmdbMovieConfiguration* m_tmdbConfig;
     mediaelch::scraper::TmdbMovie* m_tmdb;
 
 
