@@ -300,7 +300,7 @@ void TvShowWidgetTvShow::onSetEnabled(bool enabled)
 void TvShowWidgetTvShow::setTvShow(TvShow* show)
 {
     qCDebug(generic) << "Entered, show=" << show->title();
-    show->loadData(Manager::instance()->mediaCenterInterface());
+    show->loadData(Manager::instance()->tvControllerConfiguration(), Manager::instance()->mediaCenterInterface());
     m_show = show;
     updateTvShowInfo();
     if (show->downloadsInProgress()) {
@@ -471,7 +471,8 @@ void TvShowWidgetTvShow::onSaveInformation()
     onSetEnabled(false);
     m_savingWidget->show();
     if (m_show->saveData(Manager::instance()->mediaCenterInterfaceTvShow())) {
-        m_show->loadData(Manager::instance()->mediaCenterInterfaceTvShow(), true);
+        m_show->loadData(
+            Manager::instance()->tvControllerConfiguration(), Manager::instance()->mediaCenterInterfaceTvShow(), true);
         updateTvShowInfo();
         NotificationBox::instance()->showSuccess(tr("<b>\"%1\"</b> Saved").arg(m_show->title()));
     } else {
@@ -488,7 +489,10 @@ void TvShowWidgetTvShow::onSaveInformation()
 void TvShowWidgetTvShow::onRevertChanges()
 {
     m_show->clearImages();
-    m_show->loadData(Manager::instance()->mediaCenterInterfaceTvShow(), false, true);
+    m_show->loadData(Manager::instance()->tvControllerConfiguration(),
+        Manager::instance()->mediaCenterInterfaceTvShow(),
+        false,
+        true);
     updateTvShowInfo();
 }
 

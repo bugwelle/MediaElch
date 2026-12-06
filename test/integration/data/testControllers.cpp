@@ -2,6 +2,7 @@
 
 #include "data/concert/Concert.h"
 #include "data/movie/Movie.h"
+#include "data/tv_show/TvShow.h"
 #include "database/ConcertPersistence.h"
 #include "database/Database.h"
 #include "database/MoviePersistence.h"
@@ -164,4 +165,24 @@ TEST_CASE("Concert controllers use injected configuration", "[controllers][conce
         CHECK(
             concert.streamDetails()->audioDetails().at(0).value(StreamDetails::AudioDetails::Codec) == "concert-audio");
     }
+}
+
+TEST_CASE("TV fallback titles use injected formatting preferences", "[controllers][tv]")
+{
+    ControllerFixture fixture;
+    fixture.settings.setExcludeWords("LOCALDROP");
+    mediaelch::MediaControllerConfiguration config(fixture.settings);
+    QTemporaryDir directory;
+    REQUIRE(directory.isValid());
+    const mediaelch::DirectoryPath path(directory.filePath("Show.KEEP.LOCALDROP"));
+    TvShow show(path);
+
+    CHECK_FALSE(show.loadData(config, fixture.center.get()));
+
+    CHECK(show.title() == "Show KEEP");
+
+    fixture.settings.setExcludeWords("KEEP");
+    CHECK_FALSE(show.loadData(config, fixture.center.get(), true, true));
+
+    CHECK(show.title() == "Show LOCALDROP");
 }

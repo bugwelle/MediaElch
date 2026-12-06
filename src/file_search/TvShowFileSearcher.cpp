@@ -124,7 +124,7 @@ void TvShowFileSearcher::reloadEpisodes(const mediaelch::DirectoryPath& showDir)
     QVector<QStringList> contents;
     scanTvShowDir(path, showDir, contents);
     auto* show = new TvShow(showDir, this);
-    show->loadData(Manager::instance()->mediaCenterInterfaceTvShow());
+    show->loadData(Manager::instance()->tvControllerConfiguration(), Manager::instance()->mediaCenterInterfaceTvShow());
     m_persistence.add(show, path);
 
     emit searchStarted(tr("Loading Episodes..."));
@@ -477,7 +477,8 @@ void TvShowFileSearcher::setupShowsFromDatabase(QVector<TvShow*>& dbShows, int e
             return;
         }
 
-        show->loadData(Manager::instance()->mediaCenterInterfaceTvShow(), false);
+        show->loadData(
+            Manager::instance()->tvControllerConfiguration(), Manager::instance()->mediaCenterInterfaceTvShow(), false);
 
         QVector<TvShowEpisode*> episodes = m_persistence.episodes(show->databaseId());
         QtConcurrent::blockingMapped(episodes, TvShowFileSearcher::loadEpisodeData);
@@ -531,7 +532,8 @@ void TvShowFileSearcher::setupShows(QMap<QString, QVector<QStringList>>& content
         }
 
         auto* show = new TvShow(mediaelch::DirectoryPath(it.key()), this);
-        show->loadData(Manager::instance()->mediaCenterInterfaceTvShow());
+        show->loadData(
+            Manager::instance()->tvControllerConfiguration(), Manager::instance()->mediaCenterInterfaceTvShow());
         emit currentDir(show->title());
         m_persistence.add(show, path);
 

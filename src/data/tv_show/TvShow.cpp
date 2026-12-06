@@ -11,6 +11,7 @@
 #include "model/tv_show/TvShowModelItem.h"
 #include "scrapers/tv_show/ShowMerger.h"
 #include "scrapers/tv_show/TvScraper.h"
+#include "settings/MediaControllerConfiguration.h"
 
 #include <QApplication>
 #include <QDir>
@@ -240,7 +241,10 @@ void TvShow::exportTo(Exporter& exporter) const
  * \param mediaCenterInterface MediaCenterInterface to use
  * \return Loading was successful or not
  */
-bool TvShow::loadData(MediaCenterInterface* mediaCenterInterface, bool reloadFromNfo, bool force)
+bool TvShow::loadData(const mediaelch::MediaControllerConfiguration& config,
+    MediaCenterInterface* mediaCenterInterface,
+    bool reloadFromNfo,
+    bool force)
 {
     if ((m_infoLoaded || hasChanged()) && !force && (m_infoFromNfoLoaded || (hasChanged() && !m_infoFromNfoLoaded))) {
         return m_infoLoaded;
@@ -253,8 +257,7 @@ bool TvShow::loadData(MediaCenterInterface* mediaCenterInterface, bool reloadFro
 
     // TV shows should always have a name, even if a valid NFO file does not have a title tag.
     if (!infoLoaded || m_title.isEmpty()) {
-        NameFormatter::setExcludeWords(Settings::instance()->excludeWords());
-        setTitle(NameFormatter::formatName(dir().dirName()));
+        setTitle(config.nameFormatter()->formattedName(dir().dirName()));
     }
     m_infoLoaded = infoLoaded;
     m_infoFromNfoLoaded = infoLoaded && reloadFromNfo;

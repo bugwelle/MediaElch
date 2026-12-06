@@ -23,6 +23,7 @@ Manager::Manager(QObject* parent) :
     m_scraperManager(new mediaelch::ScraperManager(*m_settings, this)),
     m_movieControllerConfiguration(new mediaelch::MovieControllerConfiguration(*m_settings)),
     m_concertControllerConfiguration(new mediaelch::MediaControllerConfiguration(*m_settings)),
+    m_tvControllerConfiguration(new mediaelch::MediaControllerConfiguration(*m_settings)),
     m_movieModel(new MovieModel(MovieModelConfiguration{*m_settings}, this)),
     m_tvShowModel(new TvShowModel(this)),
     m_concertModel(new ConcertModel(this)),
@@ -262,4 +263,9 @@ const mediaelch::MediaControllerConfiguration& Manager::concertControllerConfigu
 ArtistController::ScrapeConfig Manager::artistControllerConfiguration() const
 {
     return {m_settings->extraFanartsMusicArtists()};
+}
+
+const mediaelch::MediaControllerConfiguration& Manager::tvControllerConfiguration() const
+{
+    return *m_tvControllerConfiguration;
 }

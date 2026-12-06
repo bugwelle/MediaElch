@@ -69,6 +69,7 @@ public:
     ELCH_NODISCARD MovieModel* movieModel();
     ELCH_NODISCARD const mediaelch::MovieControllerConfiguration& movieControllerConfiguration() const;
     ELCH_NODISCARD const mediaelch::MediaControllerConfiguration& concertControllerConfiguration() const;
+    ELCH_NODISCARD const mediaelch::MediaControllerConfiguration& tvControllerConfiguration() const;
     ELCH_NODISCARD TvShowModel* tvShowModel();
     ELCH_NODISCARD ConcertModel* concertModel();
     ELCH_NODISCARD MusicModel* musicModel();
@@ -101,6 +102,7 @@ private:
     ConcertFileSearcher* m_concertFileSearcher = nullptr;
     std::unique_ptr<mediaelch::MovieControllerConfiguration> m_movieControllerConfiguration;
     std::unique_ptr<mediaelch::MediaControllerConfiguration> m_concertControllerConfiguration;
+    std::unique_ptr<mediaelch::MediaControllerConfiguration> m_tvControllerConfiguration;
     MovieModel* m_movieModel = nullptr;
     TvShowModel* m_tvShowModel = nullptr;
     ConcertModel* m_concertModel = nullptr;
