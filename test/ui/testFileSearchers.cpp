@@ -10,6 +10,7 @@
 #include <QProcess>
 #include <QProcessEnvironment>
 #include <QSettings>
+#include <QSqlQuery>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QThread>
@@ -153,6 +154,33 @@ void checkTvFilters(const QDir& library)
     CHECK(episode->files().first().toString() == library.filePath("allowed/Show/Season 1/Show.S01E01.scantv"));
 }
 
+void checkMusicFilters(const QDir& library)
+{
+    writeFile(library, "allowed/Artist/Album/track.flac");
+    writeFile(library, "blocked-root/Hidden/Album/track.flac");
+    mediaelch::FileFilter filter;
+    filter.folderExcludes = {QRegularExpression("^blocked-root$")};
+    mediaelch::MusicPersistence persistence(*Manager::instance()->database());
+    MusicFileSearcher searcher(persistence, filter);
+    filter.folderExcludes.clear();
+    const mediaelch::MediaDirectory allowed{mediaelch::DirectoryPath(library.filePath("allowed")), false, true, false};
+    const mediaelch::MediaDirectory blocked{
+        mediaelch::DirectoryPath(library.filePath("blocked-root")), false, true, false};
+    searcher.setMusicDirectories({allowed, blocked});
+
+    searcher.reload(true);
+
+    QSqlQuery query(Manager::instance()->database()->db());
+    REQUIRE(query.exec("SELECT dir FROM artists"));
+    REQUIRE(query.next());
+    CHECK(QString::fromUtf8(query.value(0).toByteArray()) == library.filePath("allowed/Artist"));
+    CHECK_FALSE(query.next());
+    REQUIRE(query.exec("SELECT dir FROM albums"));
+    REQUIRE(query.next());
+    CHECK(QString::fromUtf8(query.value(0).toByteArray()) == library.filePath("allowed/Artist/Album"));
+    CHECK_FALSE(query.next());
+}
+
 void runScenario(const char* scenario)
 {
     QTemporaryDir directory;
@@ -198,6 +226,11 @@ TEST_CASE("File searchers use injected filters", "[ui][file_search]")
     {
         runScenario("tv");
     }
+
+    SECTION("music directories")
+    {
+        runScenario("music");
+    }
 }
 
 TEST_CASE("File searchers in an isolated profile", "[.file_search_worker]")
@@ -212,6 +245,8 @@ TEST_CASE("File searchers in an isolated profile", "[.file_search_worker]")
         checkConcertFilters(library);
     } else if (scenario == "tv") {
         checkTvFilters(library);
+    } else if (scenario == "music") {
+        checkMusicFilters(library);
     } else {
         FAIL("Unknown file search scenario: " << scenario.toStdString());
     }

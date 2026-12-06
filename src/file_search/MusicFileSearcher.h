@@ -2,6 +2,7 @@
 
 #include "database/MusicPersistence.h"
 #include "globals/MediaDirectory.h"
+#include "media/FileFilter.h"
 
 #include <QObject>
 #include <QString>
@@ -14,7 +15,9 @@ class MusicFileSearcher : public QObject
 {
     Q_OBJECT
 public:
-    explicit MusicFileSearcher(mediaelch::MusicPersistence& persistence, QObject* parent = nullptr);
+    explicit MusicFileSearcher(mediaelch::MusicPersistence& persistence,
+        mediaelch::FileFilter filter,
+        QObject* parent = nullptr);
     ~MusicFileSearcher() override = default;
 
     void setMusicDirectories(QVector<mediaelch::MediaDirectory> directories);
@@ -36,4 +39,5 @@ private:
     int m_progressMessageId;
     bool m_aborted;
     mediaelch::MusicPersistence& m_persistence;
+    mediaelch::FileFilter m_filter;
 };

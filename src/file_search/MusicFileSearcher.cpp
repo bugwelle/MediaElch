@@ -10,17 +10,20 @@
 #include <QFileInfo>
 #include <QtConcurrent>
 
-MusicFileSearcher::MusicFileSearcher(mediaelch::MusicPersistence& persistence, QObject* parent) :
+MusicFileSearcher::MusicFileSearcher(mediaelch::MusicPersistence& persistence,
+    mediaelch::FileFilter filter,
+    QObject* parent) :
     QObject(parent),
     m_progressMessageId{Constants::MusicFileSearcherProgressMessageId},
     m_aborted{false},
-    m_persistence{persistence}
+    m_persistence{persistence},
+    m_filter{std::move(filter)}
 {
 }
 
 void MusicFileSearcher::setMusicDirectories(QVector<mediaelch::MediaDirectory> directories)
 {
-    const auto& filter = Settings::instance()->advanced()->musicFilters();
+    const auto& filter = m_filter;
     m_directories.clear();
     for (const mediaelch::MediaDirectory& dir : directories) {
         if (filter.isFolderExcluded(dir.path.dirName())) {
@@ -45,7 +48,7 @@ void MusicFileSearcher::reload(bool force)
     emit searchStarted(tr("Searching for Music..."));
     Manager::instance()->musicModel()->clear();
 
-    const auto& filter = Settings::instance()->advanced()->musicFilters();
+    const auto& filter = m_filter;
 
     QVector<Artist*> artists;
     QVector<Artist*> artistsFromDb;
