@@ -1,4 +1,5 @@
 #include "TvShowSearchWidget.h"
+#include "settings/ScrapeDialogConfiguration.h"
 #include "ui_TvShowSearchWidget.h"
 
 #include "globals/Manager.h"
@@ -88,9 +89,6 @@ TvShowSearchWidget::TvShowSearchWidget(QWidget* parent) : QWidget{parent}, ui(ne
     connect(
         ui->chkEpisodeUnCheckAll, &QAbstractButton::clicked, this, &TvShowSearchWidget::onChkAllEpisodeInfosToggled);
 
-    setupScraperDropdown();
-    setupLanguageDropdown();
-    setupSeasonOrderComboBox();
     // No updateCheckBoxes(); because setSearchType() calls it.
 }
 
@@ -155,7 +153,7 @@ void TvShowSearchWidget::startSearch()
     ShowSearchJob::Config config{
         ui->searchString->text().trimmed(),
         m_currentLanguage,
-        Settings::instance()->showAdultScrapers(),
+        m_scrapeConfiguration->showAdultScrapers(),
     };
     auto* searchJob = m_currentScraper->search(config);
     connect(searchJob, &ShowSearchJob::searchFinished, this, &TvShowSearchWidget::onShowResults);
@@ -246,7 +244,7 @@ void TvShowSearchWidget::setSearchType(TvShowType type)
     case TvShowType::None:   // and neither should "none"
     {
         ui->comboUpdate->setVisible(true);
-        index = Settings::instance()->tvShowUpdateOption();
+        index = m_scrapeConfiguration->tvShowUpdateOption();
         break;
     }
     case TvShowType::Episode: //
@@ -315,7 +313,7 @@ void TvShowSearchWidget::onShowInfoToggled()
     if (isShowUpdateType(updateType())) {
         // only store details if we want to load the show
         // otherwise these details will be lost because all checkboxes may be unchecked
-        Settings::instance()->setScraperInfosShow(m_currentScraper->meta().identifier, m_showDetailsToLoad);
+        m_scrapeConfiguration->setScraperInfosShow(m_currentScraper->meta().identifier, m_showDetailsToLoad);
     }
 }
 
@@ -338,7 +336,7 @@ void TvShowSearchWidget::onEpisodeInfoToggled()
     if (isEpisodeUpdateType(updateType())) {
         // only store details if we want to load episodes
         // otherwise these details will be lost because all checkboxes may be unchecked
-        Settings::instance()->setScraperInfosEpisode(m_currentScraper->meta().identifier, m_episodeDetailsToLoad);
+        m_scrapeConfiguration->setScraperInfosEpisode(m_currentScraper->meta().identifier, m_episodeDetailsToLoad);
     }
 }
 
@@ -381,7 +379,7 @@ void TvShowSearchWidget::onScraperChanged(int index)
     }
 
     // Save so that the scraper is auto-selected the next time.
-    Settings::instance()->setCurrentTvShowScraper(scraperId);
+    m_scrapeConfiguration->setCurrentTvShowScraper(scraperId);
 
     setupLanguageDropdown();
     setupSeasonOrderComboBox();
@@ -410,7 +408,7 @@ TvShowUpdateType TvShowSearchWidget::updateType() const
 void TvShowSearchWidget::onUpdateTypeChanged(int index)
 {
     if (m_searchType != TvShowType::Episode) {
-        Settings::instance()->setTvShowUpdateOption(ui->comboUpdate->currentIndex());
+        m_scrapeConfiguration->setTvShowUpdateOption(ui->comboUpdate->currentIndex());
     }
 
     if (index == ComboIndex_Show) {
@@ -438,8 +436,12 @@ void TvShowSearchWidget::updateCheckBoxes()
     ui->lblShowOnlyType->setVisible(!enableEpisode);
     ui->lblEpisodeOnlyType->setVisible(!enableShow);
 
-    TvShowCommonWidgets::toggleInfoBoxesForScraper(
-        *m_currentScraper, type, ui->showInfosGroupBox, ui->episodeInfosGroupBox);
+    TvShowCommonWidgets::toggleInfoBoxesForScraper(*m_currentScraper,
+        type,
+        ui->showInfosGroupBox,
+        ui->episodeInfosGroupBox,
+        m_scrapeConfiguration->scraperInfosShow(m_currentScraper->meta().identifier),
+        m_scrapeConfiguration->scraperInfosEpisode(m_currentScraper->meta().identifier));
 
     onShowInfoToggled();
     onEpisodeInfoToggled();
@@ -473,13 +475,13 @@ void TvShowSearchWidget::onSeasonOrderChanged(int index)
         return;
     }
     m_seasonOrder = SeasonOrder(order);
-    Settings::instance()->setSeasonOrder(m_seasonOrder);
+    m_scrapeConfiguration->setSeasonOrder(m_seasonOrder);
 }
 
 void TvShowSearchWidget::setupSeasonOrderComboBox()
 {
     m_seasonOrder = TvShowCommonWidgets::setupSeasonOrderComboBox(
-        *m_currentScraper, Settings::instance()->seasonOrder(), ui->comboSeasonOrder);
+        *m_currentScraper, m_scrapeConfiguration->seasonOrder(), ui->comboSeasonOrder);
 }
 
 void TvShowSearchWidget::setupScraperDropdown()
@@ -495,7 +497,7 @@ void TvShowSearchWidget::setupScraperDropdown()
     }
 
     // Get the last selected scraper.
-    const QString& currentScraperId = Settings::instance()->currentTvShowScraper();
+    const QString& currentScraperId = m_scrapeConfiguration->currentTvShowScraper();
     TvScraper* currentScraper = Manager::instance()->scrapers().tvScraper(currentScraperId);
 
     // The ID may not be a valid scraper. Default to first available scraper.
@@ -541,4 +543,12 @@ void TvShowSearchWidget::enableSearch()
 {
     ui->searchString->setLoading(false);
     ui->searchString->setFocus();
+}
+
+void TvShowSearchWidget::setScrapeConfiguration(mediaelch::ScrapeDialogConfiguration& config)
+{
+    m_scrapeConfiguration = &config;
+    setupScraperDropdown();
+    setupLanguageDropdown();
+    setupSeasonOrderComboBox();
 }

@@ -1,4 +1,5 @@
 #include "MovieSearchWidget.h"
+#include "settings/ScrapeDialogConfiguration.h"
 #include "ui_MovieSearchWidget.h"
 
 #include "data/Locale.h"
@@ -108,7 +109,7 @@ void MovieSearchWidget::startSearch()
     MovieSearchJob::Config config;
     config.locale = m_currentLanguage;
     config.query = ui->searchString->text().trimmed();
-    config.includeAdult = Settings::instance()->showAdultScrapers();
+    config.includeAdult = m_scrapeConfiguration->showAdultScrapers();
 
     auto* searchJob = m_currentScraper->search(config);
     connect(searchJob, &MovieSearchJob::searchFinished, this, &MovieSearchWidget::onShowResults);
@@ -123,7 +124,7 @@ void MovieSearchWidget::setupScraperDropdown()
 
     // Setup new scraper dropdown
     // TODO(Andre): Add common scraper combo box; use it in MovieMultiScrapeDialog.cpp as well
-    const bool noAdultScrapers = !Settings::instance()->showAdultScrapers();
+    const bool noAdultScrapers = !m_scrapeConfiguration->showAdultScrapers();
     for (const auto* scraper : Manager::instance()->scrapers().movieScrapers()) {
         if (noAdultScrapers && scraper->meta().isAdult) {
             continue;
@@ -152,7 +153,7 @@ void MovieSearchWidget::setupScraperDropdown()
 int MovieSearchWidget::storedScraperIndex()
 {
     // TODO: Also make it use identifiers, not index
-    int index = Settings::instance()->currentMovieScraper();
+    int index = m_scrapeConfiguration->currentMovieScraper();
     return (index > 0 && index < ui->comboScraper->count()) ? index : 0;
 }
 
@@ -382,7 +383,7 @@ void MovieSearchWidget::updateInfoToLoad()
     bool allToggled = (m_infosToLoad.size() == enabledBoxCount);
     ui->chkUnCheckAll->setChecked(allToggled);
 
-    Settings::instance()->setScraperInfos(m_currentScraper->meta().identifier, m_infosToLoad);
+    m_scrapeConfiguration->setScraperInfos(m_currentScraper->meta().identifier, m_infosToLoad);
 }
 
 void MovieSearchWidget::toggleAllInfo(bool checked)
@@ -416,7 +417,7 @@ QSet<MovieScraperInfo> MovieSearchWidget::infosToLoad()
 void MovieSearchWidget::setCheckBoxesForCurrentScraper()
 {
     const QSet<MovieScraperInfo>& scraperSupports = m_currentScraper->meta().supportedDetails;
-    auto enabledInfos = Settings::instance()->scraperInfos<MovieScraperInfo>(m_currentScraper->meta().identifier);
+    auto enabledInfos = m_scrapeConfiguration->movieInfos(m_currentScraper->meta().identifier);
     if (enabledInfos.isEmpty()) {
         // It's always never wanted by users to not scrape anything; so in case of invalid
         // settings, enable all checkboxes.
@@ -459,7 +460,7 @@ void MovieSearchWidget::onScraperChanged(int index)
     if (!isCustomScrapingInProgress()) {
         setCheckBoxesForCurrentScraper();
         // Save currently used scraper.  If the custom movie scraper is in process, don't save it.
-        Settings::instance()->setCurrentMovieScraper(index);
+        m_scrapeConfiguration->setCurrentMovieScraper(index);
     }
 
     if (m_currentScraper->meta().identifier == mediaelch::scraper::CustomMovieScraper::ID) {

@@ -1,5 +1,9 @@
 #pragma once
 
+namespace mediaelch {
+class ScrapeDialogConfiguration;
+}
+
 #include "data/ImdbId.h"
 #include "data/Locale.h"
 #include "data/TmdbId.h"
@@ -26,7 +30,7 @@ class MovieSearch : public QDialog
 {
     Q_OBJECT
 public:
-    explicit MovieSearch(QWidget* parent = nullptr);
+    explicit MovieSearch(mediaelch::ScrapeDialogConfiguration& config, QWidget* parent = nullptr);
     ~MovieSearch() override;
 
 public slots:

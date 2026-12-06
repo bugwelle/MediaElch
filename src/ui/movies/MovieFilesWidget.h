@@ -1,5 +1,9 @@
 #pragma once
 
+namespace mediaelch {
+class ScrapeDialogConfiguration;
+}
+
 #include "data/Filter.h"
 
 #include <QEvent>
@@ -26,6 +30,7 @@ class MovieFilesWidget : public QWidget
     Q_OBJECT
 
 public:
+    void setScrapeConfiguration(mediaelch::ScrapeDialogConfiguration& config) { m_scrapeConfiguration = &config; }
     explicit MovieFilesWidget(QWidget* parent = nullptr);
     ~MovieFilesWidget() override;
     static MovieFilesWidget* instance();
@@ -79,6 +84,7 @@ private slots:
     void openNfoFile();
 
 private:
+    mediaelch::ScrapeDialogConfiguration* m_scrapeConfiguration{nullptr};
     Ui::MovieFilesWidget* ui;
     MovieProxyModel* m_movieProxyModel;
     Movie* m_lastMovie;

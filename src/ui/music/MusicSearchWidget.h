@@ -1,5 +1,9 @@
 #pragma once
 
+namespace mediaelch {
+class ScrapeDialogConfiguration;
+}
+
 #include "globals/Globals.h"
 #include "scrapers/ScraperInfos.h"
 #include "scrapers/ScraperResult.h"
@@ -20,6 +24,7 @@ class MusicSearchWidget : public QWidget
     Q_OBJECT
 
 public:
+    void setScrapeConfiguration(mediaelch::ScrapeDialogConfiguration& config) { m_scrapeConfiguration = &config; }
     explicit MusicSearchWidget(QWidget* parent = nullptr);
     ~MusicSearchWidget() override;
 
@@ -46,6 +51,7 @@ private slots:
     void chkAllToggled(bool toggled);
 
 private:
+    mediaelch::ScrapeDialogConfiguration* m_scrapeConfiguration{nullptr};
     Ui::MusicSearchWidget* ui;
     int m_scraperNo = 0;
     QString m_scraperId;

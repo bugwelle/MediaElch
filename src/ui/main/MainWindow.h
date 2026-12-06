@@ -5,6 +5,7 @@
 #include "renamer/Renamer.h"
 #include "settings/ImageDialogConfiguration.h"
 #include "settings/MediaEditorConfiguration.h"
+#include "settings/ScrapeDialogConfiguration.h"
 
 #include <QLabel>
 #include <QMainWindow>
@@ -29,6 +30,7 @@ class MainWindowConfiguration
 public:
     explicit MainWindowConfiguration(Settings& settings);
 
+    mediaelch::ScrapeDialogConfiguration scrapeDialog;
     ImageDialogConfiguration imageDialog;
     mediaelch::MediaEditorConfiguration mediaEditor;
 

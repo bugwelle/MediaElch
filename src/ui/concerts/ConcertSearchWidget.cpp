@@ -1,4 +1,5 @@
 #include "ConcertSearchWidget.h"
+#include "settings/ScrapeDialogConfiguration.h"
 #include "ui_ConcertSearchWidget.h"
 
 #include "globals/Manager.h"
@@ -45,10 +46,6 @@ ConcertSearchWidget::ConcertSearchWidget(QWidget* parent) : QWidget(parent), ui(
     }
 
     connect(ui->chkUnCheckAll, &QAbstractButton::clicked, this, &ConcertSearchWidget::onChkAllConcertInfosToggled);
-
-    setupScraperDropdown();
-    setupLanguageDropdown();
-    updateCheckBoxes();
 }
 
 ConcertSearchWidget::~ConcertSearchWidget()
@@ -203,7 +200,7 @@ void ConcertSearchWidget::onConcertInfoToggled()
 
     ui->chkUnCheckAll->setChecked(allToggled);
 
-    Settings::instance()->setScraperInfosConcert(m_currentScraper->meta().identifier, m_concertDetailsToLoad);
+    m_scrapeConfiguration->setScraperInfosConcert(m_currentScraper->meta().identifier, m_concertDetailsToLoad);
 }
 
 void ConcertSearchWidget::onChkAllConcertInfosToggled()
@@ -236,7 +233,7 @@ void ConcertSearchWidget::onScraperChanged(int index)
     }
 
     // Save so that the scraper is auto-selected the next time.
-    Settings::instance()->setCurrentConcertScraper(scraperId);
+    m_scrapeConfiguration->setCurrentConcertScraper(scraperId);
 
     setupLanguageDropdown();
     updateCheckBoxes();
@@ -263,7 +260,7 @@ void ConcertSearchWidget::updateCheckBoxes()
     ui->concertInfosGroupBox->setEnabled(true);
 
     const auto& meta = m_currentScraper->meta();
-    const auto showInfos = Settings::instance()->scraperInfosConcert(meta.identifier);
+    const auto showInfos = m_scrapeConfiguration->scraperInfosConcert(meta.identifier);
 
     const bool showBlocked = ui->concertInfosGroupBox->blockSignals(true);
 
@@ -290,7 +287,7 @@ void ConcertSearchWidget::setupScraperDropdown()
     }
 
     // Get the last selected scraper.
-    const QString& currentScraperId = Settings::instance()->currentConcertScraper();
+    const QString& currentScraperId = m_scrapeConfiguration->currentConcertScraper();
     ConcertScraper* currentScraper = Manager::instance()->scrapers().concertScraper(currentScraperId);
 
     // The ID may not be a valid scraper. Default to first available scraper.
@@ -342,4 +339,12 @@ void ConcertSearchWidget::showSuccess(const QString& message)
     ui->lblErrorMessage->hide();
     ui->lblSuccessMessage->setText(message);
     ui->lblSuccessMessage->show();
+}
+
+void ConcertSearchWidget::setScrapeConfiguration(mediaelch::ScrapeDialogConfiguration& config)
+{
+    m_scrapeConfiguration = &config;
+    setupScraperDropdown();
+    setupLanguageDropdown();
+    updateCheckBoxes();
 }

@@ -1,5 +1,9 @@
 #pragma once
 
+namespace mediaelch {
+class ScrapeDialogConfiguration;
+}
+
 #include "scrapers/ScraperInfos.h"
 #include "scrapers/movie/MovieScraper.h"
 
@@ -14,7 +18,7 @@ class MusicSearch : public QDialog
     Q_OBJECT
 
 public:
-    explicit MusicSearch(QWidget* parent = nullptr);
+    explicit MusicSearch(mediaelch::ScrapeDialogConfiguration& config, QWidget* parent = nullptr);
     ~MusicSearch() override;
 
 public slots:

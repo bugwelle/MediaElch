@@ -1,4 +1,5 @@
 #include "MovieMultiScrapeDialog.h"
+#include "settings/ScrapeDialogConfiguration.h"
 #include "ui_MovieMultiScrapeDialog.h"
 
 #include "globals/Manager.h"
@@ -64,8 +65,8 @@ int MovieMultiScrapeDialog::exec()
     m_currentMovie = nullptr;
     m_executed = true;
 
-    ui->chkAutoSave->setChecked(Settings::instance()->multiScrapeSaveEach());
-    ui->chkOnlyImdb->setChecked(Settings::instance()->multiScrapeOnlyWithId());
+    ui->chkAutoSave->setChecked(m_scrapeConfiguration->multiScrapeSaveEach());
+    ui->chkOnlyImdb->setChecked(m_scrapeConfiguration->multiScrapeOnlyWithId());
 
     onScraperChanged(ui->comboScraper->currentIndex()); // calls startSearch()
 
@@ -79,9 +80,9 @@ void MovieMultiScrapeDialog::accept()
     MediaElch_Debug_Assert(m_queue.isEmpty());
     m_queue.clear(); // non-owned Movie*, so clear is fine
 
-    Settings::instance()->setMultiScrapeOnlyWithId(ui->chkOnlyImdb->isChecked());
-    Settings::instance()->setMultiScrapeSaveEach(ui->chkAutoSave->isChecked());
-    Settings::instance()->saveSettings();
+    m_scrapeConfiguration->setMultiScrapeOnlyWithId(ui->chkOnlyImdb->isChecked());
+    m_scrapeConfiguration->setMultiScrapeSaveEach(ui->chkAutoSave->isChecked());
+    m_scrapeConfiguration->saveSettings();
 
     QDialog::accept();
 }
@@ -96,9 +97,9 @@ void MovieMultiScrapeDialog::reject()
         qCInfo(generic) << "[Movie Multi Scraper] Aborted scraping; aborting downloads for current movie";
     }
 
-    Settings::instance()->setMultiScrapeOnlyWithId(ui->chkOnlyImdb->isChecked());
-    Settings::instance()->setMultiScrapeSaveEach(ui->chkAutoSave->isChecked());
-    Settings::instance()->saveSettings();
+    m_scrapeConfiguration->setMultiScrapeOnlyWithId(ui->chkOnlyImdb->isChecked());
+    m_scrapeConfiguration->setMultiScrapeSaveEach(ui->chkAutoSave->isChecked());
+    m_scrapeConfiguration->saveSettings();
 
     QDialog::reject();
 }
@@ -134,7 +135,7 @@ void MovieMultiScrapeDialog::setupScraperDropdown()
 
     // Setup new scraper dropdown
     // TODO(Andre): Add common scraper combo box; use it in MovieSearchWidget.cpp as well
-    const bool noAdultScrapers = !Settings::instance()->showAdultScrapers();
+    const bool noAdultScrapers = !m_scrapeConfiguration->showAdultScrapers();
     const auto& movieScrapers = Manager::instance()->scrapers().movieScrapers();
     for (const auto* scraper : movieScrapers) {
         if (noAdultScrapers && scraper->meta().isAdult) {
@@ -157,7 +158,7 @@ void MovieMultiScrapeDialog::setupScraperDropdown()
 int MovieMultiScrapeDialog::storedScraperIndex()
 {
     // TODO: Also make it use identifiers, not index
-    int index = Settings::instance()->currentMovieScraper();
+    int index = m_scrapeConfiguration->currentMovieScraper();
     return (index > 0 && index < ui->comboScraper->count()) ? index : 0;
 }
 
@@ -270,7 +271,7 @@ void MovieMultiScrapeDialog::scrapeNext()
     } else {
         // non-specific, generic scraper
         MovieSearchJob::Config config;
-        config.includeAdult = Settings::instance()->showAdultScrapers();
+        config.includeAdult = m_scrapeConfiguration->showAdultScrapers();
         config.query = m_currentMovie->title();
         config.locale = m_currentScraper->meta().defaultLocale;
         auto* searchJob = m_currentScraper->search(config);
@@ -375,7 +376,7 @@ void MovieMultiScrapeDialog::startNextCustomScraperSearch()
         MediaElch_Debug_Assert(nextScraper != nullptr);
 
         mediaelch::scraper::MovieSearchJob::Config config;
-        config.includeAdult = Settings::instance()->showAdultScrapers();
+        config.includeAdult = m_scrapeConfiguration->showAdultScrapers();
         config.locale = nextScraper->meta().defaultLocale;
 
         const bool isTmdbScraper = (m_currentScraper->meta().identifier == TmdbMovie::ID);
@@ -453,7 +454,7 @@ void MovieMultiScrapeDialog::updateInfoToLoad()
     bool allToggled = (m_infosToLoad.size() == enabledBoxCount);
     ui->chkUnCheckAll->setChecked(allToggled);
 
-    Settings::instance()->setScraperInfos(m_currentScraper->meta().identifier, m_infosToLoad);
+    m_scrapeConfiguration->setScraperInfos(m_currentScraper->meta().identifier, m_infosToLoad);
 
     ui->btnStartScraping->setEnabled(!m_infosToLoad.isEmpty());
 }
@@ -474,7 +475,7 @@ void MovieMultiScrapeDialog::toggleAllInfo(bool checked)
 void MovieMultiScrapeDialog::setCheckBoxesForCurrentScraper()
 {
     const QSet<MovieScraperInfo>& scraperSupports = m_currentScraper->meta().supportedDetails;
-    auto enabledInfos = Settings::instance()->scraperInfos<MovieScraperInfo>(m_currentScraper->meta().identifier);
+    auto enabledInfos = m_scrapeConfiguration->movieInfos(m_currentScraper->meta().identifier);
     if (enabledInfos.isEmpty()) {
         // It's always never wanted by users to not scrape anything; so in case of invalid
         // settings, enable all checkboxes.
@@ -510,7 +511,7 @@ void MovieMultiScrapeDialog::onScraperChanged(int index)
     MediaElch_Assert(m_currentScraper != nullptr);
 
     // Save currently used scraper.
-    Settings::instance()->setCurrentMovieScraper(index);
+    m_scrapeConfiguration->setCurrentMovieScraper(index);
 
     setCheckBoxesForCurrentScraper();
     setupLanguageDropdown();

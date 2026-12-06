@@ -1,5 +1,9 @@
 #pragma once
 
+namespace mediaelch {
+class ScrapeDialogConfiguration;
+}
+
 #include "globals/Globals.h"
 #include "scrapers/ScraperInfos.h"
 #include "scrapers/ScraperInterface.h"
@@ -17,7 +21,7 @@ class TvShowSearch : public QDialog
     Q_OBJECT
 
 public:
-    explicit TvShowSearch(QWidget* parent = nullptr);
+    explicit TvShowSearch(mediaelch::ScrapeDialogConfiguration& config, QWidget* parent = nullptr);
     ~TvShowSearch() override;
 
     void setSearchType(TvShowType type);

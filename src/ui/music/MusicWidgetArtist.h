@@ -1,5 +1,9 @@
 #pragma once
 
+namespace mediaelch {
+class ScrapeDialogConfiguration;
+}
+
 class ImageDialogConfiguration;
 
 #include "data/music/Artist.h"
@@ -21,6 +25,7 @@ class MusicWidgetArtist : public QWidget
     Q_OBJECT
 
 public:
+    void setScrapeConfiguration(mediaelch::ScrapeDialogConfiguration& config) { m_scrapeConfiguration = &config; }
     void setImageConfiguration(ImageDialogConfiguration& config) { m_imageConfiguration = &config; }
     explicit MusicWidgetArtist(QWidget* parent = nullptr);
     ~MusicWidgetArtist() override;
@@ -64,6 +69,7 @@ private slots:
     void onAlbumEdited(QTableWidgetItem* item);
 
 private:
+    mediaelch::ScrapeDialogConfiguration* m_scrapeConfiguration{nullptr};
     ImageDialogConfiguration* m_imageConfiguration{nullptr};
     Ui::MusicWidgetArtist* ui;
     QPointer<Artist> m_artist;

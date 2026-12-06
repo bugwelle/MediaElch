@@ -1,5 +1,9 @@
 #pragma once
 
+namespace mediaelch {
+class ScrapeDialogConfiguration;
+}
+
 #include "data/concert/Concert.h"
 #include "data/movie/Movie.h"
 #include "data/tv_show/TvShow.h"
@@ -24,6 +28,7 @@ class ImportDialog : public QDialog
     Q_OBJECT
 
 public:
+    void setScrapeConfiguration(mediaelch::ScrapeDialogConfiguration& config);
     explicit ImportDialog(QWidget* parent = nullptr);
     ~ImportDialog() override;
     void setFiles(QStringList files);
@@ -54,6 +59,7 @@ private slots:
     void onEpisodeDownloadFinished(DownloadManagerElement elem);
 
 private:
+    mediaelch::ScrapeDialogConfiguration* m_scrapeConfiguration{nullptr};
     Ui::ImportDialog* ui = nullptr;
     QString m_type;
     QPointer<Movie> m_movie;

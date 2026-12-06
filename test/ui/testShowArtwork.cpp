@@ -1,6 +1,7 @@
 #include "test/test_helpers.h"
 
 #include "globals/Manager.h"
+#include "settings/MediaEditorConfiguration.h"
 #include "ui/small_widgets/ClosableImage.h"
 #include "ui/tv_show/TvShowWidgetTvShow.h"
 

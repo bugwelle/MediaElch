@@ -1,5 +1,9 @@
 #pragma once
 
+namespace mediaelch {
+class ScrapeDialogConfiguration;
+}
+
 #include "data/movie/Movie.h"
 #include "scrapers/ScraperResult.h"
 #include "scrapers/movie/MovieIdentifier.h"
@@ -25,6 +29,7 @@ class MovieMultiScrapeDialog : public QDialog
     Q_OBJECT
 
 public:
+    void setScrapeConfiguration(mediaelch::ScrapeDialogConfiguration& config) { m_scrapeConfiguration = &config; }
     explicit MovieMultiScrapeDialog(QWidget* parent = nullptr);
     ~MovieMultiScrapeDialog() override;
 
@@ -49,6 +54,7 @@ private slots:
     void onLanguageChanged();
 
 private:
+    mediaelch::ScrapeDialogConfiguration* m_scrapeConfiguration{nullptr};
     void setupLanguageDropdown();
     void setupScraperDropdown();
     void showError(const QString& message);

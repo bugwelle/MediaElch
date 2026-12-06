@@ -308,6 +308,7 @@ void DownloadsWidget::updateImportsList(const QMap<QString, mediaelch::DownloadF
         ui->tableImports->setCellWidget(row, 4, importDetail);
 
         auto* actions = new ImportActions(this);
+        actions->setScrapeConfiguration(*m_scrapeConfiguration);
         actions->setButtonEnabled(false);
         actions->setBaseName(it.value().baseName);
         ui->tableImports->setCellWidget(row, 5, actions);
@@ -511,4 +512,10 @@ void DownloadsWidget::onScanFinished(mediaelch::DownloadFileSearcher* searcher)
 
     const bool hasDownloads = !packages.isEmpty() || !imports.isEmpty();
     emit sigScanFinished(hasDownloads);
+}
+
+void DownloadsWidget::setScrapeConfiguration(mediaelch::ScrapeDialogConfiguration& config)
+{
+    m_scrapeConfiguration = &config;
+    m_makeMkvDialog->setScrapeConfiguration(config);
 }

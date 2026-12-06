@@ -431,7 +431,7 @@ void MovieWidget::startScraperSearch()
 
     // TODO: Don't use "this", because we don't want to inherit the stylesheet,
     // but we can't pass "nullptr", because otherwise there won't be a modal.
-    auto* searchWidget = new MovieSearch(MainWindow::instance());
+    auto* searchWidget = new MovieSearch(*m_scrapeConfiguration, MainWindow::instance());
     searchWidget->execWithSearch(m_movie->title(), m_movie->imdbId(), m_movie->tmdbId());
 
     if (searchWidget->result() != QDialog::Accepted) {

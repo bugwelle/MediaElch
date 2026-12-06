@@ -1,4 +1,5 @@
 #include "MusicSearchWidget.h"
+#include "settings/ScrapeDialogConfiguration.h"
 #include "ui_MusicSearchWidget.h"
 
 #include "globals/Manager.h"
@@ -6,8 +7,7 @@
 #include "scrapers/music/MusicScraper.h"
 #include "ui/small_widgets/MyLabel.h"
 
-MusicSearchWidget::MusicSearchWidget(QWidget* parent) :
-    QWidget(parent), ui(new Ui::MusicSearchWidget)
+MusicSearchWidget::MusicSearchWidget(QWidget* parent) : QWidget(parent), ui(new Ui::MusicSearchWidget)
 {
     ui->setupUi(this);
     // Must not be moved into the member initializer list: ui->results only exists after setupUi().
@@ -223,7 +223,7 @@ void MusicSearchWidget::chkToggled()
     ui->chkUnCheckAll->setChecked(allToggled);
 
     int scraperNo = ui->comboScraper->itemData(ui->comboScraper->currentIndex(), Qt::UserRole).toInt();
-    Settings::instance()->setScraperInfos(m_type + "/" + QString::number(scraperNo), m_infosToLoad);
+    m_scrapeConfiguration->setScraperInfos(m_type + "/" + QString::number(scraperNo), m_infosToLoad);
 }
 
 void MusicSearchWidget::chkAllToggled(bool toggled)
@@ -259,8 +259,7 @@ QSet<MusicScraperInfo> MusicSearchWidget::infosToLoad()
 void MusicSearchWidget::setCheckBoxesEnabled(QSet<MusicScraperInfo> scraperSupports)
 {
     int scraperNo = ui->comboScraper->itemData(ui->comboScraper->currentIndex(), Qt::UserRole).toInt();
-    QSet<MusicScraperInfo> infos =
-        Settings::instance()->scraperInfos<MusicScraperInfo>(m_type + "/" + QString::number(scraperNo));
+    QSet<MusicScraperInfo> infos = m_scrapeConfiguration->musicInfos(m_type + "/" + QString::number(scraperNo));
 
     for (MyCheckBox* box : ui->groupBox->findChildren<MyCheckBox*>()) {
         box->setEnabled(scraperSupports.contains(MusicScraperInfo(box->myData().toInt())));

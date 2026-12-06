@@ -1,5 +1,9 @@
 #pragma once
 
+namespace mediaelch {
+class ScrapeDialogConfiguration;
+}
+
 #include "data/tv_show/TvShow.h"
 
 #include <QWidget>
@@ -13,6 +17,7 @@ class ImportActions : public QWidget
     Q_OBJECT
 
 public:
+    void setScrapeConfiguration(mediaelch::ScrapeDialogConfiguration& config) { m_scrapeConfiguration = &config; }
     explicit ImportActions(QWidget* parent = nullptr);
     ~ImportActions() override;
     void setButtonEnabled(bool enabled);
@@ -38,6 +43,7 @@ private slots:
     void onDelete();
 
 private:
+    mediaelch::ScrapeDialogConfiguration* m_scrapeConfiguration{nullptr};
     Ui::ImportActions* ui;
     QString m_baseName;
     QString m_type;

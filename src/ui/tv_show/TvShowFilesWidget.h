@@ -1,5 +1,9 @@
 #pragma once
 
+namespace mediaelch {
+class ScrapeDialogConfiguration;
+}
+
 #include "data/Filter.h"
 #include "data/tv_show/TvShow.h"
 #include "data/tv_show/TvShowEpisode.h"
@@ -26,6 +30,7 @@ class TvShowFilesWidget : public QWidget
     Q_OBJECT
 
 public:
+    void setScrapeConfiguration(mediaelch::ScrapeDialogConfiguration& config) { m_scrapeConfiguration = &config; }
     explicit TvShowFilesWidget(QWidget* parent = nullptr);
     ~TvShowFilesWidget() override;
 
@@ -66,6 +71,7 @@ private slots:
     void playEpisode(QModelIndex idx);
 
 private:
+    mediaelch::ScrapeDialogConfiguration* m_scrapeConfiguration{nullptr};
     void setupContextMenu();
     void emitSelected(QModelIndex proxyIndex);
     void forEachSelectedItem(std::function<void(TvShowBaseModelItem&)> callback);

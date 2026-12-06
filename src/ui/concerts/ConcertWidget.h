@@ -1,6 +1,10 @@
 #pragma once
 
 namespace mediaelch {
+class ScrapeDialogConfiguration;
+}
+
+namespace mediaelch {
 class MediaEditorConfiguration;
 }
 
@@ -30,6 +34,7 @@ class ConcertWidget : public QWidget
     Q_OBJECT
 
 public:
+    void setScrapeConfiguration(mediaelch::ScrapeDialogConfiguration& config) { m_scrapeConfiguration = &config; }
     void setEditorConfiguration(mediaelch::MediaEditorConfiguration& config) { m_editorConfiguration = &config; }
     void setImageConfiguration(ImageDialogConfiguration& config) { m_imageConfiguration = &config; }
     explicit ConcertWidget(QWidget* parent = nullptr);
@@ -86,6 +91,7 @@ private slots:
     void updateImage(ImageType imageType, ClosableImage* image);
 
 private:
+    mediaelch::ScrapeDialogConfiguration* m_scrapeConfiguration{nullptr};
     mediaelch::MediaEditorConfiguration* m_editorConfiguration{nullptr};
     ImageDialogConfiguration* m_imageConfiguration{nullptr};
     Ui::ConcertWidget* ui;

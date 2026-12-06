@@ -1,5 +1,9 @@
 #pragma once
 
+namespace mediaelch {
+class ScrapeDialogConfiguration;
+}
+
 #include "data/Locale.h"
 #include "globals/Globals.h"
 #include "scrapers/ScraperInfos.h"
@@ -25,6 +29,7 @@ class ConcertSearchWidget : public QWidget
     Q_OBJECT
 
 public:
+    void setScrapeConfiguration(mediaelch::ScrapeDialogConfiguration& config);
     explicit ConcertSearchWidget(QWidget* parent = nullptr);
     ~ConcertSearchWidget() override;
 
@@ -56,6 +61,7 @@ private slots:
     void onLanguageChanged();
 
 private:
+    mediaelch::ScrapeDialogConfiguration* m_scrapeConfiguration{nullptr};
     void setupScraperDropdown();
     void setupLanguageDropdown();
     void showError(const QString& message);

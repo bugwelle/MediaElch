@@ -1,9 +1,11 @@
 #include "MusicSearch.h"
 #include "ui_MusicSearch.h"
 
-MusicSearch::MusicSearch(QWidget* parent) : QDialog(parent), ui(new Ui::MusicSearch)
+MusicSearch::MusicSearch(mediaelch::ScrapeDialogConfiguration& config, QWidget* parent) :
+    QDialog(parent), ui(new Ui::MusicSearch)
 {
     ui->setupUi(this);
+    ui->musicSearchWidget->setScrapeConfiguration(config);
 
 #ifdef Q_OS_MACOS
     setWindowFlags((windowFlags() & ~Qt::WindowType_Mask) | Qt::Sheet);

@@ -275,7 +275,7 @@ void ConcertWidget::onStartScraperSearch()
 
     // TODO: Don't use "this", because we don't want to inherit the stylesheet,
     // but we can't pass "nullptr", because otherwise there won't be a modal.
-    auto* searchWidget = new ConcertSearch(MainWindow::instance());
+    auto* searchWidget = new ConcertSearch(*m_scrapeConfiguration, MainWindow::instance());
     searchWidget->execWithSearch(m_concert->title());
 
     if (searchWidget->result() == QDialog::Accepted) {

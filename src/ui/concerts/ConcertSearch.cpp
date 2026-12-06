@@ -5,9 +5,11 @@
 
 #include "globals/Manager.h"
 
-ConcertSearch::ConcertSearch(QWidget* parent) : QDialog(parent), ui(new Ui::ConcertSearch)
+ConcertSearch::ConcertSearch(mediaelch::ScrapeDialogConfiguration& config, QWidget* parent) :
+    QDialog(parent), ui(new Ui::ConcertSearch)
 {
     ui->setupUi(this);
+    ui->concertSearchWidget->setScrapeConfiguration(config);
 
 #ifdef Q_OS_MACOS
     setWindowFlags((windowFlags() & ~Qt::WindowType_Mask) | Qt::Sheet);

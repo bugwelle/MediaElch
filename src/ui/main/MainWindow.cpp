@@ -1,4 +1,7 @@
 #include "MainWindow.h"
+#include "ui/import/DownloadsWidget.h"
+#include "ui/movies/MovieFilesWidget.h"
+#include "ui/tv_show/TvShowFilesWidget.h"
 #include "ui_MainWindow.h"
 
 #include "ui/concerts/ConcertWidget.h"
@@ -66,7 +69,7 @@ MainWindow* MainWindow::m_instance = nullptr;
 
 
 MainWindowConfiguration::MainWindowConfiguration(Settings& settings) :
-    imageDialog{settings}, mediaEditor{settings}, m_settings{settings}
+    scrapeDialog{settings}, imageDialog{settings}, mediaEditor{settings}, m_settings{settings}
 {
 }
 
@@ -147,6 +150,34 @@ MainWindow::MainWindow(MainWindowConfiguration& settings, QWidget* parent) :
 #endif
 
     ui->setupUi(this);
+    for (ConcertWidget* widget : findChildren<ConcertWidget*>()) {
+        widget->setScrapeConfiguration(m_settings.scrapeDialog);
+    }
+    for (DownloadsWidget* widget : findChildren<DownloadsWidget*>()) {
+        widget->setScrapeConfiguration(m_settings.scrapeDialog);
+    }
+    for (MovieFilesWidget* widget : findChildren<MovieFilesWidget*>()) {
+        widget->setScrapeConfiguration(m_settings.scrapeDialog);
+    }
+    for (MovieWidget* widget : findChildren<MovieWidget*>()) {
+        widget->setScrapeConfiguration(m_settings.scrapeDialog);
+    }
+    for (MusicWidgetAlbum* widget : findChildren<MusicWidgetAlbum*>()) {
+        widget->setScrapeConfiguration(m_settings.scrapeDialog);
+    }
+    for (MusicWidgetArtist* widget : findChildren<MusicWidgetArtist*>()) {
+        widget->setScrapeConfiguration(m_settings.scrapeDialog);
+    }
+    for (TvShowFilesWidget* widget : findChildren<TvShowFilesWidget*>()) {
+        widget->setScrapeConfiguration(m_settings.scrapeDialog);
+    }
+    for (TvShowWidgetEpisode* widget : findChildren<TvShowWidgetEpisode*>()) {
+        widget->setScrapeConfiguration(m_settings.scrapeDialog);
+    }
+    for (TvShowWidgetTvShow* widget : findChildren<TvShowWidgetTvShow*>()) {
+        widget->setScrapeConfiguration(m_settings.scrapeDialog);
+    }
+
     for (MovieWidget* widget : findChildren<MovieWidget*>()) {
         widget->setEditorConfiguration(m_settings.mediaEditor);
     }

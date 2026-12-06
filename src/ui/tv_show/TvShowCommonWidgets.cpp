@@ -1,13 +1,14 @@
 #include "ui/tv_show/TvShowCommonWidgets.h"
 
 #include "log/Log.h"
-#include "settings/Settings.h"
 #include "ui/small_widgets/MyCheckBox.h"
 
 void TvShowCommonWidgets::toggleInfoBoxesForScraper(const mediaelch::scraper::TvScraper& scraper,
     TvShowUpdateType type,
     QGroupBox* showInfosGroupBox,
-    QGroupBox* episodeInfosGroupBox)
+    QGroupBox* episodeInfosGroupBox,
+    const QSet<ShowScraperInfo>& showInfos,
+    const QSet<EpisodeScraperInfo>& episodeInfos)
 {
     const bool enableShow = isShowUpdateType(type);
     const bool enableEpisode = isEpisodeUpdateType(type);
@@ -17,8 +18,6 @@ void TvShowCommonWidgets::toggleInfoBoxesForScraper(const mediaelch::scraper::Tv
     showInfosGroupBox->setEnabled(enableShow);
 
     const auto& meta = scraper.meta();
-    const auto showInfos = Settings::instance()->scraperInfosShow(meta.identifier);
-    const auto episodeInfos = Settings::instance()->scraperInfosEpisode(meta.identifier);
 
     const bool showBlocked = showInfosGroupBox->blockSignals(true);
     const bool episodeBlocked = episodeInfosGroupBox->blockSignals(true);

@@ -96,6 +96,7 @@ void ImportActions::onImport()
     // Don't set the parent because it will only inherit its stylesheet...
     // We delete the dialog in this function so that is fine.
     auto* importDialog = new ImportDialog();
+    importDialog->setScrapeConfiguration(*m_scrapeConfiguration);
     importDialog->setFiles(files());
     importDialog->setExtraFiles(extraFiles());
 

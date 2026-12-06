@@ -8,9 +8,11 @@
 
 using namespace mediaelch::scraper;
 
-TvShowSearch::TvShowSearch(QWidget* parent) : QDialog(parent), ui(new Ui::TvShowSearch)
+TvShowSearch::TvShowSearch(mediaelch::ScrapeDialogConfiguration& config, QWidget* parent) :
+    QDialog(parent), ui(new Ui::TvShowSearch)
 {
     ui->setupUi(this);
+    ui->tvShowSearchWidget->setScrapeConfiguration(config);
 
 #ifdef Q_OS_MACOS
     setWindowFlags((windowFlags() & ~Qt::WindowType_Mask) | Qt::Sheet);

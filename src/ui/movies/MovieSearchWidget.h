@@ -1,5 +1,9 @@
 #pragma once
 
+namespace mediaelch {
+class ScrapeDialogConfiguration;
+}
+
 #include "data/ImdbId.h"
 #include "data/TmdbId.h"
 #include "globals/Globals.h"
@@ -25,6 +29,7 @@ class MovieSearchWidget : public QWidget
     Q_OBJECT
 
 public:
+    void setScrapeConfiguration(mediaelch::ScrapeDialogConfiguration& config) { m_scrapeConfiguration = &config; }
     explicit MovieSearchWidget(QWidget* parent = nullptr);
     ~MovieSearchWidget() override;
 
@@ -75,6 +80,7 @@ private slots:
     void onCustomMovieScraperSelected();
 
 private:
+    mediaelch::ScrapeDialogConfiguration* m_scrapeConfiguration{nullptr};
     bool isCustomScrapingInProgress() { return !m_customScrapersLeft.isEmpty(); }
 
     void abortAndClearResults();

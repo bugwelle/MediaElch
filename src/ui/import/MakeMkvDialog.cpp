@@ -1,4 +1,5 @@
 #include "MakeMkvDialog.h"
+#include "settings/ScrapeDialogConfiguration.h"
 #include "ui_MakeMkvDialog.h"
 
 #include "database/MoviePersistence.h"
@@ -235,7 +236,7 @@ void MakeMkvDialog::onMovieChosen()
     if (ui->movieSearchWidget->scraperId() == CustomMovieScraper::ID) {
         // TODO ANDRE
         // ids = ui->movieSearchWidget->customScraperIds();
-        infosToLoad = Settings::instance()->scraperInfos<MovieScraperInfo>(CustomMovieScraper::ID);
+        infosToLoad = m_scrapeConfiguration->movieInfos(CustomMovieScraper::ID);
     }
 
     if (m_movie != nullptr) {
@@ -406,4 +407,10 @@ void MakeMkvDialog::onImportProgress(int value, int max)
 {
     ui->progressBar->setValue(value);
     ui->progressBar->setMaximum(max);
+}
+
+void MakeMkvDialog::setScrapeConfiguration(mediaelch::ScrapeDialogConfiguration& config)
+{
+    m_scrapeConfiguration = &config;
+    ui->movieSearchWidget->setScrapeConfiguration(config);
 }

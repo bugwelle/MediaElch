@@ -1,4 +1,5 @@
 #include "TvShowMultiScrapeDialog.h"
+#include "settings/ScrapeDialogConfiguration.h"
 #include "ui_TvShowMultiScrapeDialog.h"
 
 #include "globals/Manager.h"
@@ -184,8 +185,8 @@ int TvShowMultiScrapeDialog::exec()
 
     adjustSize();
 
-    ui->chkAutoSave->setChecked(Settings::instance()->multiScrapeSaveEach());
-    ui->chkOnlyId->setChecked(Settings::instance()->multiScrapeOnlyWithId());
+    ui->chkAutoSave->setChecked(m_scrapeConfiguration->multiScrapeSaveEach());
+    ui->chkOnlyId->setChecked(m_scrapeConfiguration->multiScrapeOnlyWithId());
 
     setupScraperDropdown();
     setupLanguageDropdown();
@@ -201,9 +202,9 @@ int TvShowMultiScrapeDialog::exec()
 
 void TvShowMultiScrapeDialog::accept()
 {
-    Settings::instance()->setMultiScrapeOnlyWithId(ui->chkOnlyId->isChecked());
-    Settings::instance()->setMultiScrapeSaveEach(ui->chkAutoSave->isChecked());
-    Settings::instance()->saveSettings();
+    m_scrapeConfiguration->setMultiScrapeOnlyWithId(ui->chkOnlyId->isChecked());
+    m_scrapeConfiguration->setMultiScrapeSaveEach(ui->chkAutoSave->isChecked());
+    m_scrapeConfiguration->saveSettings();
     QDialog::accept();
 }
 
@@ -211,9 +212,9 @@ void TvShowMultiScrapeDialog::reject()
 {
     m_downloadManager->abortDownloads();
 
-    Settings::instance()->setMultiScrapeOnlyWithId(ui->chkOnlyId->isChecked());
-    Settings::instance()->setMultiScrapeSaveEach(ui->chkAutoSave->isChecked());
-    Settings::instance()->saveSettings();
+    m_scrapeConfiguration->setMultiScrapeOnlyWithId(ui->chkOnlyId->isChecked());
+    m_scrapeConfiguration->setMultiScrapeSaveEach(ui->chkAutoSave->isChecked());
+    m_scrapeConfiguration->saveSettings();
     QDialog::reject();
 }
 
@@ -237,7 +238,7 @@ void TvShowMultiScrapeDialog::onShowInfoToggled()
     if (isShowUpdateType(updateType())) {
         // only store details if we want to load the show
         // otherwise these details will be lost because all checkboxes may be unchecked
-        Settings::instance()->setScraperInfosShow(m_currentScraper->meta().identifier, m_showDetailsToLoad);
+        m_scrapeConfiguration->setScraperInfosShow(m_currentScraper->meta().identifier, m_showDetailsToLoad);
     }
 }
 
@@ -261,7 +262,7 @@ void TvShowMultiScrapeDialog::onEpisodeInfoToggled()
     if (isEpisodeUpdateType(updateType())) {
         // only store details if we want to load episodes
         // otherwise these details will be lost because all checkboxes may be unchecked
-        Settings::instance()->setScraperInfosEpisode(m_currentScraper->meta().identifier, m_episodeDetailsToLoad);
+        m_scrapeConfiguration->setScraperInfosEpisode(m_currentScraper->meta().identifier, m_episodeDetailsToLoad);
     }
 }
 
@@ -371,7 +372,7 @@ void TvShowMultiScrapeDialog::scrapeNext()
             searchQuery = ShowSearchJob::extractTitleAndYear(searchQuery).first;
 
             logToUser(tr("Search for TV show \"%1\" because no valid ID was found.").arg(searchQuery));
-            ShowSearchJob::Config config{searchQuery, m_currentLanguage, Settings::instance()->showAdultScrapers()};
+            ShowSearchJob::Config config{searchQuery, m_currentLanguage, m_scrapeConfiguration->showAdultScrapers()};
             auto* searchJob = m_currentScraper->search(config);
             connect(searchJob, &ShowSearchJob::searchFinished, this, &TvShowMultiScrapeDialog::onSearchFinished);
             searchJob->start();
@@ -412,7 +413,7 @@ void TvShowMultiScrapeDialog::scrapeNext()
             ShowSearchJob::Config config{
                 m_currentEpisode->tvShow()->title(),
                 m_currentLanguage,
-                Settings::instance()->showAdultScrapers(),
+                m_scrapeConfiguration->showAdultScrapers(),
             };
             auto* searchJob = m_currentScraper->search(config);
             connect(searchJob, &ShowSearchJob::searchFinished, this, &TvShowMultiScrapeDialog::onSearchFinished);
@@ -650,7 +651,7 @@ void TvShowMultiScrapeDialog::onLoadDone(TvShow* show, QMap<ImageType, QVector<P
         }
     }
 
-    if (m_showDetailsToLoad.contains(ShowScraperInfo::Actors) && Settings::instance()->downloadActorImages()) {
+    if (m_showDetailsToLoad.contains(ShowScraperInfo::Actors) && m_scrapeConfiguration->downloadActorImages()) {
         for (Actor* actor : show->actors()) {
             if (actor->thumb.isEmpty()) {
                 continue;
@@ -743,13 +744,17 @@ void TvShowMultiScrapeDialog::onDownloadFinished(DownloadManagerElement elem)
 void TvShowMultiScrapeDialog::setupSeasonOrderComboBox()
 {
     m_seasonOrder = TvShowCommonWidgets::setupSeasonOrderComboBox(
-        *m_currentScraper, Settings::instance()->seasonOrder(), ui->comboSeasonOrder);
+        *m_currentScraper, m_scrapeConfiguration->seasonOrder(), ui->comboSeasonOrder);
 }
 
 void TvShowMultiScrapeDialog::updateCheckBoxes()
 {
-    TvShowCommonWidgets::toggleInfoBoxesForScraper(
-        *m_currentScraper, updateType(), ui->showInfosGroupBox, ui->episodeInfosGroupBox);
+    TvShowCommonWidgets::toggleInfoBoxesForScraper(*m_currentScraper,
+        updateType(),
+        ui->showInfosGroupBox,
+        ui->episodeInfosGroupBox,
+        m_scrapeConfiguration->scraperInfosShow(m_currentScraper->meta().identifier),
+        m_scrapeConfiguration->scraperInfosEpisode(m_currentScraper->meta().identifier));
 
     onShowInfoToggled();
     onEpisodeInfoToggled();
@@ -772,7 +777,7 @@ void TvShowMultiScrapeDialog::onScraperChanged(int index)
     }
 
     // Save so that the scraper is auto-selected the next time.
-    Settings::instance()->setCurrentTvShowScraper(scraperId);
+    m_scrapeConfiguration->setCurrentTvShowScraper(scraperId);
 
     setupLanguageDropdown();
     setupSeasonOrderComboBox();
@@ -799,7 +804,7 @@ void TvShowMultiScrapeDialog::onSeasonOrderChanged(int index)
         return;
     }
     m_seasonOrder = SeasonOrder(order);
-    Settings::instance()->setSeasonOrder(m_seasonOrder);
+    m_scrapeConfiguration->setSeasonOrder(m_seasonOrder);
 }
 
 void TvShowMultiScrapeDialog::showError(const QString& message)
@@ -821,7 +826,7 @@ void TvShowMultiScrapeDialog::setupScraperDropdown()
     }
 
     // Get the last selected scraper.
-    const QString& currentScraperId = Settings::instance()->currentTvShowScraper();
+    const QString& currentScraperId = m_scrapeConfiguration->currentTvShowScraper();
     mediaelch::scraper::TvScraper* currentScraper = Manager::instance()->scrapers().tvScraper(currentScraperId);
 
     // The ID may not be a valid scraper. Default to first available scraper.
@@ -872,7 +877,7 @@ void TvShowMultiScrapeDialog::onEpisodeLoadDone()
         addedNewDownload = true;
     }
 
-    if (m_episodeDetailsToLoad.contains(EpisodeScraperInfo::Actors) && Settings::instance()->downloadActorImages()) {
+    if (m_episodeDetailsToLoad.contains(EpisodeScraperInfo::Actors) && m_scrapeConfiguration->downloadActorImages()) {
         for (Actor* actor : episode->actors()) {
             if (actor->thumb.isEmpty()) {
                 continue;

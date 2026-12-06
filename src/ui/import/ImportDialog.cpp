@@ -1,4 +1,5 @@
 #include "ImportDialog.h"
+#include "settings/ScrapeDialogConfiguration.h"
 #include "ui_ImportDialog.h"
 
 #include "database/ConcertPersistence.h"
@@ -277,7 +278,7 @@ void ImportDialog::onMovieChosen()
     QSet<MovieScraperInfo> infosToLoad = ui->movieSearchWidget->infosToLoad();
     if (ui->movieSearchWidget->scraperId() == CustomMovieScraper::ID) {
         // TODO ANDRE: ids = ui->movieSearchWidget->customScraperIds();
-        infosToLoad = Settings::instance()->scraperInfos<MovieScraperInfo>(CustomMovieScraper::ID);
+        infosToLoad = m_scrapeConfiguration->movieInfos(CustomMovieScraper::ID);
     }
 
     if (m_movie != nullptr) {
@@ -715,4 +716,12 @@ void ImportDialog::onMovingFilesFinished()
 
     ui->btnReject->setVisible(false);
     ui->btnAccept->setVisible(true);
+}
+
+void ImportDialog::setScrapeConfiguration(mediaelch::ScrapeDialogConfiguration& config)
+{
+    m_scrapeConfiguration = &config;
+    ui->movieSearchWidget->setScrapeConfiguration(config);
+    ui->concertSearchWidget->setScrapeConfiguration(config);
+    ui->tvShowSearchWidget->setScrapeConfiguration(config);
 }

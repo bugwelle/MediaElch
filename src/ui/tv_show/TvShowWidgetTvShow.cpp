@@ -510,7 +510,7 @@ void TvShowWidgetTvShow::onStartScraperSearch()
 
     // TODO: Don't use "this", because we don't want to inherit the stylesheet,
     // but we can't pass "nullptr", because otherwise there won't be a modal.
-    auto* searchWidget = new TvShowSearch(MainWindow::instance());
+    auto* searchWidget = new TvShowSearch(*m_scrapeConfiguration, MainWindow::instance());
     searchWidget->setSearchType(TvShowType::TvShow);
     searchWidget->execWithSearch(m_show->title());
 

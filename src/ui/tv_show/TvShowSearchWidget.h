@@ -1,5 +1,9 @@
 #pragma once
 
+namespace mediaelch {
+class ScrapeDialogConfiguration;
+}
+
 #include "data/tv_show/SeasonOrder.h"
 #include "globals/Globals.h"
 #include "scrapers/ScraperInfos.h"
@@ -19,6 +23,7 @@ class TvShowSearchWidget : public QWidget
     Q_OBJECT
 
 public:
+    void setScrapeConfiguration(mediaelch::ScrapeDialogConfiguration& config);
     explicit TvShowSearchWidget(QWidget* parent = nullptr);
     ~TvShowSearchWidget() override;
 
@@ -72,6 +77,7 @@ private slots:
     void onLanguageChanged();
 
 private:
+    mediaelch::ScrapeDialogConfiguration* m_scrapeConfiguration{nullptr};
     void setupSeasonOrderComboBox();
     void setupScraperDropdown();
     void setupLanguageDropdown();

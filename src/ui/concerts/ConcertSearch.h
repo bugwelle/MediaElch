@@ -1,5 +1,9 @@
 #pragma once
 
+namespace mediaelch {
+class ScrapeDialogConfiguration;
+}
+
 #include "data/TmdbId.h"
 #include "scrapers/ScraperInfos.h"
 
@@ -20,7 +24,7 @@ class ConcertSearch : public QDialog
     Q_OBJECT
 
 public:
-    explicit ConcertSearch(QWidget* parent = nullptr);
+    explicit ConcertSearch(mediaelch::ScrapeDialogConfiguration& config, QWidget* parent = nullptr);
     ~ConcertSearch() override;
 
 public slots:

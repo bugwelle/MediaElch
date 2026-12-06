@@ -15,7 +15,9 @@ public:
     static void toggleInfoBoxesForScraper(const mediaelch::scraper::TvScraper& scraper,
         TvShowUpdateType type,
         QGroupBox* showInfosGroupBox,
-        QGroupBox* episodeInfosGroupBox);
+        QGroupBox* episodeInfosGroupBox,
+        const QSet<ShowScraperInfo>& showInfos,
+        const QSet<EpisodeScraperInfo>& episodeInfos);
 
     /// \brief Fills the given combo box with season order items and returns the selected/active type.
     static SeasonOrder setupSeasonOrderComboBox(const mediaelch::scraper::TvScraper& scraper,

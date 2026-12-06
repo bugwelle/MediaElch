@@ -1,5 +1,9 @@
 #pragma once
 
+namespace mediaelch {
+class ScrapeDialogConfiguration;
+}
+
 #include "data/tv_show/TvShow.h"
 #include "data/tv_show/TvShowEpisode.h"
 #include "network/DownloadManager.h"
@@ -21,6 +25,7 @@ class TvShowMultiScrapeDialog : public QDialog
     Q_OBJECT
 
 public:
+    void setScrapeConfiguration(mediaelch::ScrapeDialogConfiguration& config) { m_scrapeConfiguration = &config; }
     TvShowMultiScrapeDialog(QVector<TvShow*> shows, QVector<TvShowEpisode*> episodes, QWidget* parent = nullptr);
     ~TvShowMultiScrapeDialog() override;
 
@@ -51,6 +56,7 @@ private slots:
     void onSeasonOrderChanged(int index);
 
 private:
+    mediaelch::ScrapeDialogConfiguration* m_scrapeConfiguration{nullptr};
     Ui::TvShowMultiScrapeDialog* ui;
     QVector<TvShow*> m_shows;
     QVector<TvShowEpisode*> m_episodes;
