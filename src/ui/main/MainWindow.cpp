@@ -72,6 +72,7 @@ MainWindowConfiguration::MainWindowConfiguration(Settings& settings) :
     scrapeDialog{settings},
     renaming{settings},
     importUi{settings},
+    libraryUi{settings},
     imageDialog{settings},
     mediaEditor{settings},
     m_settings{settings}
@@ -155,6 +156,9 @@ MainWindow::MainWindow(MainWindowConfiguration& settings, QWidget* parent) :
 #endif
 
     ui->setupUi(this);
+    ui->movieFilesWidget->setLibraryConfiguration(m_settings.libraryUi);
+    ui->tvShowFilesWidget->setLibraryConfiguration(m_settings.libraryUi);
+    ui->movieDuplicatesWidget->setLibraryConfiguration(m_settings.libraryUi);
     for (ConcertWidget* widget : findChildren<ConcertWidget*>()) {
         widget->setScrapeConfiguration(m_settings.scrapeDialog);
     }

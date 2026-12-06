@@ -400,6 +400,7 @@ SOURCES += \
     src/settings/ScrapeDialogConfiguration.cpp \
     src/settings/RenamingConfiguration.cpp \
     src/settings/ImportUiConfiguration.cpp \
+    src/settings/LibraryUiConfiguration.cpp \
     src/settings/ImportSettings.cpp \
     src/settings/KodiSyncSettings.cpp \
     src/settings/KodiXmlSettings.cpp \
@@ -831,6 +832,7 @@ HEADERS += Version.h \
     src/settings/ScrapeDialogConfiguration.h \
     src/settings/RenamingConfiguration.h \
     src/settings/ImportUiConfiguration.h \
+    src/settings/LibraryUiConfiguration.h \
     src/settings/ImportSettings.h \
     src/settings/KodiSyncSettings.h \
     src/settings/KodiXmlSettings.h \

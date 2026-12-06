@@ -1,4 +1,5 @@
 #include "MovieDuplicates.h"
+#include "settings/LibraryUiConfiguration.h"
 #include "ui_MovieDuplicates.h"
 
 #include "data/movie/Movie.h"
@@ -17,12 +18,6 @@
 MovieDuplicates::MovieDuplicates(QWidget* parent) : QWidget(parent), ui(new Ui::MovieDuplicates)
 {
     ui->setupUi(this);
-
-    if (!Settings::instance()->movieDuplicatesSplitterState().isNull()) {
-        ui->splitter->restoreState(Settings::instance()->movieDuplicatesSplitterState());
-    } else {
-        ui->splitter->setSizes(QList<int>{200, 600});
-    }
 
     m_movieProxyModel = new MovieProxyModel(this);
     m_movieProxyModel->setSourceModel(Manager::instance()->movieModel());
@@ -57,7 +52,9 @@ MovieDuplicates::MovieDuplicates(QWidget* parent) : QWidget(parent), ui(new Ui::
 
 MovieDuplicates::~MovieDuplicates()
 {
-    Settings::instance()->setMovieDuplicatesSplitterState(ui->splitter->saveState());
+    if (m_libraryConfiguration != nullptr) {
+        m_libraryConfiguration->setMovieDuplicatesSplitterState(ui->splitter->saveState());
+    }
     delete ui;
 }
 
@@ -204,4 +201,14 @@ Movie* MovieDuplicates::activeMovie()
     }
 
     return nullptr;
+}
+
+void MovieDuplicates::setLibraryConfiguration(mediaelch::LibraryUiConfiguration& config)
+{
+    m_libraryConfiguration = &config;
+    if (!m_libraryConfiguration->movieDuplicatesSplitterState().isNull()) {
+        ui->splitter->restoreState(m_libraryConfiguration->movieDuplicatesSplitterState());
+    } else {
+        ui->splitter->setSizes(QList<int>{200, 600});
+    }
 }

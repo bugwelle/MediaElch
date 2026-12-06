@@ -1,5 +1,9 @@
 #pragma once
 
+namespace mediaelch {
+class LibraryUiConfiguration;
+}
+
 #include <QMap>
 #include <QModelIndex>
 #include <QVector>
@@ -18,6 +22,7 @@ class MovieDuplicates : public QWidget
     Q_OBJECT
 
 public:
+    void setLibraryConfiguration(mediaelch::LibraryUiConfiguration& config);
     explicit MovieDuplicates(QWidget* parent = nullptr);
     ~MovieDuplicates() override;
 
@@ -35,6 +40,7 @@ private slots:
     void onJumpToMovie(const QModelIndex& index);
 
 private:
+    mediaelch::LibraryUiConfiguration* m_libraryConfiguration{nullptr};
     void createContextMenu();
     Movie* activeMovie();
 

@@ -1,4 +1,5 @@
 #include "TvShowFilesWidget.h"
+#include "settings/LibraryUiConfiguration.h"
 #include "ui_TvShowFilesWidget.h"
 
 #include <QCheckBox>
@@ -459,7 +460,7 @@ void TvShowFilesWidget::showMissingEpisodes()
             return;
         }
 
-        if (Settings::instance()->showMissingEpisodesHint()) {
+        if (m_libraryConfiguration->showMissingEpisodesHint()) {
             QMessageBox msgBox;
             msgBox.setIcon(QMessageBox::Information);
             msgBox.setWindowTitle(tr("Show update needed"));
@@ -474,7 +475,7 @@ void TvShowFilesWidget::showMissingEpisodes()
             msgBox.exec();
 
             if (dontShowAgain.checkState() == Qt::Checked) {
-                Settings::instance()->setShowMissingEpisodesHint(false);
+                m_libraryConfiguration->setShowMissingEpisodesHint(false);
             }
         }
     });

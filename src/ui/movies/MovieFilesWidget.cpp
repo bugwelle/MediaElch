@@ -1,4 +1,5 @@
 #include "ui/movies/MovieFilesWidget.h"
+#include "settings/LibraryUiConfiguration.h"
 #include "ui_MovieFilesWidget.h"
 
 #include "data/movie/Movie.h"
@@ -48,11 +49,6 @@ MovieFilesWidget::MovieFilesWidget(QWidget* parent) : QWidget(parent), ui(new Ui
     ui->files->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
     ui->files->setIconSize(QSize(16, 16));
 
-    const auto& mediaStatusColumns = Settings::instance()->mediaStatusColumns();
-    for (const MediaStatusColumn& column : mediaStatusColumns) {
-        ui->files->setColumnHidden(MovieModel::mediaStatusToColumn(column), false);
-    }
-
     m_alphaList = new AlphabeticalList(this, ui->files);
 
     auto* mediaStatusColumnsMenu = new QMenu(tr("Media Status Columns"), ui->files);
@@ -61,7 +57,6 @@ MovieFilesWidget::MovieFilesWidget(QWidget* parent) : QWidget(parent), ui(new Ui
         auto* action = new QAction(MovieModel::mediaStatusToText(static_cast<MediaStatusColumn>(i)), this);
         action->setProperty("mediaStatusColumn", i);
         action->setCheckable(true);
-        action->setChecked(Settings::instance()->mediaStatusColumns().contains(static_cast<MediaStatusColumn>(i)));
         connect(action, &QAction::triggered, this, &MovieFilesWidget::onActionMediaStatusColumn);
         mediaStatusColumnsMenu->addAction(action);
     }
@@ -493,7 +488,7 @@ void MovieFilesWidget::renewModel()
     for (int i = 1, n = ui->files->model()->columnCount(); i < n; ++i) {
         ui->files->setColumnHidden(i, true);
     }
-    const auto columns = Settings::instance()->mediaStatusColumns();
+    const auto columns = m_libraryConfiguration->mediaStatusColumns();
     for (const MediaStatusColumn& column : columns) {
         ui->files->setColumnHidden(MovieModel::mediaStatusToColumn(column), false);
     }
@@ -530,14 +525,13 @@ void MovieFilesWidget::onActionMediaStatusColumn()
     action->setChecked(action->isChecked());
 
     MediaStatusColumn col = static_cast<MediaStatusColumn>(action->property("mediaStatusColumn").toInt());
-    QVector<MediaStatusColumn> columns = Settings::instance()->mediaStatusColumns();
+    QVector<MediaStatusColumn> columns = m_libraryConfiguration->mediaStatusColumns();
     if (action->isChecked() && !columns.contains(col)) {
         columns.append(col);
     } else {
         columns.removeAll(col);
     }
-    Settings::instance()->setMediaStatusColumn(columns);
-    Settings::instance()->saveSettings();
+    m_libraryConfiguration->setMediaStatusColumn(columns);
     renewModel();
 }
 
@@ -577,4 +571,17 @@ void MovieFilesWidget::playMovie(QModelIndex idx)
         return;
     }
     QDesktopServices::openUrl(QUrl::fromLocalFile(fileName));
+}
+
+void MovieFilesWidget::setLibraryConfiguration(mediaelch::LibraryUiConfiguration& config)
+{
+    m_libraryConfiguration = &config;
+    const auto columns = config.mediaStatusColumns();
+    for (QAction* action : findChildren<QAction*>()) {
+        if (action->property("mediaStatusColumn").isValid()) {
+            action->setChecked(
+                columns.contains(static_cast<MediaStatusColumn>(action->property("mediaStatusColumn").toInt())));
+        }
+    }
+    renewModel();
 }

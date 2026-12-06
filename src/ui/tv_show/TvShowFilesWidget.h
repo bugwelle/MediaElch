@@ -1,6 +1,10 @@
 #pragma once
 
 namespace mediaelch {
+class LibraryUiConfiguration;
+}
+
+namespace mediaelch {
 class ScrapeDialogConfiguration;
 }
 
@@ -30,6 +34,7 @@ class TvShowFilesWidget : public QWidget
     Q_OBJECT
 
 public:
+    void setLibraryConfiguration(mediaelch::LibraryUiConfiguration& config) { m_libraryConfiguration = &config; }
     void setScrapeConfiguration(mediaelch::ScrapeDialogConfiguration& config) { m_scrapeConfiguration = &config; }
     explicit TvShowFilesWidget(QWidget* parent = nullptr);
     ~TvShowFilesWidget() override;
@@ -71,6 +76,7 @@ private slots:
     void playEpisode(QModelIndex idx);
 
 private:
+    mediaelch::LibraryUiConfiguration* m_libraryConfiguration{nullptr};
     mediaelch::ScrapeDialogConfiguration* m_scrapeConfiguration{nullptr};
     void setupContextMenu();
     void emitSelected(QModelIndex proxyIndex);
