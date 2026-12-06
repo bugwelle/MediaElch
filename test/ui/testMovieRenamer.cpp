@@ -71,6 +71,7 @@ struct MovieFixture
         persistence.addMovie(&movie, mediaelch::DirectoryPath(library.path()));
         REQUIRE(movie.databaseId().isValid());
 
+        config = dialog.configuration();
         config.renameFiles = true;
         config.filePattern = "<title>.<extension>";
         config.filePatternMulti = "<title> CD<partNo>.<extension>";
@@ -147,7 +148,9 @@ TEST_CASE("Movie subtitles remain associated with their video part", "[ui][renam
         "single-file custom subtitle names",
         "partly matching subtitle pair",
         "invalid templates leave files untouched",
-        "unused invalid templates do not block renaming");
+        "unused invalid templates do not block renaming",
+        "injected filters and naming rules",
+        "empty subtitle filters");
     CAPTURE(section);
 
     QTemporaryDir profile;
@@ -181,6 +184,42 @@ TEST_CASE("Movie subtitles in an isolated profile", "[.movie-subtitle-worker]")
 {
     configureProfile();
     MovieFixture fixture;
+
+    SECTION("empty subtitle filters")
+    {
+        fixture.movie.setFiles({mediaelch::FilePath(fixture.path("part1.mkv"))});
+        writeFile(fixture.path("part1.en.srt"), "unselected subtitles");
+        fixture.config.subtitleFilters.fileGlob.clear();
+
+        REQUIRE(fixture.rename() == Renamer::RenameError::None);
+
+        fixture.checkVideoPaths({"Film.mkv"});
+        CHECK(readFile(fixture.path("part1.en.srt")) == "unselected subtitles");
+        CHECK_FALSE(QFile::exists(fixture.path("Film.en.srt")));
+    }
+
+    SECTION("injected filters and naming rules")
+    {
+        fixture.movie.setFiles({mediaelch::FilePath(fixture.path("part1.mkv"))});
+        writeFile(fixture.path("part1.nfo"), "movie metadata");
+        writeFile(fixture.path("part1.en.localcaption"), "custom subtitles");
+        writeFile(fixture.path("part1.fr.srt"), "unselected subtitles");
+        fixture.config.subtitleFilters = mediaelch::FileFilter({"*.localcaption"});
+        fixture.config.dataFiles[DataFileType::MovieNfo] = {
+            DataFile(DataFileType::MovieNfo, "<baseFileName>.metadata.nfo", 0)};
+        MovieRenamer renamer(fixture.config, &fixture.dialog);
+        fixture.config.subtitleFilters.fileGlob = {"*.ignored"};
+        fixture.config.dataFiles.clear();
+
+        REQUIRE(renamer.renameMovie(fixture.movie) == Renamer::RenameError::None);
+
+        fixture.checkVideoPaths({"Film.mkv"});
+        CHECK(readFile(fixture.path("Film.metadata.nfo")) == "movie metadata");
+        CHECK(readFile(fixture.path("Film.en.localcaption")) == "custom subtitles");
+        CHECK(readFile(fixture.path("part1.fr.srt")) == "unselected subtitles");
+        CHECK_FALSE(QFile::exists(fixture.path("part1.nfo")));
+        CHECK_FALSE(QFile::exists(fixture.path("part1.en.localcaption")));
+    }
 
     SECTION("unused invalid templates do not block renaming")
     {

@@ -33,7 +33,7 @@ void TvShowRenamerDialog::renameType(const bool isDryRun)
     ui->results->clear();
     ui->resultsTable->setRowCount(0);
 
-    RenamerConfig config;
+    RenamerConfig config = configuration();
     config.dryRun = isDryRun;
     config.filePattern = ui->fileNaming->text();
     config.filePatternMulti = ui->fileNamingMulti->text();

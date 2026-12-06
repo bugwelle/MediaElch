@@ -230,10 +230,10 @@ EpisodeRenamer::RenameError EpisodeRenamer::renameEpisode(TvShowEpisode& episode
     for (const mediaelch::FilePath& file : episode.files()) {
         const QFileInfo info(file.toString());
         QStringList filters;
-        for (const QString& extra : m_extraFiles.fileGlob) {
+        for (const QString& extra : m_config.subtitleFilters.fileGlob) {
             filters << info.completeBaseName() + extra;
         }
-        for (const QString& name : info.dir().entryList(filters, QDir::Files | QDir::NoDotAndDotDot)) {
+        for (const QString& name : matchingExtraFiles(info.dir(), filters)) {
             const QString subtitleBase = QFileInfo(name).completeBaseName();
             if (subtitleBase != info.completeBaseName() && !subtitleBase.startsWith(info.completeBaseName() + '.')) {
                 continue;
@@ -300,10 +300,10 @@ EpisodeRenamer::RenameError EpisodeRenamer::renameEpisode(TvShowEpisode& episode
                 }
 
                 QStringList filters;
-                for (const QString& extra : m_extraFiles.fileGlob) {
+                for (const QString& extra : m_config.subtitleFilters.fileGlob) {
                     filters << baseName + extra;
                 }
-                for (const QString& subFileName : currentDir.entryList(filters, QDir::Files | QDir::NoDotAndDotDot)) {
+                for (const QString& subFileName : matchingExtraFiles(currentDir, filters)) {
                     if (extraFileOwners.value(currentDir.absoluteFilePath(subFileName)) != file.toString()) {
                         continue;
                     }
@@ -331,7 +331,7 @@ EpisodeRenamer::RenameError EpisodeRenamer::renameEpisode(TvShowEpisode& episode
         // Rename nfo
         if (!errorOccured && !nfo.isEmpty()) {
             QString nfoFileName = QFileInfo(nfo).fileName();
-            QVector<DataFile> nfoFiles = Settings::instance()->dataFiles(DataFileType::TvShowEpisodeNfo);
+            QVector<DataFile> nfoFiles = m_config.dataFiles.value(DataFileType::TvShowEpisodeNfo);
             if (!nfoFiles.isEmpty()) {
                 newNfoFileName = nfoFiles.first().saveFileName(newFileName);
                 // Sanitize + Replace Delimiter with the one chosen by the user
@@ -349,7 +349,7 @@ EpisodeRenamer::RenameError EpisodeRenamer::renameEpisode(TvShowEpisode& episode
         // Rename Thumbnail
         if (!errorOccured && !thumbnail.isEmpty()) {
             QString thumbnailFileName = QFileInfo(thumbnail).fileName();
-            QVector<DataFile> thumbnailFiles = Settings::instance()->dataFiles(DataFileType::TvShowEpisodeThumb);
+            QVector<DataFile> thumbnailFiles = m_config.dataFiles.value(DataFileType::TvShowEpisodeThumb);
             if (!thumbnailFiles.isEmpty()) {
                 newThumbnailFileName = thumbnailFiles.first().saveFileName(
                     newFileName, SeasonNumber::NoSeason, episode.files().count() > 1);

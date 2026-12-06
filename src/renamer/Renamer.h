@@ -1,8 +1,10 @@
 #pragma once
 
 #include "media/FileFilter.h"
+#include "settings/DataFile.h"
 
 #include <QDir>
+#include <QMap>
 #include <QString>
 #include <QStringList>
 #include <QVector>
@@ -35,6 +37,9 @@ struct RenamerConfig
     bool renameDirectories = false;
     bool replaceDelimiter = false;
     bool dryRun = false;
+    mediaelch::FileFilter subtitleFilters{QStringList{}};
+    /// Sidecar naming rules, in priority order for each type.
+    QMap<DataFileType, QVector<DataFile>> dataFiles;
 };
 
 class Renamer
@@ -66,10 +71,10 @@ public:
 
 protected:
     void replaceDelimiter(QString& text) const;
+    ELCH_NODISCARD static QStringList matchingExtraFiles(const QDir& directory, const QStringList& filters);
     bool validatePattern(mediaelch::RenamerPlaceholders& placeholders, const QString& pattern) const;
 
 protected:
     RenamerConfig m_config;
     RenamerDialog* m_dialog;
-    const mediaelch::FileFilter& m_extraFiles;
 };

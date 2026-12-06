@@ -180,10 +180,10 @@ ConcertRenamer::RenameError ConcertRenamer::renameConcert(Concert& concert)
                 }
 
                 QStringList filters;
-                for (const QString& extra : m_extraFiles.fileGlob) {
+                for (const QString& extra : m_config.subtitleFilters.fileGlob) {
                     filters << baseName + extra;
                 }
-                for (const QString& subFileName : currentDir.entryList(filters, QDir::Files | QDir::NoDotAndDotDot)) {
+                for (const QString& subFileName : matchingExtraFiles(currentDir, filters)) {
                     QString subSuffix = subFileName.mid(baseName.length());
                     QString newBaseName = newFileName.left(newFileName.lastIndexOf("."));
                     QString newSubName = newBaseName + subSuffix;
@@ -206,7 +206,7 @@ ConcertRenamer::RenameError ConcertRenamer::renameConcert(Concert& concert)
                 return;
             }
 
-            QVector<DataFile> files = Settings::instance()->dataFiles(dataFileType);
+            QVector<DataFile> files = m_config.dataFiles.value(dataFileType);
             if (files.isEmpty()) {
                 return;
             }

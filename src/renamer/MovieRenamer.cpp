@@ -8,7 +8,6 @@
 #include "globals/Manager.h"
 #include "log/Log.h"
 #include "media_center/MediaCenterInterface.h"
-#include "settings/Settings.h"
 
 #include <QDir>
 #include <QFileInfo>
@@ -256,7 +255,7 @@ MovieRenamer::RenameError MovieRenamer::renameMovie(Movie& movie)
                 // FIXME: All of these subtitles should have been found by the movie-file-searcher.
                 // It shouldn't be necessary to add them in the renamer.
                 // This is a (hopefully) temporary workaround. See #1917
-                const mediaelch::FileFilter& subtitleFilters = Settings::instance()->advanced()->subtitleFilters();
+                const mediaelch::FileFilter& subtitleFilters = m_config.subtitleFilters;
                 QStringList subtitlePatterns;
                 for (const QString& pattern : subtitleFilters.fileGlob) {
                     // Convert glob pattern to work with the movie's base name
@@ -265,7 +264,7 @@ MovieRenamer::RenameError MovieRenamer::renameMovie(Movie& movie)
                     subtitlePatterns << subtitlePattern;
                 }
 
-                QStringList subtitleFiles = currentDir.entryList(subtitlePatterns, QDir::Files | QDir::NoDotAndDotDot);
+                QStringList subtitleFiles = matchingExtraFiles(currentDir, subtitlePatterns);
                 QList<Subtitle*> detectedSubtitles;
 
                 for (const QString& subtitleFile : subtitleFiles) {
@@ -422,7 +421,7 @@ MovieRenamer::RenameError MovieRenamer::renameMovie(Movie& movie)
                 return;
             }
 
-            QVector<DataFile> dataFiles = Settings::instance()->dataFiles(dataFileType);
+            QVector<DataFile> dataFiles = m_config.dataFiles.value(dataFileType);
             if (dataFiles.isEmpty()) {
                 return;
             }

@@ -22,6 +22,8 @@ public:
     ~RenamerDialog() override;
 
     ELCH_NODISCARD bool renameErrorOccurred() const;
+    /// Capture filters and sidecar naming rules for one rename operation.
+    ELCH_NODISCARD RenamerConfig configuration() const;
 
     int addResultToTable(const QString& oldFileName, const QString& newFileName, Renamer::RenameOperation operation);
     void setResultStatus(int row, Renamer::RenameResult result);
@@ -57,6 +59,5 @@ protected:
 
     RenameType m_renameType = RenameType::All;
     bool m_filesRenamed{false};
-    mediaelch::FileFilter m_extraFiles;
     bool m_renameErrorOccurred{false};
 };

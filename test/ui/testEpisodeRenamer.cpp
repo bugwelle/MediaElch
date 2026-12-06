@@ -110,6 +110,7 @@ struct EpisodeFixture
         persistence.add(&episode, show.dir(), show.databaseId());
         REQUIRE(episode.databaseId().isValid());
 
+        config = dialog.configuration();
         config.renameFiles = true;
         config.filePattern = "S<season>E<episode> - <title>.<extension>";
         config.filePatternMulti = "S<season>E<episode> - <title> - Part <partNo>.<extension>";
@@ -141,7 +142,9 @@ TEST_CASE("Episode renaming preserves files and persistent paths", "[ui][renamer
         "season moves without renaming",
         "season moves preserve subtitles of other episodes",
         "season directory creation failure",
-        "unchanged filename");
+        "unchanged filename",
+        "injected filters and naming rules",
+        "empty subtitle filters");
     CAPTURE(section);
 
     QTemporaryDir profile;
@@ -177,6 +180,40 @@ TEST_CASE("Episode renamer in an isolated profile", "[.episode-renamer-worker]")
     configureProfile();
     EpisodeFixture fixture;
     const auto renamedVideo = fixture.path("S01E02 - Pilot.mkv");
+
+    SECTION("empty subtitle filters")
+    {
+        writeFile(fixture.path("original.eng.srt"), "unselected subtitles");
+        fixture.config.subtitleFilters.fileGlob.clear();
+
+        REQUIRE(fixture.rename() == Renamer::RenameError::None);
+
+        checkPaths(fixture.episode, {renamedVideo});
+        CHECK(readFile(fixture.path("original.eng.srt")) == "unselected subtitles");
+        CHECK_FALSE(QFile::exists(fixture.path("S01E02 - Pilot.eng.srt")));
+    }
+
+    SECTION("injected filters and naming rules")
+    {
+        writeFile(fixture.path("original.en.localcaption"), "custom subtitles");
+        writeFile(fixture.path("original.fr.srt"), "unselected subtitles");
+        writeFile(fixture.path("original.nfo"), "episode metadata");
+        writeFile(fixture.path("original-thumb.jpg"), "thumbnail");
+        fixture.config.subtitleFilters = mediaelch::FileFilter({"*.localcaption"});
+        fixture.config.dataFiles[DataFileType::TvShowEpisodeNfo] = {
+            DataFile(DataFileType::TvShowEpisodeNfo, "<baseFileName>.metadata.nfo", 0)};
+        fixture.config.dataFiles[DataFileType::TvShowEpisodeThumb] = {
+            DataFile(DataFileType::TvShowEpisodeThumb, "<baseFileName>.preview.jpg", 0)};
+
+        REQUIRE(fixture.rename() == Renamer::RenameError::None);
+
+        CHECK(readFile(fixture.path("S01E02 - Pilot.metadata.nfo")) == "episode metadata");
+        CHECK(readFile(fixture.path("S01E02 - Pilot.preview.jpg")) == "thumbnail");
+        CHECK(readFile(fixture.path("S01E02 - Pilot.en.localcaption")) == "custom subtitles");
+        CHECK(readFile(fixture.path("original.fr.srt")) == "unselected subtitles");
+        CHECK_FALSE(QFile::exists(fixture.path("original.nfo")));
+        CHECK_FALSE(QFile::exists(fixture.path("original-thumb.jpg")));
+    }
 
     SECTION("preview matches execution")
     {

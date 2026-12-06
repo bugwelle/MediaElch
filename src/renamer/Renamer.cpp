@@ -3,7 +3,6 @@
 #include "ui/renamer/RenamerDialog.h"
 
 #include "log/Log.h"
-#include "settings/Settings.h"
 #include "utils/Meta.h"
 
 #include <QDir>
@@ -33,11 +32,14 @@ QString renamerTypeToString(RenameType type)
  * \param dialog RenamerDialog that is notified on failure.
  */
 Renamer::Renamer(RenamerConfig renamerConfig, RenamerDialog* dialog) :
-    m_config(std::move(renamerConfig)),
-    m_dialog{dialog},
-    m_extraFiles(Settings::instance()->advanced()->subtitleFilters())
+    m_config(std::move(renamerConfig)), m_dialog{dialog}
 {
 }
+QStringList Renamer::matchingExtraFiles(const QDir& directory, const QStringList& filters)
+{
+    return filters.isEmpty() ? QStringList{} : directory.entryList(filters, QDir::Files | QDir::NoDotAndDotDot);
+}
+
 QString Renamer::replace(QString& text, const QString& search, QString replacement)
 {
     text.replace("<" + search + ">", replacement.trimmed());

@@ -32,7 +32,6 @@ RenamerDialog::RenamerDialog(QWidget* parent) : QDialog(parent), ui(new Ui::Rena
     onChkRenameFiles();
     onChkReplaceDelimiter();
 
-    m_extraFiles = Settings::instance()->advanced()->subtitleFilters();
     ui->helpLabel->setText(tr("Please see %1 for help and examples on how to use the renamer.")
             .arg("<a "
                  "href=\"https://mediaelch.github.io/mediaelch-doc/renaming.html\">"
@@ -42,6 +41,29 @@ RenamerDialog::RenamerDialog(QWidget* parent) : QDialog(parent), ui(new Ui::Rena
 RenamerDialog::~RenamerDialog()
 {
     delete ui;
+}
+
+RenamerConfig RenamerDialog::configuration() const
+{
+    Settings& settings = *Settings::instance();
+    RenamerConfig config;
+    config.subtitleFilters = settings.advanced()->subtitleFilters();
+    for (const DataFileType type : {DataFileType::MovieNfo,
+             DataFileType::MoviePoster,
+             DataFileType::MovieBackdrop,
+             DataFileType::MovieBanner,
+             DataFileType::MovieThumb,
+             DataFileType::MovieLogo,
+             DataFileType::MovieClearArt,
+             DataFileType::MovieCdArt,
+             DataFileType::ConcertNfo,
+             DataFileType::ConcertPoster,
+             DataFileType::ConcertBackdrop,
+             DataFileType::TvShowEpisodeNfo,
+             DataFileType::TvShowEpisodeThumb}) {
+        config.dataFiles.insert(type, settings.dataFiles(type));
+    }
+    return config;
 }
 
 int RenamerDialog::exec()
