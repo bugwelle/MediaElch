@@ -1,7 +1,5 @@
 #include "ImageModel.h"
 
-#include "settings/Settings.h"
-
 #include <QBuffer>
 #include <QImage>
 #include <QtMath>
@@ -228,7 +226,7 @@ void ImageModel::setHasChanged(bool hasChanged)
     emit hasChangedChanged();
 }
 
-void ImageModel::cutImage(int row)
+void ImageModel::cutImage(int row, CutConfig config)
 {
     if (row < 0 || row >= m_images.count()) {
         return;
@@ -236,7 +234,7 @@ void ImageModel::cutImage(int row)
 
     Image* image1 = m_images.at(row);
 
-    auto cut = static_cast<qreal>(Settings::instance()->advanced()->bookletCut());
+    const qreal cut = config.centerCutPercent;
     QImage img = QImage::fromData(data(row, "rawData").toByteArray());
 
     int width1 = qFloor(static_cast<qreal>(img.width()) / 2.0 * (1.0 - (cut / 100.0)));

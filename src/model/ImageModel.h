@@ -49,7 +49,13 @@ public:
     bool hasChanged() const;
     void setHasChanged(bool hasChanged);
 
-    void cutImage(int row);
+    struct CutConfig
+    {
+        qreal centerCutPercent;
+    };
+
+    /// Split a booklet image, discarding the configured percentage at its center.
+    void cutImage(int row, CutConfig config);
 
 signals:
     void rowCountChanged();
