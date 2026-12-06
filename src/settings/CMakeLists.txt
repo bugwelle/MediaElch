@@ -1,5 +1,6 @@
 add_library(
   mediaelch_settings OBJECT
+  ImageDialogConfiguration.cpp
   ImportSettings.cpp
   MediaControllerConfiguration.cpp
   DataFile.cpp

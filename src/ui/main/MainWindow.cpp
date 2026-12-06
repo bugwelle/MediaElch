@@ -1,6 +1,15 @@
 #include "MainWindow.h"
 #include "ui_MainWindow.h"
 
+#include "ui/concerts/ConcertWidget.h"
+#include "ui/movie_sets/SetsWidget.h"
+#include "ui/movies/MovieWidget.h"
+#include "ui/music/MusicWidgetAlbum.h"
+#include "ui/music/MusicWidgetArtist.h"
+#include "ui/tv_show/TvShowWidgetEpisode.h"
+#include "ui/tv_show/TvShowWidgetSeason.h"
+#include "ui/tv_show/TvShowWidgetTvShow.h"
+
 #include "data/Filter.h"
 #include "globals/Manager.h"
 #include "log/Log.h"
@@ -56,7 +65,7 @@ QPoint fixWindowPosition(QPoint p)
 MainWindow* MainWindow::m_instance = nullptr;
 
 
-MainWindowConfiguration::MainWindowConfiguration(Settings& settings) : m_settings{settings}
+MainWindowConfiguration::MainWindowConfiguration(Settings& settings) : imageDialog{settings}, m_settings{settings}
 {
 }
 
@@ -137,6 +146,30 @@ MainWindow::MainWindow(MainWindowConfiguration& settings, QWidget* parent) :
 #endif
 
     ui->setupUi(this);
+    for (ConcertWidget* widget : findChildren<ConcertWidget*>()) {
+        widget->setImageConfiguration(m_settings.imageDialog);
+    }
+    for (MovieWidget* widget : findChildren<MovieWidget*>()) {
+        widget->setImageConfiguration(m_settings.imageDialog);
+    }
+    for (TvShowWidgetSeason* widget : findChildren<TvShowWidgetSeason*>()) {
+        widget->setImageConfiguration(m_settings.imageDialog);
+    }
+    for (TvShowWidgetEpisode* widget : findChildren<TvShowWidgetEpisode*>()) {
+        widget->setImageConfiguration(m_settings.imageDialog);
+    }
+    for (TvShowWidgetTvShow* widget : findChildren<TvShowWidgetTvShow*>()) {
+        widget->setImageConfiguration(m_settings.imageDialog);
+    }
+    for (MusicWidgetArtist* widget : findChildren<MusicWidgetArtist*>()) {
+        widget->setImageConfiguration(m_settings.imageDialog);
+    }
+    for (MusicWidgetAlbum* widget : findChildren<MusicWidgetAlbum*>()) {
+        widget->setImageConfiguration(m_settings.imageDialog);
+    }
+    for (SetsWidget* widget : findChildren<SetsWidget*>()) {
+        widget->setImageConfiguration(m_settings.imageDialog);
+    }
     setMinimumHeight(500);
 
     MainWindow::m_instance = this;

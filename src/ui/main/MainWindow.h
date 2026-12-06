@@ -3,6 +3,7 @@
 #include "data/Filter.h"
 #include "globals/Globals.h"
 #include "renamer/Renamer.h"
+#include "settings/ImageDialogConfiguration.h"
 
 #include <QLabel>
 #include <QMainWindow>
@@ -26,6 +27,8 @@ class MainWindowConfiguration
 {
 public:
     explicit MainWindowConfiguration(Settings& settings);
+
+    ImageDialogConfiguration imageDialog;
 
     void init();
 

@@ -9,7 +9,6 @@
 #include "data/tv_show/TvShowEpisode.h"
 #include "globals/Manager.h"
 #include "log/Log.h"
-#include "media/NameFormatter.h"
 #include "network/NetworkRequest.h"
 #include "scrapers/image/ImageProvider.h"
 #include "ui/main/MainWindow.h"
@@ -23,65 +22,8 @@
 #include <QTimer>
 #include <QtCore/qmath.h>
 
-namespace {
-
-constexpr char moduleName[] = "image_dialog";
-const Settings::Key KEY_IMAGE_DIALOG_SIZE(moduleName, "ImageDialog/Size");
-const Settings::Key KEY_IMAGE_DIALOG_POSITION(moduleName, "ImageDialog/Pos");
-
-Settings::Key previewSizeKey(ImageType type)
-{
-    return {moduleName, QStringLiteral("ImageDialog/PreviewSize_%1").arg(static_cast<int>(type))};
-}
-
-} // namespace
-
-ImageDialogConfiguration::ImageDialogConfiguration(Settings& settings) : m_settings{settings}
-{
-}
-
-void ImageDialogConfiguration::init()
-{
-    m_settings.setDefaultValue(KEY_IMAGE_DIALOG_SIZE, QVariant{});
-    m_settings.setDefaultValue(KEY_IMAGE_DIALOG_POSITION, QVariant{});
-}
-
-QSize ImageDialogConfiguration::dialogSize()
-{
-    return m_settings.value(KEY_IMAGE_DIALOG_SIZE).toSize();
-}
-
-void ImageDialogConfiguration::setDialogSize(QSize size)
-{
-    m_settings.setValue(KEY_IMAGE_DIALOG_SIZE, size);
-}
-
-QPoint ImageDialogConfiguration::dialogPosition()
-{
-    return m_settings.value(KEY_IMAGE_DIALOG_POSITION).toPoint();
-}
-
-void ImageDialogConfiguration::setDialogPosition(QPoint position)
-{
-    m_settings.setValue(KEY_IMAGE_DIALOG_POSITION, position);
-}
-
-int ImageDialogConfiguration::previewSize(ImageType type)
-{
-    const auto key = previewSizeKey(type);
-    m_settings.setDefaultValue(key, 8);
-    return m_settings.value(key).toInt();
-}
-
-void ImageDialogConfiguration::setPreviewSize(ImageType type, int size)
-{
-    const auto key = previewSizeKey(type);
-    m_settings.setDefaultValue(key, 8);
-    m_settings.setValue(key, size);
-}
-
-ImageDialog::ImageDialog(Settings& settings, QWidget* parent) :
-    QDialog(parent), ui(new Ui::ImageDialog), m_settings{settings}, m_config{settings}
+ImageDialog::ImageDialog(ImageDialogConfiguration& config, QWidget* parent) :
+    QDialog(parent), ui(new Ui::ImageDialog), m_config{config}
 {
     using namespace mediaelch::scraper;
 
@@ -577,7 +519,7 @@ void ImageDialog::cancelDownloads()
  */
 void ImageDialog::chooseLocalImage()
 {
-    mediaelch::DirectoryPath path = m_settings.lastImagePath();
+    mediaelch::DirectoryPath path = m_config.lastImagePath();
 
     // TODO: Multiple files via getOpenFileNames()
     QString fileName = QFileDialog::getOpenFileName(
@@ -590,7 +532,7 @@ void ImageDialog::chooseLocalImage()
     qCDebug(generic) << "[ImageDialog] Selected image with url:" << fileName;
 
     QFileInfo fi(fileName);
-    m_settings.setLastImagePath(mediaelch::DirectoryPath(fi.absoluteDir().canonicalPath()));
+    m_config.setLastImagePath(mediaelch::DirectoryPath(fi.absoluteDir().canonicalPath()));
     const elch_ssize_t index = m_elements.size();
 
     DownloadElement d;
@@ -1036,12 +978,7 @@ void ImageDialog::onImageClosed(const QString& url)
 
 QString ImageDialog::formatSearchText(const QString& text)
 {
-    QString fText = text;
-    fText.replace(" - ", " ");
-    fText.replace("-", " ");
-    NameFormatter::setExcludeWords(m_settings.excludeWords());
-    fText = NameFormatter::formatName(fText);
-    return fText;
+    return m_config.formatSearchText(text);
 }
 
 void ImageDialog::showError(const QString& message)

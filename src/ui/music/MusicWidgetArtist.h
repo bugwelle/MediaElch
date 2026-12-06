@@ -1,5 +1,7 @@
 #pragma once
 
+class ImageDialogConfiguration;
+
 #include "data/music/Artist.h"
 #include "ui/small_widgets/ClosableImage.h"
 
@@ -19,6 +21,7 @@ class MusicWidgetArtist : public QWidget
     Q_OBJECT
 
 public:
+    void setImageConfiguration(ImageDialogConfiguration& config) { m_imageConfiguration = &config; }
     explicit MusicWidgetArtist(QWidget* parent = nullptr);
     ~MusicWidgetArtist() override;
     void setArtist(Artist* artist);
@@ -61,6 +64,7 @@ private slots:
     void onAlbumEdited(QTableWidgetItem* item);
 
 private:
+    ImageDialogConfiguration* m_imageConfiguration{nullptr};
     Ui::MusicWidgetArtist* ui;
     QPointer<Artist> m_artist;
 

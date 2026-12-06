@@ -396,6 +396,7 @@ SOURCES += \
     src/settings/AdvancedSettingsXmlReader.cpp \
     src/settings/DataFile.cpp \
     src/settings/DirectorySettings.cpp \
+    src/settings/ImageDialogConfiguration.cpp \
     src/settings/ImportSettings.cpp \
     src/settings/KodiSyncSettings.cpp \
     src/settings/KodiXmlSettings.cpp \
@@ -822,6 +823,7 @@ HEADERS += Version.h \
     src/settings/AdvancedSettingsXmlReader.h \
     src/settings/DataFile.h \
     src/settings/DirectorySettings.h \
+    src/settings/ImageDialogConfiguration.h \
     src/settings/ImportSettings.h \
     src/settings/KodiSyncSettings.h \
     src/settings/KodiXmlSettings.h \

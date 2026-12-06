@@ -1,5 +1,7 @@
 #pragma once
 
+class ImageDialogConfiguration;
+
 #include "data/tv_show/TvShowEpisode.h"
 #include "network/DownloadManager.h"
 
@@ -17,6 +19,7 @@ class TvShowWidgetEpisode : public QWidget
     Q_OBJECT
 
 public:
+    void setImageConfiguration(ImageDialogConfiguration& config) { m_imageConfiguration = &config; }
     explicit TvShowWidgetEpisode(QWidget* parent = nullptr);
     ~TvShowWidgetEpisode() override;
     void setEpisode(TvShowEpisode* episode);
@@ -91,6 +94,7 @@ private slots:
     void onTvMazeIdOpen();
 
 private:
+    ImageDialogConfiguration* m_imageConfiguration{nullptr};
     Ui::TvShowWidgetEpisode* ui;
     QPointer<TvShowEpisode> m_episode;
     QLabel* m_savingWidget;

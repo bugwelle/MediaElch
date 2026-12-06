@@ -1,5 +1,7 @@
 #pragma once
 
+class ImageDialogConfiguration;
+
 #include "data/tv_show/TvShow.h"
 #include "network/DownloadManager.h"
 
@@ -18,6 +20,7 @@ class TvShowWidgetTvShow : public QWidget
     Q_OBJECT
 
 public:
+    void setImageConfiguration(ImageDialogConfiguration& config) { m_imageConfiguration = &config; }
     explicit TvShowWidgetTvShow(QWidget* parent = nullptr);
     ~TvShowWidgetTvShow() override;
     void setTvShow(TvShow* show);
@@ -93,6 +96,7 @@ private slots:
     void onShowScraperProgress(TvShow* show, int current, int max);
 
 private:
+    ImageDialogConfiguration* m_imageConfiguration{nullptr};
     Ui::TvShowWidgetTvShow* ui;
     QPointer<TvShow> m_show;
     QLabel* m_savingWidget;

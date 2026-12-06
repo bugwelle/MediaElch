@@ -1,5 +1,7 @@
 #pragma once
 
+class ImageDialogConfiguration;
+
 #include "data/tv_show/TvShow.h"
 #include "globals/Globals.h"
 #include "network/DownloadManager.h"
@@ -18,6 +20,7 @@ class TvShowWidgetSeason : public QWidget
     Q_OBJECT
 
 public:
+    void setImageConfiguration(ImageDialogConfiguration& config) { m_imageConfiguration = &config; }
     explicit TvShowWidgetSeason(QWidget* parent = nullptr);
     ~TvShowWidgetSeason() override;
     void setSeason(TvShow* show, SeasonNumber season);
@@ -45,6 +48,7 @@ private slots:
     void onDownloadFinished(DownloadManagerElement elem);
 
 private:
+    ImageDialogConfiguration* m_imageConfiguration{nullptr};
     Ui::TvShowWidgetSeason* ui;
     TvShow* m_show;
     SeasonNumber m_season;

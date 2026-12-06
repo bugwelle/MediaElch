@@ -1,5 +1,7 @@
 #pragma once
 
+class ImageDialogConfiguration;
+
 #include <QImage>
 #include <QMap>
 #include <QMovie>
@@ -25,6 +27,7 @@ class SetsWidget : public QWidget
     Q_OBJECT
 
 public:
+    void setImageConfiguration(ImageDialogConfiguration& config) { m_imageConfiguration = &config; }
     explicit SetsWidget(QWidget* parent = nullptr);
     ~SetsWidget() override;
 
@@ -55,6 +58,7 @@ private slots:
     void onJumpToMovie(QTableWidgetItem* item);
 
 private:
+    ImageDialogConfiguration* m_imageConfiguration{nullptr};
     Ui::SetsWidget* ui;
     QMap<QString, QVector<Movie*>> m_sets;
     QMap<QString, QVector<Movie*>> m_moviesToSave;

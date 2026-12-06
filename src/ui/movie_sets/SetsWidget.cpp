@@ -370,7 +370,7 @@ void SetsWidget::chooseSetPoster()
 
     // TODO: Don't use "this", because we don't want to inherit the stylesheet,
     // but we can't pass "nullptr", because otherwise there won't be a modal.
-    auto* imageDialog = new ImageDialog(*Settings::instance(), MainWindow::instance());
+    auto* imageDialog = new ImageDialog(*m_imageConfiguration, MainWindow::instance());
     imageDialog->setMovie(movie);
     imageDialog->execWithType(ImageType::MoviePoster);
     const int exitCode = imageDialog->result();
@@ -405,7 +405,7 @@ void SetsWidget::chooseSetBackdrop()
 
     // TODO: Don't use "this", because we don't want to inherit the stylesheet,
     // but we can't pass "nullptr", because otherwise there won't be a modal.
-    auto* imageDialog = new ImageDialog(*Settings::instance(), MainWindow::instance());
+    auto* imageDialog = new ImageDialog(*m_imageConfiguration, MainWindow::instance());
     imageDialog->setMovie(movie);
     imageDialog->execWithType(ImageType::MovieBackdrop);
     const int exitCode = imageDialog->result();

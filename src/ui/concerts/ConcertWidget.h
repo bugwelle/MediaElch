@@ -1,5 +1,7 @@
 #pragma once
 
+class ImageDialogConfiguration;
+
 #include "data/concert/Concert.h"
 
 #include <QContextMenuEvent>
@@ -24,6 +26,7 @@ class ConcertWidget : public QWidget
     Q_OBJECT
 
 public:
+    void setImageConfiguration(ImageDialogConfiguration& config) { m_imageConfiguration = &config; }
     explicit ConcertWidget(QWidget* parent = nullptr);
     ~ConcertWidget() override;
 
@@ -78,6 +81,7 @@ private slots:
     void updateImage(ImageType imageType, ClosableImage* image);
 
 private:
+    ImageDialogConfiguration* m_imageConfiguration{nullptr};
     Ui::ConcertWidget* ui;
     QPointer<Concert> m_concert = nullptr;
     QMovie* m_loadingMovie;

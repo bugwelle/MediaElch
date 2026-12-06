@@ -1,5 +1,7 @@
 #pragma once
 
+class ImageDialogConfiguration;
+
 #include "data/movie/Movie.h"
 
 #include <QCompleter>
@@ -23,6 +25,7 @@ class MovieWidget : public QWidget
     Q_OBJECT
 
 public:
+    void setImageConfiguration(ImageDialogConfiguration& config) { m_imageConfiguration = &config; }
     explicit MovieWidget(QWidget* parent = nullptr);
     ~MovieWidget() override;
 
@@ -122,6 +125,7 @@ private slots:
     void onAddExtraFanart();
 
 private:
+    ImageDialogConfiguration* m_imageConfiguration{nullptr};
     void updateImage(ImageType imageType, ClosableImage* image);
 
 private:

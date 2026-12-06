@@ -11,6 +11,7 @@ add_executable(
   testMovieRenamer.cpp
   testRatingsWidget.cpp
   testShowArtwork.cpp
+  testUiConfiguration.cpp
   testUiTestHelpers.cpp
 )
 

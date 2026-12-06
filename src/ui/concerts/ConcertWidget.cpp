@@ -611,7 +611,7 @@ void ConcertWidget::onAddExtraFanart()
 
     // TODO: Don't use "this", because we don't want to inherit the stylesheet,
     // but we can't pass "nullptr", because otherwise there won't be a modal.
-    auto* imageDialog = new ImageDialog(*Settings::instance(), MainWindow::instance());
+    auto* imageDialog = new ImageDialog(*m_imageConfiguration, MainWindow::instance());
     imageDialog->setMultiSelection(true);
     imageDialog->setConcert(m_concert);
     imageDialog->setDefaultDownloads(m_concert->backdrops());
@@ -653,7 +653,7 @@ void ConcertWidget::onChooseImage()
 
     // TODO: Don't use "this", because we don't want to inherit the stylesheet,
     // but we can't pass "nullptr", because otherwise there won't be a modal.
-    auto* imageDialog = new ImageDialog(*Settings::instance(), MainWindow::instance());
+    auto* imageDialog = new ImageDialog(*m_imageConfiguration, MainWindow::instance());
     imageDialog->setConcert(m_concert);
     if (image->imageType() == ImageType::ConcertPoster) {
         imageDialog->setDefaultDownloads(m_concert->posters());

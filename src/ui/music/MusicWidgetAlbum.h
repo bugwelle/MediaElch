@@ -1,5 +1,7 @@
 #pragma once
 
+class ImageDialogConfiguration;
+
 #include "data/music/Album.h"
 #include "ui/small_widgets/ClosableImage.h"
 
@@ -16,6 +18,7 @@ class MusicWidgetAlbum : public QWidget
     Q_OBJECT
 
 public:
+    void setImageConfiguration(ImageDialogConfiguration& config) { m_imageConfiguration = &config; }
     explicit MusicWidgetAlbum(QWidget* parent = nullptr);
     ~MusicWidgetAlbum() override;
     void setAlbum(Album* album);
@@ -60,6 +63,7 @@ private slots:
     void onBookletsDropped(QVector<QUrl> urls);
 
 private:
+    ImageDialogConfiguration* m_imageConfiguration{nullptr};
     Ui::MusicWidgetAlbum* ui;
     QPointer<Album> m_album;
 
