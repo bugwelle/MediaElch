@@ -11,14 +11,19 @@
 #include <QSqlQuery>
 #include <QSqlRecord>
 
-ConcertFileSearcher::ConcertFileSearcher(mediaelch::ConcertPersistence& persistence, QObject* parent) :
-    QObject(parent), m_progressMessageId{Constants::ConcertFileSearcherProgressMessageId}, m_persistence{persistence}
+ConcertFileSearcher::ConcertFileSearcher(mediaelch::ConcertPersistence& persistence,
+    mediaelch::FileFilter filter,
+    QObject* parent) :
+    QObject(parent),
+    m_progressMessageId{Constants::ConcertFileSearcherProgressMessageId},
+    m_persistence{persistence},
+    m_filter{std::move(filter)}
 {
 }
 
 void ConcertFileSearcher::setConcertDirectories(QVector<mediaelch::MediaDirectory> directories)
 {
-    const auto& filter = Settings::instance()->advanced()->concertFilters();
+    const auto& filter = m_filter;
     m_directories.clear();
 
     for (const auto& dir : directories) {
@@ -79,7 +84,7 @@ void ConcertFileSearcher::scanDir(QString startPath,
     bool separateFolders,
     bool firstScan)
 {
-    const auto& filter = Settings::instance()->advanced()->concertFilters();
+    const auto& filter = m_filter;
     emit currentDir(path.mid(startPath.length()));
 
     QDir dir(path);
@@ -293,7 +298,7 @@ void ConcertFileSearcher::addConcertsToGui(const QVector<Concert*>& concerts)
 /// Get a list of files in a directory
 QStringList ConcertFileSearcher::getFiles(mediaelch::DirectoryPath path)
 {
-    const auto& fileFilter = Settings::instance()->advanced()->concertFilters();
+    const auto& fileFilter = m_filter;
     QDir dir(path.dir());
     return dir.entryList(fileFilter.fileGlob, QDir::Files | QDir::System);
 }

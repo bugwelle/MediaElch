@@ -98,6 +98,32 @@ void checkMovieFilters(const QDir& library)
     CHECK(movies.first()->subtitles().first()->files() == QStringList{"Keep.en.scansub"});
 }
 
+void checkConcertFilters(const QDir& library)
+{
+    writeFile(library, "allowed/Keep.scanconcert");
+    writeFile(library, "allowed/skip.scanconcert");
+    writeFile(library, "allowed/default.mkv");
+    writeFile(library, "allowed/blocked-child/Hidden.scanconcert");
+    writeFile(library, "blocked-root/Hidden.scanconcert");
+    mediaelch::FileFilter filter({"*.scanconcert"});
+    filter.fileExcludes = {QRegularExpression("^skip")};
+    filter.folderExcludes = {QRegularExpression("^blocked")};
+    mediaelch::ConcertPersistence persistence(*Manager::instance()->database());
+    ConcertFileSearcher searcher(persistence, filter);
+    filter.fileGlob = {"*.ignored"};
+    const mediaelch::MediaDirectory allowed{mediaelch::DirectoryPath(library.filePath("allowed")), false, true, false};
+    const mediaelch::MediaDirectory blocked{
+        mediaelch::DirectoryPath(library.filePath("blocked-root")), false, true, false};
+    searcher.setConcertDirectories({allowed, blocked});
+
+    searcher.reload(true);
+
+    const QVector<Concert*> concerts = Manager::instance()->concertModel()->concerts();
+    REQUIRE(concerts.size() == 1);
+    REQUIRE(concerts.first()->files().size() == 1);
+    CHECK(concerts.first()->files().first().toString() == library.filePath("allowed/Keep.scanconcert"));
+}
+
 void runScenario(const char* scenario)
 {
     QTemporaryDir directory;
@@ -133,6 +159,11 @@ TEST_CASE("File searchers use injected filters", "[ui][file_search]")
     {
         runScenario("movies");
     }
+
+    SECTION("concerts")
+    {
+        runScenario("concerts");
+    }
 }
 
 TEST_CASE("File searchers in an isolated profile", "[.file_search_worker]")
@@ -141,6 +172,11 @@ TEST_CASE("File searchers in an isolated profile", "[.file_search_worker]")
     configureProfile(profile);
     const QDir library(profile + "/library");
     const QString scenario = qEnvironmentVariable("MEDIAELCH_FILE_SEARCH_SCENARIO");
-    REQUIRE(scenario == "movies");
-    checkMovieFilters(library);
+    if (scenario == "movies") {
+        checkMovieFilters(library);
+    } else if (scenario == "concerts") {
+        checkConcertFilters(library);
+    } else {
+        FAIL("Unknown file search scenario: " << scenario.toStdString());
+    }
 }

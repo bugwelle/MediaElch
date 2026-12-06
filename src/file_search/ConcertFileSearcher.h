@@ -2,6 +2,7 @@
 
 #include "database/ConcertPersistence.h"
 #include "globals/MediaDirectory.h"
+#include "media/FileFilter.h"
 
 #include <QDir>
 #include <QString>
@@ -14,7 +15,9 @@ class ConcertFileSearcher : public QObject
 {
     Q_OBJECT
 public:
-    explicit ConcertFileSearcher(mediaelch::ConcertPersistence& persistence, QObject* parent = nullptr);
+    explicit ConcertFileSearcher(mediaelch::ConcertPersistence& persistence,
+        mediaelch::FileFilter filter,
+        QObject* parent = nullptr);
     void setConcertDirectories(QVector<mediaelch::MediaDirectory> directories);
 
 public slots:
@@ -32,6 +35,7 @@ private:
     int m_progressMessageId;
     bool m_aborted = false;
     mediaelch::ConcertPersistence& m_persistence;
+    mediaelch::FileFilter m_filter;
 
 private:
     void clearOldConcerts(bool forceClear);
