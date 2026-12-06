@@ -74,6 +74,7 @@ public:
     MovieDiskLoader(mediaelch::MediaDirectory dir,
         MovieLoaderStore& store,
         FileFilter filter,
+        const QString& databaseName,
         QObject* parent = nullptr);
     ~MovieDiskLoader() override;
 
@@ -112,8 +113,11 @@ class MovieDatabaseLoader final : public MovieLoader
 {
     Q_OBJECT
 public:
-    MovieDatabaseLoader(mediaelch::MediaDirectory dir, MovieLoaderStore& store, QObject* parent = nullptr) :
-        MovieLoader(&store, parent), m_dir{dir}
+    MovieDatabaseLoader(mediaelch::MediaDirectory dir,
+        MovieLoaderStore& store,
+        QString databaseName,
+        QObject* parent = nullptr) :
+        MovieLoader(&store, parent), m_dir{dir}, m_databaseName{std::move(databaseName)}
     {
     }
     ~MovieDatabaseLoader() override = default;
@@ -127,6 +131,7 @@ protected:
 
 private:
     mediaelch::MediaDirectory m_dir;
+    QString m_databaseName;
     std::atomic_bool m_aborted{false};
 };
 

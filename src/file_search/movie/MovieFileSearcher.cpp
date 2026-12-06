@@ -178,9 +178,13 @@ void MovieFileSearcher::loadNext()
 
     MovieLoader* loader = nullptr;
     if (dir.autoReload) {
-        loader = new MovieDiskLoader(dir, *m_store, Settings::instance()->advanced()->movieFilters(), nullptr);
+        loader = new MovieDiskLoader(dir,
+            *m_store,
+            Settings::instance()->advanced()->movieFilters(),
+            m_persistence.db().databaseName(),
+            nullptr);
     } else {
-        loader = new MovieDatabaseLoader(dir, *m_store, nullptr);
+        loader = new MovieDatabaseLoader(dir, *m_store, m_persistence.db().databaseName(), nullptr);
     }
 
     QThread* thread = mediaelch::createAutoDeleteThreadWithMovieLoader(loader, this);

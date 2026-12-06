@@ -14,13 +14,13 @@ class Database : public QObject
 {
     Q_OBJECT
 public:
-    explicit Database(QObject* parent = nullptr);
+    explicit Database(mediaelch::DirectoryPath directory, QObject* parent = nullptr);
     /// Open a specific database, including SQLite's ":memory:" database for isolated tests.
     explicit Database(const QString& databaseName, QObject* parent = nullptr);
     ~Database() override;
 
     /// \brief Create a new connection for the calling thread.
-    static Database* newConnection(QObject* parent);
+    static Database* newConnection(const QString& databaseName, QObject* parent);
 
     static int schemaVersion();
     QSqlDatabase db();
@@ -43,7 +43,6 @@ private:
     ELCH_NODISCARD bool applyPragmas();
 
 private:
-    mediaelch::DirectoryPath m_dataLocation;
     std::unique_ptr<QSqlDatabase> m_db;
     bool updateDbVersion(int version);
     QString m_initializationError;

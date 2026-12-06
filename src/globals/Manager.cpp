@@ -23,7 +23,7 @@ Manager::Manager(QObject* parent) :
     m_tvShowModel(new TvShowModel(this)),
     m_concertModel(new ConcertModel(this)),
     m_musicModel(new MusicModel(this)),
-    m_database(new Database(this)),
+    m_database(new Database(m_settings->databaseDir(), this)),
     m_iconFont(new MyIconFont(this)),
     m_csvExportModule(new mediaelch::exporter::CsvExportModule(*Settings::instance()))
 {

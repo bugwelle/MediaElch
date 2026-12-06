@@ -71,8 +71,12 @@ void MovieLoaderStore::clear()
 MovieDiskLoader::MovieDiskLoader(mediaelch::MediaDirectory dir,
     MovieLoaderStore& store,
     FileFilter filter,
+    const QString& databaseName,
     QObject* parent) :
-    MovieLoader(&store, parent), m_dir{std::move(dir)}, m_filter{std::move(filter)}, m_db{Database::newConnection(this)}
+    MovieLoader(&store, parent),
+    m_dir{std::move(dir)},
+    m_filter{std::move(filter)},
+    m_db{Database::newConnection(databaseName, this)}
 {
 }
 
@@ -430,7 +434,7 @@ void MovieDatabaseLoader::doStart()
 
     QVector<Movie*> movies;
     {
-        std::unique_ptr<Database> db(Database::newConnection(this));
+        std::unique_ptr<Database> db(Database::newConnection(m_databaseName, this));
         mediaelch::MoviePersistence persistence{*db};
         movies = persistence.moviesInDirectory(m_dir.path, this);
     }

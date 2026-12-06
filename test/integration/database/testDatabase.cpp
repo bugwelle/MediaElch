@@ -36,6 +36,22 @@ TEST_CASE("Database connections isolate memory and persist files", "[database]")
         CHECK(type == QStringLiteral("movie"));
         CHECK(path == DirectoryPath(dir.path()).toString());
     }
+    SECTION("Injected directories and worker connections use the same database")
+    {
+        QTemporaryDir directory;
+        REQUIRE(directory.isValid());
+        const DirectoryPath location(directory.filePath("nested/cache"));
+        Database database{location};
+        REQUIRE(database.db().isOpen());
+        CHECK(database.db().databaseName() == location.filePath("MediaElch.sqlite"));
+
+        database.addImport("movie.mkv", "movie", location);
+        std::unique_ptr<Database> worker(Database::newConnection(database.db().databaseName(), nullptr));
+
+        REQUIRE(worker->db().isOpen());
+        CHECK(worker->db().connectionName() != database.db().connectionName());
+        CHECK(test::rowCount(worker->db(), "importCache") == 1);
+    }
     SECTION("An inaccessible database remains closed")
     {
         QTemporaryDir dir;

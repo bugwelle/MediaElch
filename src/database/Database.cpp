@@ -3,9 +3,7 @@
 #include "data/Subtitle.h"
 #include "database/SqliteTransaction.h"
 #include "globals/Helper.h"
-#include "globals/Manager.h"
 #include "log/Log.h"
-#include "settings/Settings.h"
 
 #include <QDir>
 #include <QMutexLocker>
@@ -20,7 +18,20 @@ static QMutex s_initializingDatabaseMutex;
 /// \brief Used for creating a new connection name.
 static size_t s_connectionCount = 0;
 
-Database::Database(QObject* parent) : Database(QString(), parent)
+namespace {
+
+QString databasePath(const DirectoryPath& directory)
+{
+    QDir dir(directory.dir());
+    if (!dir.exists()) {
+        dir.mkpath(directory.toString());
+    }
+    return directory.filePath("MediaElch.sqlite");
+}
+
+} // namespace
+
+Database::Database(DirectoryPath directory, QObject* parent) : Database(databasePath(directory), parent)
 {
 }
 
@@ -31,19 +42,9 @@ Database::Database(const QString& databaseName, QObject* parent) : QObject(paren
     QMutexLocker lock(&s_initializingDatabaseMutex);
     ++s_connectionCount;
 
-    QString dbName = databaseName;
-    if (dbName.isEmpty()) {
-        m_dataLocation = Settings::instance()->databaseDir();
-        QDir dir(m_dataLocation.dir());
-        if (!dir.exists()) {
-            dir.mkpath(m_dataLocation.toString());
-        }
-        dbName = m_dataLocation.filePath("MediaElch.sqlite");
-    }
-
     const QString connectionName = QStringLiteral("mediaDb_%1").arg(s_connectionCount);
     m_db = std::make_unique<QSqlDatabase>(QSqlDatabase::addDatabase("QSQLITE", connectionName));
-    m_db->setDatabaseName(dbName);
+    m_db->setDatabaseName(databaseName);
 
     if (!m_db->open()) {
         qCCritical(generic) << "Could not open cache database";
@@ -61,9 +62,9 @@ Database::~Database()
     }
 }
 
-Database* Database::newConnection(QObject* parent)
+Database* Database::newConnection(const QString& databaseName, QObject* parent)
 {
-    return new Database(parent);
+    return new Database(databaseName, parent);
 }
 
 namespace {
