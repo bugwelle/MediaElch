@@ -2,14 +2,6 @@
 
 #include "scrapers/movie/custom/CustomMovieScraper.h"
 
-namespace {
-
-constexpr char moduleName[] = "scrapers";
-const Settings::Key KEY_CUSTOM_MOVIE_SCRAPER(moduleName, "CustomMovieScraper");
-
-} // namespace
-
-
 namespace mediaelch {
 namespace scraper {
 
@@ -17,7 +9,7 @@ namespace scraper {
 CustomMovieScraperConfiguration::CustomMovieScraperConfiguration(Settings& settings, QObject* parent) :
     QObject(parent), ScraperConfiguration(QString(CustomMovieScraper::ID), settings)
 {
-    Q_UNUSED(KEY_CUSTOM_MOVIE_SCRAPER)
+    connect(&settings, &Settings::sigSettingsSaved, this, &CustomMovieScraperConfiguration::detailScraperMapChanged);
 }
 
 void CustomMovieScraperConfiguration::init()
@@ -38,14 +30,23 @@ void CustomMovieScraperConfiguration::setLanguage(const Locale& value)
 
 QMap<MovieScraperInfo, QString> CustomMovieScraperConfiguration::detailScraperMap() const
 {
-    // FIXME
-    return {};
+    return settings().customMovieScraper();
 }
 
 void CustomMovieScraperConfiguration::setDetailScraperMap(QMap<MovieScraperInfo, QString> customMovieScraper)
 {
-    // FIXME
-    Q_UNUSED(customMovieScraper)
+    settings().setCustomMovieScraper(std::move(customMovieScraper));
+    emit detailScraperMapChanged();
+}
+
+bool CustomMovieScraperConfiguration::usePlotForOutline() const
+{
+    return settings().usePlotForOutline();
+}
+
+bool CustomMovieScraperConfiguration::ignoreDuplicateOriginalTitle() const
+{
+    return settings().ignoreDuplicateOriginalTitle();
 }
 
 } // namespace scraper

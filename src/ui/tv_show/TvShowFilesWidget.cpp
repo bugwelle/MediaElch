@@ -456,7 +456,7 @@ void TvShowFilesWidget::showMissingEpisodes()
         item.tvShow()->fillMissingEpisodes();
 
         if (item.tvShow()->tmdbId().isValid()) {
-            TvShowUpdater::instance()->updateShow(item.tvShow());
+            Manager::instance()->tvShowUpdater()->updateShow(item.tvShow());
             return;
         }
 

@@ -25,7 +25,7 @@ CustomTvScraperConfiguration::CustomTvScraperConfiguration(Settings& settings,
     Q_UNUSED(m_settings);
 }
 
-TvScraper* CustomTvScraperConfiguration::scraperForId(const QString& id) const
+TvScraper* CustomTvScraperConfiguration::Snapshot::scraperForId(const QString& id) const
 {
     if (id == TmdbTv::ID) {
         return tmdbTv;
@@ -38,6 +38,31 @@ TvScraper* CustomTvScraperConfiguration::scraperForId(const QString& id) const
     }
     return nullptr;
 }
+TvScraper* CustomTvScraperConfiguration::scraperForId(const QString& id) const
+{
+    return Snapshot{tmdbTv, imdbTv, omdbTv, {}, {}, {}}.scraperForId(id);
+}
+
+CustomTvScraperConfiguration::Snapshot CustomTvScraperConfiguration::snapshot()
+{
+    Snapshot result{tmdbTv, imdbTv, omdbTv, scraperForShowDetails, scraperForEpisodeDetails, {}};
+    for (const QString& id : CustomTvScraper::supportedScraperIds()) {
+        result.locales.insert(
+            id, m_settings.value({"scrapers", QStringLiteral("Scrapers/%1/Language").arg(id)}).toString());
+    }
+    return result;
+}
+
+CustomTvScraperConfiguration::ScraperForShowDetails CustomTvScraperConfiguration::currentShowMapping() const
+{
+    return m_settings.customTvScraperShow();
+}
+
+CustomTvScraperConfiguration::ScraperForEpisodeDetails CustomTvScraperConfiguration::currentEpisodeMapping() const
+{
+    return m_settings.customTvScraperEpisode();
+}
+
 void CustomTvScraperConfiguration::init()
 {
     // TODO

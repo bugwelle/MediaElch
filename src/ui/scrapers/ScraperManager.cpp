@@ -278,7 +278,7 @@ void ScraperManager::initMovieScrapers()
         ManagedMovieScraper custom;
         auto config = std::make_unique<CustomMovieScraperConfiguration>(m_settings);
         config->init();
-        custom.m_scraper = std::make_unique<CustomMovieScraper>(*config, m_settings, nullptr);
+        custom.m_scraper = std::make_unique<CustomMovieScraper>(*config, nullptr);
         custom.m_config = std::move(config);
 
         m_scraperMovies.push_back(std::move(custom));

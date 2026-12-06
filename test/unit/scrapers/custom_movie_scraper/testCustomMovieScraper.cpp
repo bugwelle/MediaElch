@@ -95,3 +95,20 @@ TEST_CASE("CustomMovieScraper scrapes correct movie details", "[CustomMovieScrap
         CHECK(movie.overview().isEmpty());
     }
 }
+
+TEST_CASE("Custom movie jobs capture merge preferences", "[CustomMovieScraper][load_data]")
+{
+    auto setup = setupCustomMovieScraperStubs(1);
+    setup.scrapers[0]->stub_movie.setOriginalTitle(setup.scrapers[0]->stub_movie.title());
+    setup.mainConfig.scraperMap[setup.scrapers[0].get()].details = {MovieScraperInfo::Title, MovieScraperInfo::Outline};
+    setup.mainConfig.usePlotForOutline = true;
+    setup.mainConfig.ignoreDuplicateOriginalTitle = true;
+    auto scrapeJob = makeScrapeJob(setup.mainConfig);
+
+    setup.mainConfig.usePlotForOutline = false;
+    setup.mainConfig.ignoreDuplicateOriginalTitle = false;
+    test::scrapeMovieScraperSync(scrapeJob.get(), false);
+
+    CHECK(scrapeJob->movie().outline() == "overview-0");
+    CHECK(scrapeJob->movie().originalTitle().isEmpty());
+}

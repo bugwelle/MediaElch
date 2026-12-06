@@ -16,7 +16,7 @@ class CustomMovieScraper : public MovieScraper
 {
     Q_OBJECT
 public:
-    explicit CustomMovieScraper(CustomMovieScraperConfiguration& config, Settings& settings, QObject* parent = nullptr);
+    explicit CustomMovieScraper(CustomMovieScraperConfiguration& config, QObject* parent = nullptr);
     static constexpr const char* ID = "custom-movie";
 
     const ScraperMeta& meta() const override;

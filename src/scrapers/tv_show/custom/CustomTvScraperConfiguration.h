@@ -32,6 +32,19 @@ public:
     ~CustomTvScraperConfiguration() override = default;
 
     void init() override;
+    struct Snapshot
+    {
+        TmdbTv* tmdbTv;
+        ImdbTv* imdbTv;
+        OmdbTv* omdbTv;
+        ScraperForShowDetails scraperForShowDetails;
+        ScraperForEpisodeDetails scraperForEpisodeDetails;
+        QMap<QString, Locale> locales;
+        ELCH_NODISCARD TvScraper* scraperForId(const QString& id) const;
+    };
+    ELCH_NODISCARD Snapshot snapshot();
+    ELCH_NODISCARD ScraperForShowDetails currentShowMapping() const;
+    ELCH_NODISCARD ScraperForEpisodeDetails currentEpisodeMapping() const;
 
 public:
     ELCH_NODISCARD Locale language() override { return Locale::NoLocale; };

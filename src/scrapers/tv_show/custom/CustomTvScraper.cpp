@@ -7,7 +7,6 @@
 #include "scrapers/tv_show/omdb/OmdbTv.h"
 #include "scrapers/tv_show/tmdb/TmdbTv.h"
 #include "scrapers/tv_show/tmdb/TmdbTvShowSearchJob.h"
-#include "settings/Settings.h"
 
 #include <QSet>
 #include <QTimer>
@@ -90,7 +89,7 @@ QVector<TvScraper*> CustomTvScraper::supportedScrapers() const
 void CustomTvScraper::updateScraperDetails(const QSet<ShowScraperInfo>& details)
 {
     // Use current settings.
-    m_customConfig.scraperForShowDetails = Settings::instance()->customTvScraperShow();
+    m_customConfig.scraperForShowDetails = m_customConfig.currentShowMapping();
 
     // scraperForShowDetails may contain fewer details than were requested.
     // "Normalize" the set by inserting a default scraper for the detail.
@@ -104,7 +103,7 @@ void CustomTvScraper::updateScraperDetails(const QSet<ShowScraperInfo>& details)
 void CustomTvScraper::updateScraperDetails(const QSet<EpisodeScraperInfo>& details)
 {
     // Use current settings.
-    m_customConfig.scraperForEpisodeDetails = Settings::instance()->customTvScraperEpisode();
+    m_customConfig.scraperForEpisodeDetails = m_customConfig.currentEpisodeMapping();
 
     // scraperForShowDetails may contain fewer details than were requested.
     // "Normalize" the set by inserting a default scraper for the detail.

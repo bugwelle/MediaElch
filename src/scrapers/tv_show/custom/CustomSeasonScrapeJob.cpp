@@ -20,7 +20,7 @@ namespace scraper {
 CustomSeasonScrapeJob::CustomSeasonScrapeJob(CustomTvScraperConfiguration& customConfig,
     SeasonScrapeJob::Config config,
     QObject* parent) :
-    SeasonScrapeJob(config, parent), m_customConfig{customConfig}
+    SeasonScrapeJob(config, parent), m_customConfig{customConfig.snapshot()}
 {
 }
 
@@ -128,7 +128,7 @@ SeasonScrapeJob::Config CustomSeasonScrapeJob::configFor(const QString& scraperI
 
 Locale CustomSeasonScrapeJob::localeFor(const QString& scraperId) const
 {
-    return Settings::instance()->value({"scrapers", QStringLiteral("Scrapers/%1/Language").arg(scraperId)}).toString();
+    return m_customConfig.locales.value(scraperId, Locale::NoLocale);
 }
 
 } // namespace scraper

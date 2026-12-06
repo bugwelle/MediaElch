@@ -36,7 +36,7 @@ private:
     mediaelch::Locale localeFor(const QString& scraperId) const;
 
 private:
-    CustomTvScraperConfiguration& m_customConfig;
+    const CustomTvScraperConfiguration::Snapshot m_customConfig;
     int m_loadCounter = 0;
 };
 

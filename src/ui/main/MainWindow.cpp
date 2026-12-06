@@ -883,7 +883,7 @@ void MainWindow::updateTvShows()
     const QVector<TvShow*> shows = Manager::instance()->tvShowModel()->tvShows();
     for (TvShow* show : shows) {
         if (show->showMissingEpisodes()) {
-            TvShowUpdater::instance()->updateShow(show);
+            Manager::instance()->tvShowUpdater()->updateShow(show);
         }
     }
 }

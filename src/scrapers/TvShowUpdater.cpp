@@ -13,18 +13,9 @@
 
 using namespace mediaelch;
 
-TvShowUpdater::TvShowUpdater(QObject* parent) : QObject(parent), m_tmdb{nullptr}
+TvShowUpdater::TvShowUpdater(scraper::TmdbTv& tmdb, scraper::TmdbTvConfiguration& config, QObject* parent) :
+    QObject(parent), m_tmdb{&tmdb}, m_config{config}
 {
-    m_tmdb = dynamic_cast<scraper::TmdbTv*>(Manager::instance()->scrapers().tvScraper(scraper::TmdbTv::ID));
-    if (m_tmdb == nullptr) {
-        qCCritical(generic) << "[TvShowUpdater] Failing cast to TmdbTv scraper";
-    }
-}
-
-TvShowUpdater* TvShowUpdater::instance(QObject* parent)
-{
-    static auto* instance = new TvShowUpdater(parent);
-    return instance;
 }
 
 void TvShowUpdater::updateShow(TvShow* show, bool force)
@@ -42,8 +33,7 @@ void TvShowUpdater::updateShow(TvShow* show, bool force)
     box->progressBarProgress(value, maxValue + 1, Constants::TvShowUpdaterProgressMessageId);
     box->showProgressBar(tr("Updating TV Shows"), Constants::TvShowUpdaterProgressMessageId, true);
 
-    // TODO: Can we use TMDB's settings?
-    Locale locale = Settings::instance()->value({"scrapers", "Scrapers/tmdbtv/Language"}).toString();
+    const Locale locale = m_config.language();
     scraper::ShowIdentifier id(show->tmdbId());
     scraper::SeasonScrapeJob::Config config{id, locale, {}, SeasonOrder::Aired, m_tmdb->meta().supportedEpisodeDetails};
     auto* scrapeJob = m_tmdb->loadSeasons(config);

@@ -43,6 +43,7 @@ class CsvExportModule;
 class MediaCenterInterface;
 class ImageCache;
 class ExportTemplateLoader;
+class TvShowUpdater;
 
 /// \brief Central class for various instances, e.g. scrapers and database.
 class Manager : public QObject
@@ -79,6 +80,7 @@ public:
     ELCH_NODISCARD TvShowFilesWidget* tvShowFilesWidget();
     ELCH_NODISCARD MusicFilesWidget* musicFilesWidget();
     ELCH_NODISCARD MyIconFont* iconFont();
+    ELCH_NODISCARD TvShowUpdater* tvShowUpdater();
     void setTvShowFilesWidget(TvShowFilesWidget* widget);
     void setMusicFilesWidget(MusicFilesWidget* widget);
     void setFileScannerDialog(FileScannerDialog* dialog);
@@ -119,6 +121,7 @@ private:
     FileScannerDialog* m_fileScannerDialog = nullptr;
     MusicFileSearcher* m_musicFileSearcher = nullptr;
     MyIconFont* m_iconFont = nullptr;
+    TvShowUpdater* m_tvShowUpdater = nullptr;
 
     mediaelch::exporter::CsvExportModule* m_csvExportModule;
 };

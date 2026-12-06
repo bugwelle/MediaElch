@@ -8,7 +8,8 @@ class TvShow;
 namespace mediaelch {
 namespace scraper {
 class TmdbTv;
-}
+class TmdbTvConfiguration;
+} // namespace scraper
 } // namespace mediaelch
 
 /// \brief   Updates all TvShows, e.g. downloads missing episodes.
@@ -18,11 +19,13 @@ class TvShowUpdater : public QObject
 {
     Q_OBJECT
 public:
-    explicit TvShowUpdater(QObject* parent = nullptr);
-    static TvShowUpdater* instance(QObject* parent = nullptr);
+    TvShowUpdater(mediaelch::scraper::TmdbTv& tmdb,
+        mediaelch::scraper::TmdbTvConfiguration& config,
+        QObject* parent = nullptr);
     void updateShow(TvShow* show, bool force = false);
 
 private:
     mediaelch::scraper::TmdbTv* m_tmdb;
+    mediaelch::scraper::TmdbTvConfiguration& m_config;
     QVector<TvShow*> m_updatedShows;
 };

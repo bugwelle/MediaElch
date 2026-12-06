@@ -16,6 +16,8 @@ public:
     virtual ~CustomMovieScraperConfiguration() = default;
 
     void init() override;
+    ELCH_NODISCARD bool usePlotForOutline() const;
+    ELCH_NODISCARD bool ignoreDuplicateOriginalTitle() const;
 
 public:
     ELCH_NODISCARD Locale language() override;
@@ -26,7 +28,7 @@ public:
 
 signals:
     void languageChanged(Locale language);
-    void detailScraperMapChanged(Locale language);
+    void detailScraperMapChanged();
 };
 
 } // namespace scraper

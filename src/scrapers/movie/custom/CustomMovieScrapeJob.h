@@ -21,6 +21,8 @@ public:
     {
         /// \brief Actual custom scraper configuration.
         QHash<MovieScraper*, MovieScrapeJob::Config> scraperMap;
+        bool usePlotForOutline = false;
+        bool ignoreDuplicateOriginalTitle = false;
     };
 
 public:

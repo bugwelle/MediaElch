@@ -16,7 +16,7 @@
 namespace mediaelch {
 namespace scraper {
 
-CustomMovieScraper::CustomMovieScraper(CustomMovieScraperConfiguration& config, Settings& settings, QObject* parent) :
+CustomMovieScraper::CustomMovieScraper(CustomMovieScraperConfiguration& config, QObject* parent) :
     MovieScraper(parent), m_settings{config}
 {
     m_meta.identifier = ID;
@@ -34,7 +34,10 @@ CustomMovieScraper::CustomMovieScraper(CustomMovieScraperConfiguration& config, 
     m_meta.supportedLanguages = {mediaelch::Locale::NoLocale};
     m_meta.defaultLocale = mediaelch::Locale::NoLocale;
     m_meta.isAdult = false;
-    connect(&settings, &Settings::sigSettingsSaved, this, &CustomMovieScraper::updateSupportedDetails);
+    connect(&config,
+        &CustomMovieScraperConfiguration::detailScraperMapChanged,
+        this,
+        &CustomMovieScraper::updateSupportedDetails);
 }
 
 mediaelch::network::NetworkManager* CustomMovieScraper::network()
@@ -118,6 +121,8 @@ MovieScrapeJob* CustomMovieScraper::loadMovie(MovieScrapeJob::Config config)
 
     CustomMovieScrapeJob::CustomScraperConfig scraperConfig;
     scraperConfig.scraperMap = std::move(scraperMap);
+    scraperConfig.usePlotForOutline = m_settings.usePlotForOutline();
+    scraperConfig.ignoreDuplicateOriginalTitle = m_settings.ignoreDuplicateOriginalTitle();
 
     return new CustomMovieScrapeJob(scraperConfig, this);
 }
@@ -147,7 +152,7 @@ QMap<MovieScraperInfo, MovieScraper*> CustomMovieScraper::detailsToScrapers()
 {
     QMap<MovieScraperInfo, MovieScraper*> detailMap;
 
-    const QMap<MovieScraperInfo, QString>& details = Settings::instance()->customMovieScraper();
+    const QMap<MovieScraperInfo, QString>& details = m_settings.detailScraperMap();
     QMap<MovieScraperInfo, QString>::const_iterator i = details.constBegin();
     for (; i != details.constEnd(); ++i) {
         // User may have set detail to "do not use".
@@ -169,7 +174,7 @@ void CustomMovieScraper::updateSupportedDetails()
     // Title must always be available!
     m_meta.supportedDetails = {MovieScraperInfo::Title};
 
-    const QMap<MovieScraperInfo, QString>& details = Settings::instance()->customMovieScraper();
+    const QMap<MovieScraperInfo, QString>& details = m_settings.detailScraperMap();
     QMap<MovieScraperInfo, QString>::const_iterator i = details.constBegin();
     for (; i != details.constEnd(); ++i) {
         if (!i.value().isEmpty()) {
@@ -202,7 +207,7 @@ QVector<MovieScraper*> CustomMovieScraper::scrapersNeedSearch(const QSet<MovieSc
 
 MovieScraper* CustomMovieScraper::scraperForInfo(MovieScraperInfo info)
 {
-    QString identifier = Settings::instance()->customMovieScraper().value(info, "");
+    QString identifier = m_settings.detailScraperMap().value(info, "");
     MovieScraper* scraper = Manager::instance()->scrapers().movieScraper(identifier);
     return scraper;
 }

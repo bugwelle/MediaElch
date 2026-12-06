@@ -1,4 +1,6 @@
 #include "globals/Manager.h"
+#include "scrapers/TvShowUpdater.h"
+#include "scrapers/tv_show/tmdb/TmdbTv.h"
 
 #include <QApplication>
 #include <QDesktopServices>
@@ -268,4 +270,16 @@ ArtistController::ScrapeConfig Manager::artistControllerConfiguration() const
 const mediaelch::MediaControllerConfiguration& Manager::tvControllerConfiguration() const
 {
     return *m_tvControllerConfiguration;
+}
+
+TvShowUpdater* Manager::tvShowUpdater()
+{
+    if (m_tvShowUpdater == nullptr) {
+        using namespace mediaelch::scraper;
+        auto* tmdb = dynamic_cast<TmdbTv*>(m_scraperManager->tvScraper(TmdbTv::ID));
+        auto* config = dynamic_cast<TmdbTvConfiguration*>(m_scraperManager->tvScraperConfig(TmdbTv::ID));
+        MediaElch_Assert(tmdb != nullptr && config != nullptr);
+        m_tvShowUpdater = new TvShowUpdater(*tmdb, *config, this);
+    }
+    return m_tvShowUpdater;
 }

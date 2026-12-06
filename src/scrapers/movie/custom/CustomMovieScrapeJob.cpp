@@ -3,7 +3,6 @@
 #include "data/movie/Movie.h"
 #include "scrapers/movie/MovieMerger.h"
 #include "scrapers/movie/MovieScraper.h"
-#include "settings/Settings.h"
 
 namespace {
 
@@ -50,8 +49,8 @@ void CustomMovieScrapeJob::onScraperFinished(MovieScrapeJob* scrapeJob)
     copyDetailsToMovie(*m_movie,
         scrapeJob->movie(),
         scrapeJob->config().details,
-        Settings::instance()->usePlotForOutline(),
-        Settings::instance()->ignoreDuplicateOriginalTitle());
+        m_customScraperConfig.usePlotForOutline,
+        m_customScraperConfig.ignoreDuplicateOriginalTitle);
     scrapeJob->deleteLater();
 
     const bool isRemoved = m_jobs.removeOne(scrapeJob);
