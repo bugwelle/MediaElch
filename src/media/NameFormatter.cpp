@@ -16,13 +16,33 @@ NameFormatter& NameFormatter::instance()
     return s_formatter;
 }
 
+NameFormatter::NameFormatter(QStringList excludeWords)
+{
+    configureExcludeWords(std::move(excludeWords));
+}
+
 void NameFormatter::setExcludeWords(QStringList excludeWords)
+{
+    instance().configureExcludeWords(std::move(excludeWords));
+}
+
+QString NameFormatter::excludeWords(QString name)
+{
+    return instance().withoutExcludedWords(std::move(name));
+}
+
+QString NameFormatter::formatName(QString name, bool replaceDots, bool replaceUnderscores)
+{
+    return instance().formattedName(std::move(name), replaceDots, replaceUnderscores);
+}
+
+void NameFormatter::configureExcludeWords(QStringList excludeWords)
 {
     std::sort(excludeWords.begin(), excludeWords.end(), NameFormatter::lengthLessThan);
 
     {
-        QReadLocker readLock(&instance().m_lock);
-        if (instance().m_allExcludeWords == excludeWords) {
+        QReadLocker readLock(&m_lock);
+        if (m_allExcludeWords == excludeWords) {
             // we have the same words, no need to reconfigure everything.
             return;
         }
@@ -59,19 +79,19 @@ void NameFormatter::setExcludeWords(QStringList excludeWords)
     }
 
     {
-        QWriteLocker writeLock(&instance().m_lock);
-        instance().m_allExcludeWords = excludeWords;
-        instance().m_excludeWordsNoRegEx = excludeWordsNoRegEx;
-        instance().m_excludeWordsRegEx = excludeWordsRegEx;
+        QWriteLocker writeLock(&m_lock);
+        m_allExcludeWords = excludeWords;
+        m_excludeWordsNoRegEx = excludeWordsNoRegEx;
+        m_excludeWordsRegEx = excludeWordsRegEx;
     }
 }
 
-QString NameFormatter::excludeWords(QString name)
+QString NameFormatter::withoutExcludedWords(QString name) const
 {
     // Copy due to possibility that multithreaded access modifies the array.
-    QReadLocker readLock(&instance().m_lock);
-    const QVector<QRegularExpression> wordsRegEx = instance().m_excludeWordsRegEx;
-    const QStringList wordsNoRegEx = instance().m_excludeWordsNoRegEx;
+    QReadLocker readLock(&m_lock);
+    const QVector<QRegularExpression> wordsRegEx = m_excludeWordsRegEx;
+    const QStringList wordsNoRegEx = m_excludeWordsNoRegEx;
     readLock.unlock();
 
     for (const QString& word : wordsNoRegEx) {
@@ -101,7 +121,7 @@ QString NameFormatter::excludeWords(QString name)
     return name.trimmed();
 }
 
-QString NameFormatter::formatName(QString name, bool replaceDots, bool replaceUnderscores)
+QString NameFormatter::formattedName(QString name, bool replaceDots, bool replaceUnderscores) const
 {
     if (replaceDots) {
         name = name.replace(".", " ");
@@ -112,7 +132,7 @@ QString NameFormatter::formatName(QString name, bool replaceDots, bool replaceUn
     }
 
     // remove exclude words
-    name = excludeWords(name);
+    name = withoutExcludedWords(name);
 
     // remove resulting empty brackets
     QRegularExpression rx(R"(\([-\s]*\))");

@@ -44,6 +44,7 @@ target_sources(
     model/testRatingModel.cpp
     model/testImageModel.cpp
     movie/testMovieFileSearcher.cpp
+    movie/testMovieFilesOrganizer.cpp
     renamer/testPlaceholderParser.cpp
     renamer/testRenamer.cpp
     scrapers/testImdbTvEpisodeParser.cpp

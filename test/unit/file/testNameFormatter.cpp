@@ -24,6 +24,18 @@ TEST_CASE("NameFormatter formats names", "[rename]")
         "uhd", //
     };
 
+    SECTION("explicit formatters keep independent exclusion lists")
+    {
+        const QString sharedBefore = NameFormatter::formatName("Feature.KEEP.LOCALDROP");
+        NameFormatter first(QStringList{"LOCALDROP"});
+        NameFormatter second(QStringList{"KEEP"});
+
+        CHECK(first.formattedName("Feature.KEEP.LOCALDROP") == "Feature KEEP");
+        CHECK(second.formattedName("Feature.KEEP.LOCALDROP") == "Feature LOCALDROP");
+        CHECK(first.formattedName("Another.KEEP.LOCALDROP") == "Another KEEP");
+        CHECK(NameFormatter::formatName("Feature.KEEP.LOCALDROP") == sharedBefore);
+    }
+
     SECTION("excludeWords works as expected")
     {
         SECTION("Removes default excluded words from name")

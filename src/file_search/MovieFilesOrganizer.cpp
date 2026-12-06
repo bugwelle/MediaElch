@@ -3,13 +3,13 @@
 #include "file_search/movie/MovieDirScan.h"
 #include "log/Log.h"
 #include "media/NameFormatter.h"
-#include "settings/Settings.h"
 
 #include <QApplication>
 #include <QDir>
 #include <QMessageBox>
 
-MovieFilesOrganizer::MovieFilesOrganizer(QObject* parent) : QThread(parent)
+MovieFilesOrganizer::MovieFilesOrganizer(Config config, QObject* parent) :
+    QThread(parent), m_filter{std::move(config.movieFilter)}, m_nameFormatter{std::move(config.excludeWords)}
 {
 }
 
@@ -27,15 +27,13 @@ void MovieFilesOrganizer::moveToDirs(mediaelch::DirectoryPath dir)
     }
 
     QVector<QStringList> contents;
-    auto* fileSearcher = new mediaelch::MovieDirScan(this);
+    auto* fileSearcher = new mediaelch::MovieDirScan(m_filter, this);
     fileSearcher->scanDir(path, path, contents, false, true);
     fileSearcher->deleteLater();
 
     const auto pos = path.lastIndexOf(QDir::separator());
     QString dirName = path.right(path.length() - pos - 1);
     QString fileName;
-
-    NameFormatter::setExcludeWords(Settings::instance()->excludeWords());
 
     for (const QStringList& movie : asConst(contents)) {
         const auto movieIndex = movie.at(0).lastIndexOf(QDir::separator());
@@ -50,9 +48,9 @@ void MovieFilesOrganizer::moveToDirs(mediaelch::DirectoryPath dir)
 
         QString newFolder;
         if (movie.length() == 1) {
-            newFolder = path + QDir::separator() + NameFormatter::formatName(fileName);
+            newFolder = path + QDir::separator() + m_nameFormatter.formattedName(fileName);
         } else if (movie.length() > 1) {
-            newFolder = path + QDir::separator() + NameFormatter::formatName(NameFormatter::removeParts(fileName));
+            newFolder = path + QDir::separator() + m_nameFormatter.formattedName(NameFormatter::removeParts(fileName));
         } else {
             continue;
         }

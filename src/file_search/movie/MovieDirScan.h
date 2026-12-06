@@ -1,5 +1,6 @@
 #pragma once
 
+#include "media/FileFilter.h"
 #include "utils/Meta.h"
 
 #include <QDateTime>
@@ -17,7 +18,9 @@ class MovieDirScan : public QObject
 {
     Q_OBJECT
 public:
-    MovieDirScan(QObject* parent = nullptr) : QObject(parent) {}
+    explicit MovieDirScan(FileFilter filter, QObject* parent = nullptr) : QObject(parent), m_filter{std::move(filter)}
+    {
+    }
     ~MovieDirScan() override = default;
 
     /// \brief Scans the given path for movie files.
@@ -49,6 +52,7 @@ private:
     ELCH_DEPRECATED QStringList getFiles(QString path);
 
 private:
+    FileFilter m_filter;
     QHash<QString, QDateTime> m_lastModifications;
     bool m_aborted = false;
 };

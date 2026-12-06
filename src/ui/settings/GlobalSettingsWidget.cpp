@@ -265,7 +265,8 @@ void GlobalSettingsWidget::removeDir()
 
 void GlobalSettingsWidget::organize()
 {
-    auto* organizer = new MovieFilesOrganizer(this);
+    auto* organizer =
+        new MovieFilesOrganizer({m_settings->advanced()->movieFilters(), m_settings->excludeWords()}, this);
 
     int row = ui->dirs->currentRow();
     if (dynamic_cast<QComboBox*>(ui->dirs->cellWidget(row, 0))->currentIndex() != 0

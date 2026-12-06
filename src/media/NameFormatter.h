@@ -1,24 +1,24 @@
 #pragma once
 
+#include "utils/Meta.h"
+
 #include <QObject>
 #include <QReadWriteLock>
 #include <QRegularExpression>
 #include <QStringList>
 #include <QVector>
 
-/// \brief Name formatter for movies/TV shows and other files.
-/// \details Singleton that provides thread-safe mechanism for "prettifying" names.
-/// \note  There is only one instance of this class (singleton).  While I
-///        mostly dislike singletons, in this case there are reasons.  If we
-///        do not use a singleton and do not store QRegularExpression objects,
-///        each movie that is loaded has to instantiate all QRegularExpressions
-///        for the "exclude word list".  Due to JIT compilation, this has
-///        a _huge_ time disadvantage.  In some tests, 50% of the time went
-///        into the NameFormatter prior to using a singleton.
-///        See https://github.com/Komet/MediaElch/pull/1229 for more details.
+/// Formats names using a cached set of exclusion expressions.
+/// Static helpers share a formatter. Explicit instances keep their own word lists
+/// and reuse their compiled expressions across files.
 class NameFormatter
 {
 public:
+    explicit NameFormatter(QStringList excludeWords);
+
+    ELCH_NODISCARD QString formattedName(QString name, bool replaceDots = true, bool replaceUnderscores = true) const;
+    ELCH_NODISCARD QString withoutExcludedWords(QString name) const;
+
     static NameFormatter& instance();
 
     static void setExcludeWords(QStringList excludeWords);
@@ -36,6 +36,8 @@ public:
 private:
     explicit NameFormatter() = default;
 
+    void configureExcludeWords(QStringList excludeWords);
+
     static bool lengthLessThan(const QString& s1, const QString& s2);
 
 private:
@@ -43,5 +45,5 @@ private:
     /// \brief Excluded words that contain special characters not suitable for regular expressions.
     QStringList m_excludeWordsNoRegEx;
     QVector<QRegularExpression> m_excludeWordsRegEx;
-    QReadWriteLock m_lock;
+    mutable QReadWriteLock m_lock;
 };

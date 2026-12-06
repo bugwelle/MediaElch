@@ -2,7 +2,6 @@
 
 #include "globals/Helper.h"
 #include "media/FileFilter.h"
-#include "settings/Settings.h"
 
 #include <QApplication>
 #include <QRegularExpression>
@@ -15,7 +14,7 @@ void MovieDirScan::scanDir(QString startPath,
     bool separateFolders,
     bool firstScan)
 {
-    const auto& filter = Settings::instance()->advanced()->movieFilters();
+    const auto& filter = m_filter;
     m_aborted = false;
 
     emit currentDir(path.mid(startPath.length()));
@@ -137,7 +136,7 @@ void MovieDirScan::abort()
 QStringList MovieDirScan::getFiles(QString path)
 {
     QDir dir(path);
-    const auto& filter = Settings::instance()->advanced()->movieFilters();
+    const auto& filter = m_filter;
     QStringList files = dir.entryList(filter.fileGlob, QDir::Files | QDir::System);
     for (const QString& file : files) {
         m_lastModifications.insert(
