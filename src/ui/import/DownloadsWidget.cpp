@@ -1,4 +1,5 @@
 #include "DownloadsWidget.h"
+#include "settings/ImportUiConfiguration.h"
 #include "ui_DownloadsWidget.h"
 
 #include "globals/Manager.h"
@@ -43,25 +44,6 @@ DownloadsWidget::DownloadsWidget(QWidget* parent) : QWidget(parent), ui(new Ui::
     ui->labelArchives->setFont(titleFont);
     ui->labelImportable->setFont(titleFont);
 #endif
-
-    m_importSettings = new ImportSettings(*Settings::instance(), this);
-    m_importSettings->init();
-    m_extractor = new Extractor(*m_importSettings, this);
-    // TODO: Don't use "this", because we don't want to inherit the stylesheet,
-    // but we can't pass "nullptr", because otherwise there won't be a modal.
-    m_makeMkvDialog = new MakeMkvDialog(*m_importSettings, MainWindow::instance());
-
-    connect(m_extractor, &Extractor::sigError, this, &DownloadsWidget::onExtractorError);
-    connect(m_extractor, &Extractor::sigFinished, this, &DownloadsWidget::onExtractorFinished);
-    connect(m_extractor, &Extractor::sigProgress, this, &DownloadsWidget::onExtractorProgress);
-    connect(ui->btnImportMakeMkv, &QAbstractButton::clicked, this, &DownloadsWidget::onImportWithMakeMkv);
-
-    connect(Manager::instance()->tvShowFileSearcher(),
-        &TvShowFileSearcher::tvShowsLoaded,
-        this,
-        &DownloadsWidget::scanDownloadsAndImports);
-
-    scanDownloadFolders();
 }
 
 DownloadsWidget::~DownloadsWidget()
@@ -90,15 +72,7 @@ void DownloadsWidget::scanDownloadFolders(bool scanDownloads, bool scanImports)
 
     locker.unlock();
 
-    Settings& settings = *Settings::instance();
-    DownloadFileSearcher::Config config;
-    for (const MediaDirectory& directory : settings.directorySettings().downloadDirectories()) {
-        config.directories.append(directory.path);
-    }
-    const AdvancedSettings& advanced = *settings.advanced();
-    config.importFilters = advanced.movieFilters().fileGlob;
-    config.importFilters << advanced.tvShowFilters().fileGlob << advanced.concertFilters().fileGlob;
-    config.subtitleFilters = advanced.subtitleFilters().fileGlob;
+    DownloadFileSearcher::Config config = m_importConfiguration->downloadSearch();
 
     // Run the file searcher in a worker thread.
     // \todo: Cleanup
@@ -139,7 +113,7 @@ void DownloadsWidget::updatePackagesList(const QMap<QString, mediaelch::Download
         item1->setToolTip(files.join("\n"));
         ui->tablePackages->setItem(row, 0, item0);
         ui->tablePackages->setItem(row, 1, item1);
-        ui->tablePackages->setItem(row, 2, new MyTableWidgetItem(it.value().size, true));
+        ui->tablePackages->setItem(row, 2, new MyTableWidgetItem(it.value().size, m_importConfiguration->locale()));
 
         auto* buttons = new UnpackButtons(this);
         buttons->setBaseName(it.value().baseName);
@@ -282,7 +256,7 @@ void DownloadsWidget::updateImportsList(const QMap<QString, mediaelch::DownloadF
 
         ui->tableImports->setItem(row, 0, itemBaseName);
         ui->tableImports->setItem(row, 1, itemFileCount);
-        ui->tableImports->setItem(row, 2, new MyTableWidgetItem(it.value().size, true));
+        ui->tableImports->setItem(row, 2, new MyTableWidgetItem(it.value().size, m_importConfiguration->locale()));
 
         QString guessedType;
         QString guessedDir;
@@ -309,6 +283,7 @@ void DownloadsWidget::updateImportsList(const QMap<QString, mediaelch::DownloadF
 
         auto* actions = new ImportActions(this);
         actions->setScrapeConfiguration(*m_scrapeConfiguration);
+        actions->setImportConfiguration(*m_importConfiguration);
         actions->setButtonEnabled(false);
         actions->setBaseName(it.value().baseName);
         ui->tableImports->setCellWidget(row, 5, actions);
@@ -396,7 +371,7 @@ void DownloadsWidget::onChangeImportType(int currentIndex, QComboBox* box)
 
     bool sub = false;
     if (type == "movie") {
-        for (const mediaelch::MediaDirectory& dir : Settings::instance()->directorySettings().movieDirectories()) {
+        for (const mediaelch::MediaDirectory& dir : m_importConfiguration->movieDirectories()) {
             detailBox->addItem(dir.path.path());
             sub = true;
         }
@@ -406,7 +381,7 @@ void DownloadsWidget::onChangeImportType(int currentIndex, QComboBox* box)
             sub = true;
         }
     } else if (type == "concert") {
-        for (const mediaelch::MediaDirectory& dir : Settings::instance()->directorySettings().concertDirectories()) {
+        for (const mediaelch::MediaDirectory& dir : m_importConfiguration->concertDirectories()) {
             detailBox->addItem(dir.path.path());
             sub = true;
         }
@@ -517,5 +492,33 @@ void DownloadsWidget::onScanFinished(mediaelch::DownloadFileSearcher* searcher)
 void DownloadsWidget::setScrapeConfiguration(mediaelch::ScrapeDialogConfiguration& config)
 {
     m_scrapeConfiguration = &config;
-    m_makeMkvDialog->setScrapeConfiguration(config);
+    if (m_makeMkvDialog != nullptr) {
+        m_makeMkvDialog->setScrapeConfiguration(config);
+    }
+}
+
+void DownloadsWidget::setImportConfiguration(mediaelch::ImportUiConfiguration& config)
+{
+    Q_ASSERT(m_importConfiguration == nullptr);
+    m_importConfiguration = &config;
+    m_importSettings = &config.tools;
+    m_extractor = new Extractor(*m_importSettings, this);
+    // TODO: Don't use "this", because we don't want to inherit the stylesheet,
+    // but we can't pass "nullptr", because otherwise there won't be a modal.
+    m_makeMkvDialog = new MakeMkvDialog(config, MainWindow::instance());
+
+    connect(m_extractor, &Extractor::sigError, this, &DownloadsWidget::onExtractorError);
+    connect(m_extractor, &Extractor::sigFinished, this, &DownloadsWidget::onExtractorFinished);
+    connect(m_extractor, &Extractor::sigProgress, this, &DownloadsWidget::onExtractorProgress);
+    connect(ui->btnImportMakeMkv, &QAbstractButton::clicked, this, &DownloadsWidget::onImportWithMakeMkv);
+
+    connect(Manager::instance()->tvShowFileSearcher(),
+        &TvShowFileSearcher::tvShowsLoaded,
+        this,
+        &DownloadsWidget::scanDownloadsAndImports);
+
+    if (m_scrapeConfiguration != nullptr) {
+        m_makeMkvDialog->setScrapeConfiguration(*m_scrapeConfiguration);
+    }
+    scanDownloadFolders();
 }

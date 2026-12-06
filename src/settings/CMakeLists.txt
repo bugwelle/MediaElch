@@ -3,6 +3,7 @@ add_library(
   ImageDialogConfiguration.cpp
   ScrapeDialogConfiguration.cpp
   RenamingConfiguration.cpp
+  ImportUiConfiguration.cpp
   ImportSettings.cpp
   MediaControllerConfiguration.cpp
   MediaEditorConfiguration.cpp

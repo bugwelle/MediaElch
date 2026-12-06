@@ -2,7 +2,8 @@
 
 namespace mediaelch {
 class ScrapeDialogConfiguration;
-}
+class ImportUiConfiguration;
+} // namespace mediaelch
 
 #include "data/concert/Concert.h"
 #include "data/movie/Movie.h"
@@ -29,7 +30,7 @@ class ImportDialog : public QDialog
 
 public:
     void setScrapeConfiguration(mediaelch::ScrapeDialogConfiguration& config);
-    explicit ImportDialog(QWidget* parent = nullptr);
+    explicit ImportDialog(mediaelch::ImportUiConfiguration& config, QWidget* parent = nullptr);
     ~ImportDialog() override;
     void setFiles(QStringList files);
     QStringList files();
@@ -59,6 +60,7 @@ private slots:
     void onEpisodeDownloadFinished(DownloadManagerElement elem);
 
 private:
+    mediaelch::ImportUiConfiguration& m_config;
     mediaelch::ScrapeDialogConfiguration* m_scrapeConfiguration{nullptr};
     Ui::ImportDialog* ui = nullptr;
     QString m_type;

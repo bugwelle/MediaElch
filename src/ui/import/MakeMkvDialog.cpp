@@ -1,4 +1,5 @@
 #include "MakeMkvDialog.h"
+#include "settings/ImportUiConfiguration.h"
 #include "settings/ScrapeDialogConfiguration.h"
 #include "ui_MakeMkvDialog.h"
 
@@ -11,8 +12,8 @@
 #include <QMessageBox>
 #include <QTimer>
 
-MakeMkvDialog::MakeMkvDialog(ImportSettings& settings, QWidget* parent) :
-    QDialog(parent), ui(new Ui::MakeMkvDialog), m_settings{settings}
+MakeMkvDialog::MakeMkvDialog(mediaelch::ImportUiConfiguration& config, QWidget* parent) :
+    QDialog(parent), m_config{config}, ui(new Ui::MakeMkvDialog), m_settings{config.tools}
 {
     ui->setupUi(this);
     ui->stackedWidget->setAnimation(QEasingCurve::Linear);
@@ -61,9 +62,9 @@ void MakeMkvDialog::reject()
         m_movie->deleteLater();
     }
 
-    Settings::instance()->setMakeMkvDialogSize(size());
-    Settings::instance()->setMakeMkvDialogPosition(pos());
-    Settings::instance()->saveSettings();
+    m_config.setMakeMkvDialogSize(size());
+    m_config.setMakeMkvDialogPosition(pos());
+    m_config.saveSettings();
     storeDefaults();
     QDialog::reject();
 }
@@ -75,23 +76,22 @@ void MakeMkvDialog::accept()
         m_movie->deleteLater();
     }
 
-    Settings::instance()->setMakeMkvDialogSize(size());
-    Settings::instance()->setMakeMkvDialogPosition(pos());
-    Settings::instance()->saveSettings();
+    m_config.setMakeMkvDialogSize(size());
+    m_config.setMakeMkvDialogPosition(pos());
+    m_config.saveSettings();
     storeDefaults();
     QDialog::accept();
 }
 
 int MakeMkvDialog::exec()
 {
-    if (Settings::instance()->makeMkvDialogSize().isValid()
-        && !Settings::instance()->makeMkvDialogPosition().isNull()) {
-        move(Settings::instance()->makeMkvDialogPosition());
-        resize(Settings::instance()->makeMkvDialogSize());
+    if (m_config.makeMkvDialogSize().isValid() && !m_config.makeMkvDialogPosition().isNull()) {
+        move(m_config.makeMkvDialogPosition());
+        resize(m_config.makeMkvDialogSize());
     }
 
     ui->comboImportDir->clear();
-    for (const mediaelch::MediaDirectory& dir : Settings::instance()->directorySettings().movieDirectories()) {
+    for (const mediaelch::MediaDirectory& dir : m_config.movieDirectories()) {
         ui->comboImportDir->addItem(dir.path.path(), dir.separateFolders);
     }
 
@@ -118,14 +118,14 @@ void MakeMkvDialog::storeDefaults()
     QString directoryName;
     QString seasonName;
     QString replacementDelimiter;
-    Settings::instance()->renamePatterns(
+    m_config.renaming.renamePatterns(
         RenameType::Movies, fileName, fileNameMulti, directoryName, seasonName, replacementDelimiter);
 
     fileName = ui->fileNaming->text();
     fileNameMulti = ui->multiFileNaming->text();
     directoryName = ui->directoryNaming->text();
 
-    Settings::instance()->setRenamePatterns(
+    m_config.renaming.setRenamePatterns(
         RenameType::Movies, fileName, fileNameMulti, directoryName, seasonName, replacementDelimiter);
 }
 
@@ -136,7 +136,7 @@ void MakeMkvDialog::setDefaults()
     QString directoryName;
     QString seasonName;
     QString replacementDelimiter;
-    Settings::instance()->renamePatterns(
+    m_config.renaming.renamePatterns(
         RenameType::Movies, fileName, fileNameMulti, directoryName, seasonName, replacementDelimiter);
     ui->fileNaming->setText(fileName);
     ui->multiFileNaming->setText(fileNameMulti);
@@ -175,7 +175,7 @@ void MakeMkvDialog::onScanDrive()
 
 void MakeMkvDialog::onScanFinished(QString title, QMap<int, MakeMkvCon::Track> tracks)
 {
-    const QLocale locale = Settings::instance()->advanced()->locale();
+    const QLocale locale = m_config.locale();
     QMapIterator<int, MakeMkvCon::Track> it(tracks);
     while (it.hasNext()) {
         it.next();

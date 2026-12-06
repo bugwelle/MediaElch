@@ -1,4 +1,5 @@
 #include "ImportDialog.h"
+#include "settings/ImportUiConfiguration.h"
 #include "settings/ScrapeDialogConfiguration.h"
 #include "ui_ImportDialog.h"
 
@@ -10,7 +11,6 @@
 #include "globals/Manager.h"
 #include "log/Log.h"
 #include "media/ImageCache.h"
-#include "media/NameFormatter.h"
 #include "renamer/ConcertRenamer.h"
 #include "renamer/EpisodeRenamer.h"
 #include "renamer/MovieRenamer.h"
@@ -22,7 +22,8 @@
 #include <QMovie>
 #include <QRegularExpression>
 
-ImportDialog::ImportDialog(QWidget* parent) : QDialog(parent), ui(new Ui::ImportDialog)
+ImportDialog::ImportDialog(mediaelch::ImportUiConfiguration& config, QWidget* parent) :
+    QDialog(parent), m_config{config}, ui(new Ui::ImportDialog)
 {
     ui->setupUi(this);
 
@@ -77,29 +78,29 @@ void ImportDialog::reject()
         m_episode->deleteLater();
     }
 
-    Settings::instance()->setImportDialogSize(size());
-    Settings::instance()->setImportDialogPosition(pos());
-    Settings::instance()->setKeepDownloadSource(ui->chkKeepSourceFiles->isChecked());
-    Settings::instance()->saveSettings();
+    m_config.setImportDialogSize(size());
+    m_config.setImportDialogPosition(pos());
+    m_config.setKeepDownloadSource(ui->chkKeepSourceFiles->isChecked());
+    m_config.saveSettings();
     storeDefaults();
     QDialog::reject();
 }
 
 void ImportDialog::accept()
 {
-    Settings::instance()->setImportDialogSize(size());
-    Settings::instance()->setImportDialogPosition(pos());
-    Settings::instance()->setKeepDownloadSource(ui->chkKeepSourceFiles->isChecked());
-    Settings::instance()->saveSettings();
+    m_config.setImportDialogSize(size());
+    m_config.setImportDialogPosition(pos());
+    m_config.setKeepDownloadSource(ui->chkKeepSourceFiles->isChecked());
+    m_config.saveSettings();
     storeDefaults();
     QDialog::accept();
 }
 
 int ImportDialog::exec()
 {
-    if (Settings::instance()->importDialogSize().isValid() && !Settings::instance()->importDialogPosition().isNull()) {
-        move(Settings::instance()->importDialogPosition());
-        resize(Settings::instance()->importDialogSize());
+    if (m_config.importDialogSize().isValid() && !m_config.importDialogPosition().isNull()) {
+        move(m_config.importDialogPosition());
+        resize(m_config.importDialogSize());
     }
 
     ui->btnImport->setEnabled(false);
@@ -109,7 +110,7 @@ int ImportDialog::exec()
     ui->progressBar->setValue(0);
     ui->labelLoading->setVisible(true);
 
-    ui->chkKeepSourceFiles->setChecked(Settings::instance()->keepDownloadSource());
+    ui->chkKeepSourceFiles->setChecked(m_config.keepDownloadSource());
 
     return QDialog::exec();
 }
@@ -128,8 +129,7 @@ int ImportDialog::execMovie(QString searchString)
     m_filesToMove.clear();
     ui->stackedWidget->setCurrentIndex(0);
 
-    NameFormatter::setExcludeWords(Settings::instance()->excludeWords());
-    ui->movieSearchWidget->openAndSearch(NameFormatter::formatName(searchString), id, TmdbId::NoId);
+    ui->movieSearchWidget->openAndSearch(m_config.formatName(searchString), id, TmdbId::NoId);
 
     mediaelch::MovieRenamerPlaceholders placeholders;
     ui->placeholders->setPlaceholders(placeholders);
@@ -156,7 +156,7 @@ int ImportDialog::execTvShow(QString searchString, TvShow* tvShow)
     // get path
     QString path;
     int index = -1;
-    const QVector<mediaelch::MediaDirectory>& dirs = Settings::instance()->directorySettings().tvShowDirectories();
+    const QVector<mediaelch::MediaDirectory>& dirs = m_config.tvShowDirectories();
     for (int i = 0, n = qsizetype_to_int(dirs.count()); i < n; ++i) {
         if (tvShow->dir().isParentFolderOf(mediaelch::DirectoryPath(dirs.at(i).path))
             && (index == -1 || dirs.at(index).path.path().length() < dirs.at(i).path.path().length())) {
@@ -164,7 +164,7 @@ int ImportDialog::execTvShow(QString searchString, TvShow* tvShow)
         }
     }
     if (index != -1) {
-        path = Settings::instance()->directorySettings().tvShowDirectories().at(index).path.path();
+        path = m_config.tvShowDirectories().at(index).path.path();
     }
     m_importDir = std::move(path);
 
@@ -195,8 +195,7 @@ int ImportDialog::execConcert(QString searchString)
     m_filesToMove.clear();
     ui->stackedWidget->setCurrentIndex(2);
 
-    NameFormatter::setExcludeWords(Settings::instance()->excludeWords());
-    ui->concertSearchWidget->search(NameFormatter::formatName(searchString));
+    ui->concertSearchWidget->search(m_config.formatName(searchString));
 
     mediaelch::ConcertRenamerPlaceholders placeholders;
     ui->placeholders->setPlaceholders(placeholders);
@@ -224,9 +223,9 @@ void ImportDialog::setDefaults(RenameType renameType)
     bool renameFolders = false;
     bool useSeasonDirectories = false;
     bool replaceDelimiter = false;
-    Settings::instance()->renamePatterns(
+    m_config.renaming.renamePatterns(
         renameType, fileName, fileNameMulti, directoryName, seasonName, replacementDelimiter);
-    Settings::instance()->renamings(renameType, renameFiles, renameFolders, useSeasonDirectories, replaceDelimiter);
+    m_config.renaming.renamings(renameType, renameFiles, renameFolders, useSeasonDirectories, replaceDelimiter);
 
     ui->fileNaming->setText(fileName);
     ui->directoryNaming->setText(directoryName);
@@ -256,18 +255,18 @@ void ImportDialog::storeDefaults()
     bool renameFolders = false;
     bool useSeasonDirectories = false;
     bool replaceDelimiter = false;
-    Settings::instance()->renamePatterns(
+    m_config.renaming.renamePatterns(
         renameType, fileName, fileNameMulti, directoryName, seasonName, replacementDelimiter);
-    Settings::instance()->renamings(renameType, renameFiles, renameFolders, useSeasonDirectories, replaceDelimiter);
+    m_config.renaming.renamings(renameType, renameFiles, renameFolders, useSeasonDirectories, replaceDelimiter);
 
     fileName = ui->fileNaming->text();
     directoryName = ui->directoryNaming->text();
     seasonName = ui->seasonNaming->text();
     useSeasonDirectories = ui->chkSeasonDirectories->isChecked();
 
-    Settings::instance()->setRenamePatterns(
+    m_config.renaming.setRenamePatterns(
         renameType, fileName, fileNameMulti, directoryName, seasonName, replacementDelimiter);
-    Settings::instance()->setRenamings(renameType, renameFiles, renameFolders, useSeasonDirectories, replaceDelimiter);
+    m_config.renaming.setRenamings(renameType, renameFiles, renameFolders, useSeasonDirectories, replaceDelimiter);
 }
 
 void ImportDialog::onMovieChosen()
@@ -385,8 +384,7 @@ void ImportDialog::setImportDir(QString dir)
     QDir dirPath(dir);
 
     const auto settingsDirs = QVector<mediaelch::MediaDirectory>() //
-                              << Settings::instance()->directorySettings().movieDirectories()
-                              << Settings::instance()->directorySettings().concertDirectories();
+                              << m_config.movieDirectories() << m_config.concertDirectories();
 
     for (const mediaelch::MediaDirectory& settingsDir : settingsDirs) {
         if (settingsDir.path.path() == dirPath.path()) {

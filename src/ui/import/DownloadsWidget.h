@@ -2,7 +2,8 @@
 
 namespace mediaelch {
 class ScrapeDialogConfiguration;
-}
+class ImportUiConfiguration;
+} // namespace mediaelch
 
 #include "import/DownloadFileSearcher.h"
 #include "import/Extractor.h"
@@ -24,6 +25,7 @@ class DownloadsWidget : public QWidget
     Q_OBJECT
 
 public:
+    void setImportConfiguration(mediaelch::ImportUiConfiguration& config);
     void setScrapeConfiguration(mediaelch::ScrapeDialogConfiguration& config);
     explicit DownloadsWidget(QWidget* parent = nullptr);
     ~DownloadsWidget() override;
@@ -54,17 +56,18 @@ private slots:
     void onScanFinished(mediaelch::DownloadFileSearcher* searcher);
 
 private:
+    mediaelch::ImportUiConfiguration* m_importConfiguration{nullptr};
     mediaelch::ScrapeDialogConfiguration* m_scrapeConfiguration{nullptr};
     Ui::DownloadsWidget* ui;
     ImportSettings* m_importSettings{nullptr};
 
     QMap<QString, mediaelch::DownloadFileSearcher::Package> m_packages;
     QMap<QString, mediaelch::DownloadFileSearcher::Import> m_imports;
-    Extractor* m_extractor;
+    Extractor* m_extractor{nullptr};
 
     QMutex m_mutex;
     QElapsedTimer m_scanTimer;
     bool m_isSearchInProgress = false;
 
-    MakeMkvDialog* m_makeMkvDialog;
+    MakeMkvDialog* m_makeMkvDialog{nullptr};
 };

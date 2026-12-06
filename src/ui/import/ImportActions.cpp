@@ -95,7 +95,7 @@ void ImportActions::onImport()
     // time to initialize an import dialog for each import item.
     // Don't set the parent because it will only inherit its stylesheet...
     // We delete the dialog in this function so that is fine.
-    auto* importDialog = new ImportDialog();
+    auto* importDialog = new ImportDialog(*m_importConfiguration);
     importDialog->setScrapeConfiguration(*m_scrapeConfiguration);
     importDialog->setFiles(files());
     importDialog->setExtraFiles(extraFiles());

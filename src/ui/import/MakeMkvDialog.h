@@ -2,7 +2,8 @@
 
 namespace mediaelch {
 class ScrapeDialogConfiguration;
-}
+class ImportUiConfiguration;
+} // namespace mediaelch
 
 #include "data/movie/Movie.h"
 #include "import/MakeMkvCon.h"
@@ -23,7 +24,7 @@ class MakeMkvDialog : public QDialog
 
 public:
     void setScrapeConfiguration(mediaelch::ScrapeDialogConfiguration& config);
-    explicit MakeMkvDialog(ImportSettings& settings, QWidget* parent = nullptr);
+    explicit MakeMkvDialog(mediaelch::ImportUiConfiguration& config, QWidget* parent = nullptr);
     ~MakeMkvDialog() override;
 
 public slots:
@@ -45,6 +46,7 @@ private slots:
     void onImportProgress(int value, int max);
 
 private:
+    mediaelch::ImportUiConfiguration& m_config;
     mediaelch::ScrapeDialogConfiguration* m_scrapeConfiguration{nullptr};
     Ui::MakeMkvDialog* ui = nullptr;
     ImportSettings& m_settings;

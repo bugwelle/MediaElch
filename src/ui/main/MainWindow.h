@@ -4,6 +4,7 @@
 #include "globals/Globals.h"
 #include "renamer/Renamer.h"
 #include "settings/ImageDialogConfiguration.h"
+#include "settings/ImportUiConfiguration.h"
 #include "settings/MediaEditorConfiguration.h"
 #include "settings/RenamingConfiguration.h"
 #include "settings/ScrapeDialogConfiguration.h"
@@ -33,6 +34,7 @@ public:
 
     mediaelch::ScrapeDialogConfiguration scrapeDialog;
     mediaelch::RenamingConfiguration renaming;
+    mediaelch::ImportUiConfiguration importUi;
     ImageDialogConfiguration imageDialog;
     mediaelch::MediaEditorConfiguration mediaEditor;
 

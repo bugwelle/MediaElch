@@ -2,7 +2,9 @@
 
 #include "media/NameFormatter.h"
 #include "settings/ImageDialogConfiguration.h"
+#include "settings/ImportUiConfiguration.h"
 #include "settings/Settings.h"
+#include "ui/small_widgets/MyTableWidgetItem.h"
 
 namespace {
 
@@ -54,4 +56,40 @@ TEST_CASE("Image dialog configuration uses its injected profile", "[ui][configur
     first.setExcludeWords("Film");
 
     CHECK(config.formatSearchText("A.PROFILE.Film") == "A PROFILE");
+}
+
+TEST_CASE("Import configuration captures directories without sharing profile state", "[ui][configuration]")
+{
+    UiSettings first;
+    UiSettings second;
+    first.setExcludeWords("PROFILE");
+    first.directorySettings().setDownloadDirectories({{mediaelch::DirectoryPath(QStringLiteral("/first"))}});
+    mediaelch::ImportUiConfiguration config{first};
+    mediaelch::ImportUiConfiguration other{second};
+
+    config.tools.setMakeMkvCon("/first/makemkvcon");
+    const auto snapshot = config.downloadSearch();
+    first.directorySettings().setDownloadDirectories({{mediaelch::DirectoryPath(QStringLiteral("/second"))}});
+
+    CHECK(config.tools.makeMkvCon() == "/first/makemkvcon");
+    CHECK(other.tools.makeMkvCon().isEmpty());
+    REQUIRE(snapshot.directories.size() == 1);
+    CHECK(snapshot.directories.first() == mediaelch::DirectoryPath(QStringLiteral("/first")));
+    CHECK(config.downloadSearch().directories.first() == mediaelch::DirectoryPath(QStringLiteral("/second")));
+    CHECK(config.formatName("A.PROFILE.Film") == "A Film");
+    CHECK(other.formatName("A.PROFILE.Film") == "A PROFILE Film");
+}
+
+TEST_CASE("File size table items use an explicit locale and retain numeric sorting", "[ui][configuration]")
+{
+    MyTableWidgetItem english{1500000.0, QLocale{QLocale::English, QLocale::UnitedStates}};
+    MyTableWidgetItem german{1500000.0, QLocale{QLocale::German, QLocale::Germany}};
+    MyTableWidgetItem larger{2000000.0, QLocale{QLocale::German, QLocale::Germany}};
+
+    CHECK(english.data(Qt::DisplayRole).toString() == "1.50 MB");
+    CHECK(german.data(Qt::DisplayRole).toString() == "1,50 MB");
+    CHECK(english.data(Qt::ToolTipRole).toString() == "1.43 MiB");
+    CHECK(german.data(Qt::ToolTipRole).toString() == "1,43 MiB");
+    CHECK(english < larger);
+    CHECK(german < larger);
 }

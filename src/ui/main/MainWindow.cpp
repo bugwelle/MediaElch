@@ -69,7 +69,12 @@ MainWindow* MainWindow::m_instance = nullptr;
 
 
 MainWindowConfiguration::MainWindowConfiguration(Settings& settings) :
-    scrapeDialog{settings}, renaming{settings}, imageDialog{settings}, mediaEditor{settings}, m_settings{settings}
+    scrapeDialog{settings},
+    renaming{settings},
+    importUi{settings},
+    imageDialog{settings},
+    mediaEditor{settings},
+    m_settings{settings}
 {
 }
 
@@ -218,6 +223,7 @@ MainWindow::MainWindow(MainWindowConfiguration& settings, QWidget* parent) :
     setMinimumHeight(500);
 
     MainWindow::m_instance = this;
+    ui->downloadsWidget->setImportConfiguration(m_settings.importUi);
     QApplication::setAttribute(Qt::AA_DontCreateNativeWidgetSiblings);
 
     qCInfo(generic) << "MediaElch version" << QApplication::applicationVersion() << "starting up";

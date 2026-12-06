@@ -1,7 +1,6 @@
 #include "MyTableWidgetItem.h"
 
 #include "globals/Helper.h"
-#include "settings/Settings.h"
 
 MyTableWidgetItem::MyTableWidgetItem(QString text) : QTableWidgetItem(text), m_isSize{false}
 {
@@ -13,8 +12,7 @@ MyTableWidgetItem::MyTableWidgetItem(QString text, double number) : QTableWidget
     setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
 }
 
-MyTableWidgetItem::MyTableWidgetItem(double number, bool isSize) :
-    QTableWidgetItem(QString::number(number)), m_isSize{isSize}
+MyTableWidgetItem::MyTableWidgetItem(double number) : QTableWidgetItem(QString::number(number)), m_isSize{false}
 {
     setData(m_dataRole, number);
     setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
@@ -22,16 +20,15 @@ MyTableWidgetItem::MyTableWidgetItem(double number, bool isSize) :
 
 QVariant MyTableWidgetItem::data(int role) const
 {
-    QLocale locale = Settings::instance()->advanced()->locale();
     const double fileSizeByte = QTableWidgetItem::data(Qt::DisplayRole).toDouble();
 
     if (role == Qt::DisplayRole && m_isSize) {
-        QString decimalSize = helper::formatFileSize(fileSizeByte, locale);
+        QString decimalSize = helper::formatFileSize(fileSizeByte, m_locale);
         return decimalSize;
     }
 
     if (role == Qt::ToolTipRole && m_isSize) {
-        QString binarySize = helper::formatFileSizeBinary(fileSizeByte, locale);
+        QString binarySize = helper::formatFileSizeBinary(fileSizeByte, m_locale);
         return binarySize;
     }
 
@@ -45,4 +42,10 @@ bool MyTableWidgetItem::operator<(const QTableWidgetItem& other) const
     }
 
     return data(Qt::DisplayRole).toString() < other.data(Qt::DisplayRole).toString();
+}
+
+MyTableWidgetItem::MyTableWidgetItem(double size, QLocale locale) : MyTableWidgetItem(size)
+{
+    m_isSize = true;
+    m_locale = locale;
 }
