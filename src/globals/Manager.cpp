@@ -23,24 +23,37 @@ namespace {
 Manager* applicationManager = nullptr;
 } // namespace
 
-Manager::Manager(Settings& settings, QObject* parent) :
-    QObject(parent),
-    m_settings(&settings),
-    m_scraperManager(new mediaelch::ScraperManager(*m_settings, this)),
-    m_movieControllerConfiguration(new mediaelch::MovieControllerConfiguration(*m_settings)),
-    m_concertControllerConfiguration(new mediaelch::MediaControllerConfiguration(*m_settings)),
-    m_tvControllerConfiguration(new mediaelch::MediaControllerConfiguration(*m_settings)),
-    m_movieModel(new MovieModel(MovieModelConfiguration{*m_settings}, this)),
-    m_tvShowModel(new TvShowModel(mediaelch::TitleSortingConfiguration{*m_settings}, this)),
-    m_concertModel(new ConcertModel(mediaelch::TitleSortingConfiguration{*m_settings}, this)),
-    m_musicModel(new MusicModel(mediaelch::TitleSortingConfiguration{*m_settings}, this)),
-    m_database(new Database(m_settings->databaseDir(), this)),
-    m_imageCache(new ImageCache(m_settings->imageCacheDir(), this)),
-    m_iconFont(new MyIconFont(this)),
-    m_csvExportModule(new mediaelch::exporter::CsvExportModule(settings))
+Manager::Manager(QObject* parent) : QObject(parent), m_settings(Settings::instance(parent))
 {
-    using namespace mediaelch::scraper;
+    MediaElch_Expects(m_settings->parent() == parent);
+}
 
+Settings& Manager::settings() const
+{
+    return *m_settings;
+}
+
+void Manager::initialize()
+{
+    MediaElch_Expects(m_settings->parent() == parent());
+    if (m_initialized) {
+        return;
+    }
+
+    m_scraperManager = new mediaelch::ScraperManager(*m_settings, this);
+    m_movieControllerConfiguration = std::make_unique<mediaelch::MovieControllerConfiguration>(*m_settings);
+    m_concertControllerConfiguration = std::make_unique<mediaelch::MediaControllerConfiguration>(*m_settings);
+    m_tvControllerConfiguration = std::make_unique<mediaelch::MediaControllerConfiguration>(*m_settings);
+    m_movieModel = new MovieModel(MovieModelConfiguration{*m_settings}, this);
+    m_tvShowModel = new TvShowModel(mediaelch::TitleSortingConfiguration{*m_settings}, this);
+    m_concertModel = new ConcertModel(mediaelch::TitleSortingConfiguration{*m_settings}, this);
+    m_musicModel = new MusicModel(mediaelch::TitleSortingConfiguration{*m_settings}, this);
+    m_database = new Database(m_settings->databaseDir(), this);
+    m_imageCache = new ImageCache(m_settings->imageCacheDir(), this);
+    m_iconFont = new MyIconFont(this);
+    m_csvExportModule = new mediaelch::exporter::CsvExportModule(*m_settings);
+
+    using namespace mediaelch::scraper;
 
     m_moviePersistence = std::make_unique<mediaelch::MoviePersistence>(*m_database);
     m_tvShowPersistence = std::make_unique<mediaelch::TvShowPersistence>(*m_database);
@@ -75,25 +88,17 @@ Manager::Manager(Settings& settings, QObject* parent) :
 
 
     m_csvExportModule->onInit();
+    m_initialized = true;
 }
 
-Settings& Manager::initializeSettings(QCoreApplication& application)
+Manager* Manager::instance(QObject* parent)
 {
-    return *Settings::instance(&application);
-}
-
-void Manager::initialize(Settings& settings, QObject* parent)
-{
-    if (applicationManager != nullptr) {
-        MediaElch_Expects(applicationManager->m_settings == &settings);
-        return;
+    if (applicationManager == nullptr) {
+        MediaElch_Expects(parent != nullptr);
+        applicationManager = new Manager(parent);
+    } else if (parent != nullptr) {
+        MediaElch_Expects(applicationManager->parent() == parent);
     }
-    applicationManager = new Manager(settings, parent);
-}
-
-Manager* Manager::instance()
-{
-    MediaElch_Expects(applicationManager != nullptr);
     return applicationManager;
 }
 

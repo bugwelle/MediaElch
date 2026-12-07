@@ -368,12 +368,12 @@ Settings* configureLibraryProfile(const QDir& profile, const QDir& library, Work
     QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, profile.filePath("config"));
     QSettings::setPath(QSettings::IniFormat, QSettings::SystemScope, profile.filePath("system-config"));
     REQUIRE_FALSE(QFile::exists(Settings::applicationDir() + "/advancedsettings.xml"));
-    auto* settings = Settings::instance();
+    auto* settings = &Manager::instance(QCoreApplication::instance())->settings();
     REQUIRE(settings->settings()->fileName().startsWith(profile.absolutePath() + '/'));
     REQUIRE(settings->databaseDir().toString().startsWith(profile.absolutePath() + '/'));
     REQUIRE(settings->imageCacheDir().toString().startsWith(profile.absolutePath() + '/'));
     settings->loadSettings();
-    Manager::initialize(*settings, QCoreApplication::instance());
+    Manager::instance()->initialize();
     // Startup initializes remote scraper providers. Route those requests to loopback.
     QNetworkProxy::setApplicationProxy(QNetworkProxy(QNetworkProxy::HttpProxy, "127.0.0.1", 1));
     settings->setDownloadActorImages(false);

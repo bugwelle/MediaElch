@@ -173,7 +173,8 @@ int main(int argc, char* argv[])
 
     mediaelch::initLoggingPattern();
 
-    Settings& settings = Manager::initializeSettings(app);
+    Manager& manager = *Manager::instance(&app);
+    Settings& settings = manager.settings();
 
     // Install translations before constructing scrapers and their translated settings.
     qInstallMessageHandler(mediaelch::messageHandler);
@@ -194,7 +195,7 @@ int main(int argc, char* argv[])
     QFont font = QApplication::font();
     QApplication::setFont(font);
 
-    Manager::initialize(settings, &app);
+    manager.initialize();
     windowConfig.init();
     MainWindow window(settings, windowConfig);
     window.show();

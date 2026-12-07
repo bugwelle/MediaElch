@@ -37,17 +37,30 @@ void configureProfile(const QString& profile)
     QSettings::setPath(QSettings::IniFormat, QSettings::SystemScope, profile + "/system-config");
     REQUIRE_FALSE(QFile::exists(Settings::applicationDir() + "/advancedsettings.xml"));
     QCoreApplication& application = *QCoreApplication::instance();
-    Settings* settings = &Manager::initializeSettings(application);
+    Manager* manager = Manager::instance(&application);
+    Settings* settings = &manager->settings();
 
+    REQUIRE(manager->parent() == &application);
     REQUIRE(settings->parent() == &application);
-    REQUIRE(&Manager::initializeSettings(application) == settings);
+    REQUIRE(manager->children().isEmpty());
+    REQUIRE(&Manager::instance(&application)->settings() == settings);
     REQUIRE(settings->settings()->fileName().startsWith(profile + '/'));
     REQUIRE(settings->databaseDir().toString().startsWith(profile + '/'));
     settings->loadSettings();
-    Manager::initialize(*settings, QCoreApplication::instance());
+    QNetworkProxy::setApplicationProxy(QNetworkProxy(QNetworkProxy::HttpProxy, "127.0.0.1", 1));
+    manager->initialize();
+
+    REQUIRE(manager->parent() == settings->parent());
+    REQUIRE(manager->parent() == &application);
+
+    Database* database = manager->database();
+    manager->initialize();
+
+    REQUIRE(Manager::instance() == manager);
+    REQUIRE(manager->database() == database);
+
     settings->setAutoLoadStreamDetails(false);
     settings->setDownloadActorImages(false);
-    QNetworkProxy::setApplicationProxy(QNetworkProxy(QNetworkProxy::HttpProxy, "127.0.0.1", 1));
 }
 
 void scanMovies(mediaelch::MovieFileSearcher& searcher)

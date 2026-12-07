@@ -44,11 +44,11 @@ void configureProfile()
     QSettings::setPath(QSettings::IniFormat, QSettings::SystemScope, profile + "/system-config");
     REQUIRE_FALSE(QFile::exists(Settings::applicationDir() + "/advancedsettings.xml"));
 
-    auto* settings = Settings::instance();
+    auto* settings = &Manager::instance(QCoreApplication::instance())->settings();
     REQUIRE(settings->settings()->fileName().startsWith(profile + '/'));
     REQUIRE(settings->databaseDir().toString().startsWith(profile + '/'));
     settings->loadSettings();
-    Manager::initialize(*settings, QCoreApplication::instance());
+    Manager::instance()->initialize();
     settings->setAutoLoadStreamDetails(false);
     QNetworkProxy::setApplicationProxy(QNetworkProxy(QNetworkProxy::HttpProxy, "127.0.0.1", 1));
 }

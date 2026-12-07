@@ -44,7 +44,6 @@ class MediaCenterInterface;
 class ImageCache;
 class ExportTemplateLoader;
 class TvShowUpdater;
-class QCoreApplication;
 
 /// \brief Central class for various instances, e.g. scrapers and database.
 class Manager : public QObject
@@ -52,13 +51,13 @@ class Manager : public QObject
     Q_OBJECT
 
 public:
-    explicit Manager(Settings& settings, QObject* parent = nullptr);
+    explicit Manager(QObject* parent);
     ~Manager() override = default;
 
-    /// Acquire application-owned settings before translations and service initialization.
-    ELCH_NODISCARD static Settings& initializeSettings(QCoreApplication& application);
-    static void initialize(Settings& settings, QObject* parent = nullptr);
-    static Manager* instance();
+    static Manager* instance(QObject* parent = nullptr);
+    ELCH_NODISCARD Settings& settings() const;
+    /// Initialize services after translations and settings have been loaded.
+    void initialize();
     ELCH_NODISCARD mediaelch::ScraperManager& scrapers();
     ELCH_NODISCARD QVector<mediaelch::scraper::TrailerProvider*> trailerProviders();
     ELCH_NODISCARD MediaCenterInterface* mediaCenterInterface();
@@ -94,7 +93,7 @@ public:
     ELCH_NODISCARD mediaelch::exporter::CsvExportModule& csvExportModule();
 
 private:
-    mediaelch::KodiSyncSettings* m_kodiSyncSettings;
+    mediaelch::KodiSyncSettings* m_kodiSyncSettings = nullptr;
     std::unique_ptr<mediaelch::KodiXmlSettings> m_kodiXmlSettings;
     QVector<MediaCenterInterface*> m_mediaCenters;
     QVector<MediaCenterInterface*> m_mediaCentersTvShow;
@@ -127,5 +126,6 @@ private:
     MyIconFont* m_iconFont = nullptr;
     TvShowUpdater* m_tvShowUpdater = nullptr;
 
-    mediaelch::exporter::CsvExportModule* m_csvExportModule;
+    mediaelch::exporter::CsvExportModule* m_csvExportModule = nullptr;
+    bool m_initialized = false;
 };
