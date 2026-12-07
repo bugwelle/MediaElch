@@ -192,7 +192,7 @@ int main(int argc, char** argv)
 
     qInstallMessageHandler(mediaelch::cli::messageHandler);
 
-    Settings& settings = *Settings::instance(QCoreApplication::instance());
+    Settings& settings = Manager::initializeSettings(app);
     settings.loadSettings();
 
     return parseArguments(app, settings);

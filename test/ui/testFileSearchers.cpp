@@ -36,7 +36,11 @@ void configureProfile(const QString& profile)
     QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, profile + "/config");
     QSettings::setPath(QSettings::IniFormat, QSettings::SystemScope, profile + "/system-config");
     REQUIRE_FALSE(QFile::exists(Settings::applicationDir() + "/advancedsettings.xml"));
-    Settings* settings = Settings::instance();
+    QCoreApplication& application = *QCoreApplication::instance();
+    Settings* settings = &Manager::initializeSettings(application);
+
+    REQUIRE(settings->parent() == &application);
+    REQUIRE(&Manager::initializeSettings(application) == settings);
     REQUIRE(settings->settings()->fileName().startsWith(profile + '/'));
     REQUIRE(settings->databaseDir().toString().startsWith(profile + '/'));
     settings->loadSettings();

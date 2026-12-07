@@ -173,8 +173,7 @@ int main(int argc, char* argv[])
 
     mediaelch::initLoggingPattern();
 
-    // Set parent of the singleton to core application
-    Settings& settings = *Settings::instance(&app);
+    Settings& settings = Manager::initializeSettings(app);
 
     // Install translations before constructing scrapers and their translated settings.
     qInstallMessageHandler(mediaelch::messageHandler);

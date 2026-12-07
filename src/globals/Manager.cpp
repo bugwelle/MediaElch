@@ -77,6 +77,11 @@ Manager::Manager(Settings& settings, QObject* parent) :
     m_csvExportModule->onInit();
 }
 
+Settings& Manager::initializeSettings(QCoreApplication& application)
+{
+    return *Settings::instance(&application);
+}
+
 void Manager::initialize(Settings& settings, QObject* parent)
 {
     if (applicationManager != nullptr) {

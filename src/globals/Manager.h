@@ -44,6 +44,7 @@ class MediaCenterInterface;
 class ImageCache;
 class ExportTemplateLoader;
 class TvShowUpdater;
+class QCoreApplication;
 
 /// \brief Central class for various instances, e.g. scrapers and database.
 class Manager : public QObject
@@ -54,6 +55,8 @@ public:
     explicit Manager(Settings& settings, QObject* parent = nullptr);
     ~Manager() override = default;
 
+    /// Acquire application-owned settings before translations and service initialization.
+    ELCH_NODISCARD static Settings& initializeSettings(QCoreApplication& application);
     static void initialize(Settings& settings, QObject* parent = nullptr);
     static Manager* instance();
     ELCH_NODISCARD mediaelch::ScraperManager& scrapers();
